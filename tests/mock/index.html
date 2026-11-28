@@ -8,7 +8,7 @@ header b{font-size:17px}header span{font-size:12px;color:#c7ccd6}
 nav{display:flex;background:#232a38}nav button{flex:1;padding:12px 4px;background:none;border:0;color:#aab2c0;font-size:14px;border-bottom:3px solid transparent}
 nav button.on{color:#fff;border-bottom-color:#0a84ff}
 section{display:none;height:calc(100% - 96px);overflow:auto}section.on{display:block}
-canvas{width:100%;height:100%;display:block;touch-action:none}
+canvas{width:100%;height:100%;display:block;touch-action:none}section:not(.on) canvas{display:none}
 .card{background:#232a38;margin:10px;padding:12px;border-radius:12px}
 .row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #323b4d}.row:last-child{border:0}
 .row label{flex:1;font-size:14px}.row small{color:#8e96a6;display:block}
@@ -16,7 +16,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 .row .v{color:#30d158;min-width:70px;text-align:right;font-variant-numeric:tabular-nums}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;border-bottom:1px solid #323b4d;text-align:left}td.r,th.r{text-align:right}
 a.btn,button.btn{display:block;text-align:center;background:#0a84ff;color:#fff;text-decoration:none;padding:12px;border-radius:10px;margin:8px 10px;border:0;font-size:15px}
-a.btn.g{background:#3c4860}img{width:100%;background:#fff;border-radius:8px}
+a.btn.g{background:#3c4860}img{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
 .err{color:#ff453a}.ok{color:#30d158}h3{margin:4px 0 8px;font-size:15px;color:#c7ccd6}
 #vb{position:absolute;right:10px;top:106px;display:flex;flex-direction:column;gap:6px}
 #vb button{background:#3c4860cc;color:#fff;border:0;border-radius:8px;padding:8px 10px;font-size:13px}
@@ -50,7 +50,7 @@ document.querySelectorAll('#vb button').forEach(b=>b.onclick=()=>{const v={iso:[
 window.addEventListener('resize',resize);resize()}
 function resize(){const c=document.getElementById('gl');const r=window.devicePixelRatio||1;c.width=c.clientWidth*r;c.height=c.clientHeight*r;draw()}
 function mul(a,b){const o=new Array(16).fill(0);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)o[j*4+i]+=a[k*4+i]*b[j*4+k];return o}
-function draw(){if(!gl)return;const c=gl.canvas;gl.viewport(0,0,c.width,c.height);gl.clearColor(0.106,0.125,0.169,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(!nV)return;gl.enable(gl.DEPTH_TEST);
+function draw(){if(!gl||!document.getElementById('t3d').classList.contains('on'))return;const c=gl.canvas;gl.viewport(0,0,c.width,c.height);gl.clearColor(0.106,0.125,0.169,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(!nV)return;gl.enable(gl.DEPTH_TEST);
 const ca=Math.cos(rot[0]),sa=Math.sin(rot[0]),cb=Math.cos(rot[1]),sb=Math.sin(rot[1]);
 // model Z up: rotate about Z (azimuth), then tilt
 const Rz=[ca,sa,0,0,-sa,ca,0,0,0,0,1,0,0,0,0,1];
