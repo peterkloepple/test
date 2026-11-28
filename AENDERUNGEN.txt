@@ -1,0 +1,1 @@
+Erste Version der iPhone-App zu PA CAD: laedt ihre Oberflaeche vom PC (immer derselbe Stand wie das Programm) - 3D-Ansicht, Masse aendern, Zeichnung, Daten. QR-Code zum Verbinden, bleibt verbunden, Zeichnung als PDF und 3D-Modell als STEP/STL oeffnen und teilen, Update-Pruefung. Braucht PA CAD ab 5.3.1.

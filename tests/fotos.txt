@@ -1,0 +1,9 @@
+# Bildschirmfotos im iPhone-Simulator:  dateiname|Startargumente
+01_verbinden|
+00_warm|-server http://127.0.0.1:8765/?k=testkey123
+02_3d|-server http://127.0.0.1:8765/?k=testkey123
+03_masse|-server http://127.0.0.1:8765/?k=testkey123#tpar
+04_zeichnung|-server http://127.0.0.1:8765/?k=testkey123#tdrw
+05_daten|-server http://127.0.0.1:8765/?k=testkey123#tdat
+06_pc_fehlt|-server http://127.0.0.1:8799/?k=testkey123
+07_code_falsch|-server http://127.0.0.1:8765/?k=falsch
