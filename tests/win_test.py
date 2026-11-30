@@ -130,6 +130,7 @@ step("3D-DWG", t_solids)
 def t_plan():
     w.plan_win = None; w.open_path(os.path.join(T, "2018", "Dynblocks.dwg")); pump(); pw = w.plan_win
     check("Plan-Betrachter oeffnet DWG 2018", pw is not None and len(pw.scene.items()) > 5000, pw and (len(pw.scene.items()), pw.lab.text()))
+    check("Plan-Fenster liegt ueber dem Hauptfenster (gleiche Groesse)", (w.isMaximized() and pw.isMaximized()) or pw.geometry() == w.geometry(), (w.isMaximized(), str(w.geometry()), str(pw.geometry())))
     pw.resize(1400, 850); pump(); pw.view.fit(); pump(); pw.grab().save(os.path.join(OUT, "4_plan_betrachter.png"))
     a = pw.export("pdf", os.path.join(OUT, "plan.pdf")); b = pw.save_plan(os.path.join(OUT, "plan"))
     check("Plan als PDF und als pacadplan", os.path.getsize(a) > 5000 and os.path.getsize(b) > 5000, (os.path.getsize(a), os.path.getsize(b)))
@@ -137,10 +138,23 @@ def t_plan():
     w.plan_win = None; w.open_path(os.path.join(T, "r11", "ACEB10.dwg")); pump(); check("R11-DWG ueber Direktleser", w.plan_win is not None and len(w.plan_win.scene.items()) > 300)
     w.plan_win.resize(1400, 850); pump(); w.plan_win.view.fit(); pump(); w.plan_win.grab().save(os.path.join(OUT, "5_plan_r11.png"))
 step("Plan", t_plan)
+def t_592():
+    objs = [{"object": "BLOCK_HEADER", "name": "*Paper_Space", "handle": [0, 2, 65000]}, {"entity": "LINE", "handle": [0, 3, 10], "ownerhandle": [12, 2, 546, 0]},
+            {"object": "BLOCK_HEADER", "name": "*I", "handle": [0, 3, 20]}, {"entity": "LINE", "handle": [0, 3, 5], "ownerhandle": [12, 3, 65521, 0]}]
+    big = IO.true_handles(objs); hs = [o["handle"][-1] for o in objs]
+    check("abgeschnittene Kennungen (grosse DWG) wiederhergestellt", big and hs == [65000, 65546, 65556, 131077], hs)
+    heads = {65000: "*Paper_Space", 65556: "*I"}
+    check("Besitzer ueber die unteren 16 Bit gefunden", IO._ref(objs[1]["ownerhandle"], 65546, heads, True) == 65000 and IO._ref(objs[3]["ownerhandle"], 131077, heads, True) == 65556)
+    r = IO.acid_blockref({"unknown_bits": "ABA9308042947254C29D0950", "num_unknown_bits": 99})
+    check("Inventor-Blockverweis (ACIDBLOCKREFERENCE) gelesen", r is not None and r[0] == 685093 and r[1] == (0.0, 0.0, 0.0) and r[2] == (1.0, 1.0, 1.0), r)
+    import struct
+    raw = bytearray(os.urandom(0)); check("Reparatur grosser DWG vorhanden", hasattr(IO, "fix_big_dwg") and hasattr(IO, "_lz2004"))
+step("5.9.2", t_592)
 def t_asm():
     A = P.ASM; a = A.AsmDoc(); p = os.path.join(OUT, "konsole.pacad"); c1 = a.add(p); c1["fixed"] = True; c2 = a.add(p); c2["T"][3] = 200.0
     q = os.path.join(OUT, "bg.pacadasm"); a.save(q); w.open_assembly(q); pump(20); aw = w.asm_win
     check("Baugruppe mit 2 Teilen", len(aw.asm.comps) == 2 and len(aw.viewer._spans) == 2)
+    check("Baugruppen-Fenster liegt ueber dem Hauptfenster (gleiche Groesse)", (w.isMaximized() and aw.isMaximized()) or aw.geometry() == w.geometry(), (w.isMaximized(), str(w.geometry()), str(aw.geometry())))
     aw.sel, aw.sels = c2["id"], {c2["id"]}; aw.asm.mirror_comps([c2["id"]], "X", 0.0); aw.refresh(); aw.viewer.view("Iso"); pump()
     check("Spiegeln", len(aw.asm.comps) == 3); shot3d(aw, "6_baugruppe.png")
 step("Baugruppe", t_asm)
