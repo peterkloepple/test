@@ -40,6 +40,13 @@ def t_speed():
         t = time.time(); IO.read_plan(f); row.append("read_plan %.1f s" % (time.time() - t))
         print("  ZEIT", row, flush=True)
 step("Zeiten", t_speed)
+def t_slow():
+    f = os.path.join(T, "2013", "gh44-error.dwg")
+    t = time.time(); o = IO.dwg_objects(f); print("  gh44 dwg_objects %.1f s (%d)" % (time.time() - t, len(o)), flush=True)
+    t = time.time(); d = IO.read_2d(f); print("  gh44 read_2d %.1f s" % (time.time() - t), flush=True)
+    print("  gh44 xref", [b.block.dxf.get("xref_path") for b in d.blocks if b.block is not None and b.block.is_xref][:4], flush=True)
+    t = time.time(); r = IO.embed_xrefs(d, os.path.dirname(f)); print("  gh44 embed_xrefs %.1f s %s" % (time.time() - t, r), flush=True)
+step("langsame Datei", t_slow)
 def t_all():
     ok, fail, direct, t0 = 0, [], 0, time.time()
     for f in files:
