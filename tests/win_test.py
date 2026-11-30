@@ -154,6 +154,25 @@ def t_592():
     import struct
     raw = bytearray(os.urandom(0)); check("Reparatur grosser DWG vorhanden", hasattr(IO, "fix_big_dwg") and hasattr(IO, "_lz2004"))
 step("5.9.2", t_592)
+def t_600():
+    M = P.M; MAT = M.MAT
+    check("Werkstoff-Bibliothek geladen", MAT is not None and len(M.MATERIALS) > 250, len(M.MATERIALS))
+    cats = {r["cat"] for r in M.MATERIALS.values()}
+    check("Kategorien Holz, Kunststoff, Gummi, Kupfer", all(any(k in c for c in cats) for k in ("Holz", "Kunststoff", "Gummi", "Kupfer")), sorted(cats)[:6])
+    lib = MAT.lib(); lib.set("Windows-Teststoff", {"cat": "Holz", "rho": "0,8", "E": "12000", "fy": "30", "rm": "", "norm": "", "note": "Umlaute äöü"}); MAT.apply(M.MATERIALS)
+    check("eigener Werkstoff gespeichert", "Windows-Teststoff" in M.MATERIALS and os.path.exists(lib.path), lib.path)
+    ok = True
+    for ext in (".pcmat", ".csv", ".xlsx"):
+        q = os.path.join(OUT, "werkstoffe" + ext); n = lib.export(q); t, v, items, errs = lib.read_file(q)
+        ok = ok and n == len(items) == len(M.MATERIALS) - 1 and not errs and lib.merge(items)[:2] == (0, 0)
+    check("Export und Import pcmat, csv, xlsx verlustfrei", ok)
+    d = MAT.MaterialDialog(w, M.MATERIALS, M.DEFAULT_MATERIAL); d.show(); pump(); d.search.setText("eiche"); pump()
+    n = sum(d.tree.topLevelItem(i).childCount() for i in range(d.tree.topLevelItemCount()))
+    check("Bibliotheksfenster mit Suche", n >= 1, n); d.search.setText(""); d.resize(1250, 720); pump(); d.grab().save(os.path.join(OUT, "7_werkstoffe.png")); d.close()
+    w._fill_materials(); w.c_mat.setCurrentText("Holz Eiche"); pump(20)
+    check("Bauteil aus Holz Eiche: Masse", w.mp and abs(w.mp["mass_kg"] - w.mp["volume_mm3"] * 0.69e-6) < 1e-6, w.mp and w.mp["mass_kg"])
+    lib.remove("Windows-Teststoff"); MAT.apply(M.MATERIALS); w._fill_materials(); w.c_mat.setCurrentText(M.DEFAULT_MATERIAL); pump(10)
+step("6.0.0 Werkstoffe", t_600)
 def t_asm():
     A = P.ASM; a = A.AsmDoc(); p = os.path.join(OUT, "konsole.pacad"); c1 = a.add(p); c1["fixed"] = True; c2 = a.add(p); c2["T"][3] = 200.0
     q = os.path.join(OUT, "bg.pacadasm"); a.save(q); w.open_assembly(q); pump(20); aw = w.asm_win
