@@ -1,0 +1,103 @@
+# PA CAD - Test des installierten Programms unter Windows (laeuft mit dem mitgelieferten Python)
+import sys, os, glob, time, platform, traceback, faulthandler, importlib.util
+faulthandler.dump_traceback_later(1500, exit=True)
+INST = os.path.join(os.environ["LOCALAPPDATA"], "Programs", "PA CAD")
+OUT = os.path.abspath("out"); T = os.path.abspath(os.path.join("lw", "test", "test-data"))
+os.makedirs(OUT, exist_ok=True)
+sys.path.insert(0, INST); os.chdir(INST)
+print("Windows:", platform.platform(), "| Python", sys.version.split()[0], flush=True)
+print("Installiert:", sorted(os.listdir(INST))[:40], flush=True)
+print("dwg:", sorted(os.listdir(os.path.join(INST, "dwg"))), flush=True)
+BAD = []
+def check(name, cond, info=""):
+    print(("ok   " if cond else "FAIL ") + name, info, flush=True)
+    if not cond: BAD.append(name)
+def step(name, fn):
+    try: fn()
+    except Exception:
+        BAD.append(name); print("FAIL " + name + "\n" + traceback.format_exc()[-1500:], flush=True)
+
+# ---- 1. the DWG readers without window
+import pacad_io as IO
+files = sorted(glob.glob(os.path.join(T, "**", "*.dwg"), recursive=True))
+def t_engine():
+    check("DWG-Modul gefunden", IO.find_libredwg() is not None, IO.find_libredwg())
+    objs = IO.dwg_objects(os.path.join(T, "2007", "ATMOS-DC22S.dwg"))
+    ac = IO.dwg_acis(objs)
+    check("dwgread.exe liest Objekte und ACIS-Daten", len(objs) > 300 and len(ac) == 58, (len(objs), len(ac)))
+    import pacad_ipt as IPT
+    t = time.time(); shapes, errs = IPT.acis_to_shapes([a[1] for a in ac]); good = [s for s in shapes if s is not None]
+    check("58 Volumenkoerper umgesetzt", len(good) == 58, (len(good), round(time.time() - t, 1), errs[:2]))
+step("DWG-Modul", t_engine)
+def t_all():
+    ok, fail, direct, t0 = 0, [], 0, time.time()
+    for f in files:
+        try:
+            r = IO.read_plan(f); ok += 1
+            direct += any("Direktleser" in n for n in r["notes"])
+        except Exception as e:
+            fail.append((os.path.relpath(f, T), str(e)[:120].replace("\n", " ")))
+    check("alle DWG-Testdateien lesbar", len(files) > 130 and not fail, "%d Dateien, %d gelesen, %d ueber Direktleser, %.0f s" % (len(files), ok, direct, time.time() - t0))
+    for x in fail[:15]: print("     ", x, flush=True)
+step("alle Dateien", t_all)
+
+# ---- 2. the program itself
+main = sorted(glob.glob(os.path.join(INST, "PA_CAD_v*.py")))[-1]; sys.argv = [main]
+print("Programm:", os.path.basename(main), flush=True)
+spec = importlib.util.spec_from_file_location("pacad", main); P = importlib.util.module_from_spec(spec); spec.loader.exec_module(P)
+from PySide6.QtWidgets import QApplication, QMessageBox, QDialog
+app = QApplication.instance() or QApplication(sys.argv); P.INV.apply_theme(app)
+msgs = []
+for fn in ("information", "warning", "critical"): setattr(QMessageBox, fn, staticmethod(lambda *a, **k: msgs.append(str(a[2])[:200])))
+QMessageBox.question = staticmethod(lambda *a, **k: QMessageBox.Yes)
+def pump(n=15):
+    for _ in range(n): app.processEvents()
+def shot3d(win, name):
+    try:
+        from vtkmodules.vtkRenderingCore import vtkWindowToImageFilter
+        from vtkmodules.vtkIOImage import vtkPNGWriter
+        win.viewer.vtk.GetRenderWindow().Render(); f = vtkWindowToImageFilter(); f.SetInput(win.viewer.vtk.GetRenderWindow()); f.Update()
+        wr = vtkPNGWriter(); wr.SetFileName(os.path.join(OUT, name)); wr.SetInputConnection(f.GetOutputPort()); wr.Write()
+    except Exception as e: print("     Bild 3D:", e, flush=True)
+w = P.MainWindow(); w.resize(1400, 850); w.show(); w.viewer.start(); pump(); w.maybe_save = lambda: True
+print("Hauptfenster offen, Version", P.VERSION, flush=True)
+def t_part():
+    w._set_doc(P.M.example_document()); pump(); w.viewer.view("Iso"); pump()
+    check("Beispielbauteil gebaut", w.shape is not None and w.mp["mass_kg"] > 0, round(w.mp["mass_kg"], 3))
+    shot3d(w, "1_bauteil_3d.png"); w.grab().save(os.path.join(OUT, "1_hauptfenster.png"))
+    p = os.path.join(OUT, "konsole.pacad"); w.doc.save(p); check("Bauteil gespeichert und geladen", P.M.Document.load(p) is not None)
+    made = []
+    P.DRU.DrawingDialog.exec = lambda self: (made.append(self), self.show(), QDialog.Accepted)[2]
+    w.make_drawing(); pump(20); d = made[-1]; d.resize(1400, 850); d.canvas.fit(); pump(); d.grab().save(os.path.join(OUT, "2_zeichnung.png"))
+    for ext in ("pdf", "dxf", "dwg"):
+        q = os.path.join(OUT, "konsole_zng." + ext)
+        (P.DR.export_dwg(d.canvas.sheet, q, "R2018", None) if ext == "dwg" else getattr(P.DR, "export_" + ext)(d.canvas.sheet, q))
+        check("Zeichnung als %s" % ext.upper(), os.path.getsize(q) > 2000, os.path.getsize(q))
+    back = IO.read_plan(os.path.join(OUT, "konsole_zng.dwg")); check("eigene DWG wieder gelesen", len(back["doc"].modelspace()) > 20, len(back["doc"].modelspace()))
+    d.reject()
+step("Bauteil und Zeichnung", t_part)
+def t_solids():
+    w.plan_win = None; w.open_path(os.path.join(T, "2007", "ATMOS-DC22S.dwg")); pump()
+    n = len(w.shape.Solids()) if w.shape is not None else 0
+    check("DWG mit 3D-Koerpern oeffnet als Bauteil", n >= 57 and w.mp["mass_kg"] > 0, (n, msgs[-1:] if not n else ""))
+    w.viewer.view("Iso"); pump(); shot3d(w, "3_dwg_3d_koerper.png")
+step("3D-DWG", t_solids)
+def t_plan():
+    w.plan_win = None; w.open_path(os.path.join(T, "2018", "Dynblocks.dwg")); pump(); pw = w.plan_win
+    check("Plan-Betrachter oeffnet DWG 2018", pw is not None and len(pw.scene.items()) > 5000, pw and (len(pw.scene.items()), pw.lab.text()))
+    pw.resize(1400, 850); pump(); pw.view.fit(); pump(); pw.grab().save(os.path.join(OUT, "4_plan_betrachter.png"))
+    a = pw.export("pdf", os.path.join(OUT, "plan.pdf")); b = pw.save_plan(os.path.join(OUT, "plan"))
+    check("Plan als PDF und als pacadplan", os.path.getsize(a) > 5000 and os.path.getsize(b) > 5000, (os.path.getsize(a), os.path.getsize(b)))
+    w.plan_win = None; w.open_path(b); pump(); check("pacadplan oeffnet wieder", w.plan_win is not None and len(w.plan_win.scene.items()) == len(pw.scene.items()))
+    w.plan_win = None; w.open_path(os.path.join(T, "r11", "ACEB10.dwg")); pump(); check("R11-DWG ueber Direktleser", w.plan_win is not None and len(w.plan_win.scene.items()) > 300)
+    w.plan_win.resize(1400, 850); pump(); w.plan_win.view.fit(); pump(); w.plan_win.grab().save(os.path.join(OUT, "5_plan_r11.png"))
+step("Plan", t_plan)
+def t_asm():
+    A = P.ASM; a = A.AsmDoc(); p = os.path.join(OUT, "konsole.pacad"); c1 = a.add(p); c1["fixed"] = True; c2 = a.add(p); c2["T"][3] = 200.0
+    q = os.path.join(OUT, "bg.pacadasm"); a.save(q); w.open_assembly(q); pump(20); aw = w.asm_win
+    check("Baugruppe mit 2 Teilen", len(aw.asm.comps) == 2 and len(aw.viewer._spans) == 2)
+    aw.sel, aw.sels = c2["id"], {c2["id"]}; aw.asm.mirror_comps([c2["id"]], "X", 0.0); aw.refresh(); aw.viewer.view("Iso"); pump()
+    check("Spiegeln", len(aw.asm.comps) == 3); shot3d(aw, "6_baugruppe.png")
+step("Baugruppe", t_asm)
+print("\nERGEBNIS:", "ALLES IN ORDNUNG" if not BAD else "FEHLER: %s" % BAD, "| Meldungen:", msgs[-3:], flush=True)
+os._exit(0)
