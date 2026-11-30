@@ -176,6 +176,8 @@ step("6.0.0 Werkstoffe", t_600)
 def t_700():
     import math, numpy as np, cadquery as cq
     import pacad_fea as F, pacad_fea_ui as FEU, pacad_project as PJ
+    pm = P.start_pixmap(); pm.save(os.path.join(OUT, "8_startbild.png")); src = open(P.__file__, encoding="utf-8").read()
+    check("Startbild (erstes Bild) mit Pfeiffer Audio", pm.width() == 480 and 'drawText(30, 50, "Pfeiffer Audio")' in src and "pm = start_pixmap()" in src)
     sd = PJ.StartProjectDialog(w); sd.show(); pump(); check("Startfenster zeigt Pfeiffer Audio", "Pfeiffer Audio" in sd.brand.text()); sd.grab().save(os.path.join(OUT, "8_start.png")); sd.close()
     st = P.M.MATERIALS["Stahl S235JR"]; a_ = 20.0; I_ = a_ ** 4 / 12
     m1 = F.Model([F.member_manual("K", (0, 0, 0), (1000, 0, 0), "Stahl S235JR", st, a_ * a_, I_, I_, 0.141 * a_ ** 4, 10, 10)])
