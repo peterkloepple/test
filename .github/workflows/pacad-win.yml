@@ -35,6 +35,10 @@ jobs:
           git clone -q --depth 1 --filter=blob:none --sparse https://github.com/LibreDWG/libredwg.git lw
           cd lw && git sparse-checkout set --no-cone '/test/test-data/*.dwg' '/test/test-data/2000/*' '/test/test-data/2004/*' '/test/test-data/2007/*' '/test/test-data/2010/*' '/test/test-data/2013/*' '/test/test-data/2018/*' '/test/test-data/r*/*'
           find test/test-data -name "*.dwg" | wc -l
+          cd ..
+          git clone -q --depth 1 https://github.com/hadyalhajj/delibot-cad delibot
+          git clone -q --depth 1 https://github.com/Toys-R-Us-Rex/Duckify duckify
+          ls delibot/inventor | head -5
       - name: Tests
         shell: cmd
         run: |

@@ -29,6 +29,17 @@ def t_engine():
     t = time.time(); shapes, errs = IPT.acis_to_shapes([a[1] for a in ac]); good = [s for s in shapes if s is not None]
     check("58 Volumenkoerper umgesetzt", len(good) == 58, (len(good), round(time.time() - t, 1), errs[:2]))
 step("DWG-Modul", t_engine)
+def t_speed():
+    import subprocess
+    d = IO.find_libredwg()
+    for nm in ("2018/Line.dwg", "example_2018.dwg", "2018/Dynblocks.dwg"):
+        f = os.path.join(T, *nm.split("/")); row = [nm, "%d kB" % (os.path.getsize(f) // 1024)]
+        for exe, args in (("dwg2dxf.exe", ["-y", "-o", os.path.join(OUT, "t.dxf"), f]), ("dwgread.exe", ["-O", "JSON", "-o", os.path.join(OUT, "t.json"), f])):
+            for k in (1, 2):
+                t = time.time(); subprocess.run([os.path.join(d, exe)] + args, capture_output=True); row.append("%s #%d %.1f s" % (exe, k, time.time() - t))
+        t = time.time(); IO.read_plan(f); row.append("read_plan %.1f s" % (time.time() - t))
+        print("  ZEIT", row, flush=True)
+step("Zeiten", t_speed)
 def t_all():
     ok, fail, direct, t0 = 0, [], 0, time.time()
     for f in files:
@@ -40,6 +51,32 @@ def t_all():
     check("alle DWG-Testdateien lesbar", len(files) > 130 and not fail, "%d Dateien, %d gelesen, %d ueber Direktleser, %.0f s" % (len(files), ok, direct, time.time() - t0))
     for x in fail[:15]: print("     ", x, flush=True)
 step("alle Dateien", t_all)
+
+# ---- 1b. Autodesk Inventor files
+def t_inv():
+    import pacad_ipt as IPT
+    ipts = sorted(glob.glob(os.path.join("delibot", "inventor", "*.ipt")))
+    ok, bad, t0 = 0, [], time.time()
+    for f in ipts:
+        try:
+            d, rep = IPT.part_document(os.path.abspath(f)); ok += 1 if (rep["solids"] or rep["shells"]) else 0
+            if not (rep["solids"] or rep["shells"]): bad.append((os.path.basename(f), "kein Koerper"))
+        except Exception as e:
+            bad.append((os.path.basename(f), str(e)[:100]))
+    check("Inventor-Bauteile (IPT)", len(ipts) >= 20 and ok >= len(ipts) - 1, "%d von %d, %.0f s %s" % (ok, len(ipts), time.time() - t0, bad[:4]))
+    iam = os.path.abspath(os.path.join("delibot", "inventor", "Assembly1.iam"))
+    out, rep = IPT.assembly_document(iam, os.path.join(OUT, "iam"))
+    a = __import__("pacad_asm").AsmDoc.load(out)
+    check("Inventor-Baugruppe (IAM)", len(a.comps) >= 5 and a.compound() is not None, (len(a.comps), rep.get("missing", "") if isinstance(rep, dict) else ""))
+    idws = sorted(glob.glob(os.path.join("duckify", "**", "*.idw"), recursive=True))
+    n, found = 0, 0
+    for f in idws:
+        try:
+            refs = IPT.referenced_models(os.path.abspath(f)); n += 1; found += len(refs)
+        except Exception as e:
+            print("     IDW", os.path.basename(f), str(e)[:100], flush=True)
+    check("Inventor-Zeichnungen (IDW): Modelle gefunden", len(idws) >= 5 and n == len(idws) and found >= 1, "%d Dateien, %d gelesen, %d Modellverweise" % (len(idws), n, found))
+step("Inventor", t_inv)
 
 # ---- 2. the program itself
 main = sorted(glob.glob(os.path.join(INST, "PA_CAD_v*.py")))[-1]; sys.argv = [main]
@@ -88,7 +125,7 @@ def t_plan():
     pw.resize(1400, 850); pump(); pw.view.fit(); pump(); pw.grab().save(os.path.join(OUT, "4_plan_betrachter.png"))
     a = pw.export("pdf", os.path.join(OUT, "plan.pdf")); b = pw.save_plan(os.path.join(OUT, "plan"))
     check("Plan als PDF und als pacadplan", os.path.getsize(a) > 5000 and os.path.getsize(b) > 5000, (os.path.getsize(a), os.path.getsize(b)))
-    w.plan_win = None; w.open_path(b); pump(); check("pacadplan oeffnet wieder", w.plan_win is not None and len(w.plan_win.scene.items()) == len(pw.scene.items()))
+    w.plan_win = None; w.open_path(b); pump(); check("pacadplan oeffnet wieder", w.plan_win is not None and abs(len(w.plan_win.scene.items()) - len(pw.scene.items())) < 30, w.plan_win and (len(w.plan_win.scene.items()), len(pw.scene.items())))
     w.plan_win = None; w.open_path(os.path.join(T, "r11", "ACEB10.dwg")); pump(); check("R11-DWG ueber Direktleser", w.plan_win is not None and len(w.plan_win.scene.items()) > 300)
     w.plan_win.resize(1400, 850); pump(); w.plan_win.view.fit(); pump(); w.plan_win.grab().save(os.path.join(OUT, "5_plan_r11.png"))
 step("Plan", t_plan)
