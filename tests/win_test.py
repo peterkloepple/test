@@ -127,10 +127,14 @@ def t_solids():
     check("DWG mit 3D-Koerpern oeffnet als Bauteil", n >= 57 and w.mp["mass_kg"] > 0, (n, msgs[-1:] if not n else ""))
     w.viewer.view("Iso"); pump(); shot3d(w, "3_dwg_3d_koerper.png")
 step("3D-DWG", t_solids)
+def over(x):
+    # same place and size; Windows cuts a window that is wider than the screen (test screen: 1024 wide)
+    g, m, sw = x.geometry(), w.geometry(), w.screen().availableGeometry().width()
+    return g.topLeft() == m.topLeft() and g.height() == m.height() and (g.width() == m.width() or (m.width() > sw and g.width() >= sw))
 def t_plan():
     w.plan_win = None; w.open_path(os.path.join(T, "2018", "Dynblocks.dwg")); pump(); pw = w.plan_win
     check("Plan-Betrachter oeffnet DWG 2018", pw is not None and len(pw.scene.items()) > 5000, pw and (len(pw.scene.items()), pw.lab.text()))
-    check("Plan-Fenster liegt ueber dem Hauptfenster (gleiche Groesse)", (w.isMaximized() and pw.isMaximized()) or pw.geometry() == w.geometry(), (w.isMaximized(), str(w.geometry()), str(pw.geometry())))
+    check("Plan-Fenster liegt ueber dem Hauptfenster (gleiche Groesse)", (w.isMaximized() and pw.isMaximized()) or over(pw), (w.isMaximized(), str(w.geometry()), str(pw.geometry())))
     pw.resize(1400, 850); pump(); pw.view.fit(); pump(); pw.grab().save(os.path.join(OUT, "4_plan_betrachter.png"))
     a = pw.export("pdf", os.path.join(OUT, "plan.pdf")); b = pw.save_plan(os.path.join(OUT, "plan"))
     check("Plan als PDF und als pacadplan", os.path.getsize(a) > 5000 and os.path.getsize(b) > 5000, (os.path.getsize(a), os.path.getsize(b)))
@@ -154,7 +158,7 @@ def t_asm():
     A = P.ASM; a = A.AsmDoc(); p = os.path.join(OUT, "konsole.pacad"); c1 = a.add(p); c1["fixed"] = True; c2 = a.add(p); c2["T"][3] = 200.0
     q = os.path.join(OUT, "bg.pacadasm"); a.save(q); w.open_assembly(q); pump(20); aw = w.asm_win
     check("Baugruppe mit 2 Teilen", len(aw.asm.comps) == 2 and len(aw.viewer._spans) == 2)
-    check("Baugruppen-Fenster liegt ueber dem Hauptfenster (gleiche Groesse)", (w.isMaximized() and aw.isMaximized()) or aw.geometry() == w.geometry(), (w.isMaximized(), str(w.geometry()), str(aw.geometry())))
+    check("Baugruppen-Fenster liegt ueber dem Hauptfenster (gleiche Groesse)", (w.isMaximized() and aw.isMaximized()) or over(aw), (w.isMaximized(), str(w.geometry()), str(aw.geometry())))
     aw.sel, aw.sels = c2["id"], {c2["id"]}; aw.asm.mirror_comps([c2["id"]], "X", 0.0); aw.refresh(); aw.viewer.view("Iso"); pump()
     check("Spiegeln", len(aw.asm.comps) == 3); shot3d(aw, "6_baugruppe.png")
 step("Baugruppe", t_asm)
