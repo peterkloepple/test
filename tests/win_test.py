@@ -173,6 +173,40 @@ def t_600():
     check("Bauteil aus Holz Eiche: Masse", w.mp and abs(w.mp["mass_kg"] - w.mp["volume_mm3"] * 0.69e-6) < 1e-6, w.mp and w.mp["mass_kg"])
     lib.remove("Windows-Teststoff"); MAT.apply(M.MATERIALS); w._fill_materials(); w.c_mat.setCurrentText(M.DEFAULT_MATERIAL); pump(10)
 step("6.0.0 Werkstoffe", t_600)
+def t_700():
+    import math, numpy as np, cadquery as cq
+    import pacad_fea as F, pacad_fea_ui as FEU, pacad_project as PJ
+    sd = PJ.StartProjectDialog(w); sd.show(); pump(); check("Startfenster zeigt Pfeiffer Audio", "Pfeiffer Audio" in sd.brand.text()); sd.grab().save(os.path.join(OUT, "8_start.png")); sd.close()
+    st = P.M.MATERIALS["Stahl S235JR"]; a_ = 20.0; I_ = a_ ** 4 / 12
+    m1 = F.Model([F.member_manual("K", (0, 0, 0), (1000, 0, 0), "Stahl S235JR", st, a_ * a_, I_, I_, 0.141 * a_ ** 4, 10, 10)])
+    m1.supports = [{"pos": [0, 0, 0], "fix": [1] * 6}]; c1 = F.new_case("F", False); c1["loads"].append({"type": "F", "pos": [1000, 0, 0], "vec": [0, 0, -100.0]}); m1.cases = [c1]; m1.mesh(); r = m1.solve(c1)
+    check("Kragarm: Durchbiegung wie Handformel", abs(r["umax"] - 100 * 1e9 / (3 * 210000 * I_)) < 1e-5, r["umax"])
+    D = os.path.join(OUT, "gestell"); os.makedirs(D, exist_ok=True)
+    def tube(L): return cq.Workplane("XY").rect(40, 40).rect(34, 34).extrude(L)
+    for n_, L in (("bein", 900), ("lang", 1160), ("quer", 760)): cq.exporters.export(tube(L), os.path.join(D, n_ + ".step"))
+    a = P.ASM.AsmDoc(); I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]
+    def put(f, T12): c = a.add(os.path.join(D, f)); c["T"] = list(T12)
+    for x in (0, 1200):
+        for y in (0, 800):
+            t = list(I); t[3], t[7] = x, y; put("bein.step", t)
+    for y in (0, 800): put("lang.step", [0, 0, 1, 20, 0, 1, 0, y, -1, 0, 0, 880])
+    for x in (0, 1200): put("quer.step", [1, 0, 0, x, 0, 0, 1, 20, 0, -1, 0, 880])
+    q = os.path.join(D, "tisch.pacadasm"); a.meta["benennung"] = "Tischgestell"; a.save(q); w.open_assembly(q); pump(20); aw = w.asm_win
+    t0 = time.time(); fw = aw.analysis(); pump(10); m = fw.model
+    check("Analyse: 8 Staebe, 12 Verbindungen, 4 Aufstandspunkte", len(m.used()) == 8 and len(m.connections) == 12 and len(m.supports) == 4, (len(m.used()), len(m.connections), len(m.supports), "%.1f s" % (time.time() - t0)))
+    r = fw.run()["Eigengewicht"]; W = m.total_mass() * F.G_ACC
+    check("Eigengewicht: Lager = Gewicht, haelt", "error" not in r and r["ok"] and abs(r["sumR"][2] - W) < 1e-3, (r.get("error"), W))
+    li = [i for i, mb in enumerate(m.members) if abs(mb["L"] - 1160) < 1][0]; mid = F.point_at(m.members[li]["line"], 580)
+    fw.view._cam = fw.view._fit(fw.view.width(), fw.view.height()); pp = fw.view.project(mid)
+    fw.case_new("Last 200 kg"); fw.view.pick(pp); fw.add_load("F", m.g_dir() * 200 * F.G_ACC); r = fw.run()["Last 200 kg"]
+    check("Last 200 kg: Summe und schwaechster Stab", abs(r["sumR"][2] - W - 200 * F.G_ACC) < 1e-3 and r["util_member"] == li, (r["util"], r["sumR"][2]))
+    fw.view.pick(pp); rows = fw.test_directions(2000.0, "ring12"); cap = fw.test_capacity(m.g_dir()); tp = fw.test_tipping(); fr = fw.test_modal()
+    check("Tests: Richtung, Tragfaehigkeit, Kippen, Eigenfrequenz", len(rows) == 12 and 2000 < cap["F"] < 1e6 and len(tp) == 16 and len(fr) == 6, (cap["F"], cap["limit"], [round(f, 1) for f, _ in fr]))
+    fw.resize(1500, 880); pump(); fw.view.shape = None; fw._show(); pump(); fw.grab().save(os.path.join(OUT, "9_analyse.png"))
+    pdf = fw.report(os.path.join(OUT, "Analyse_Bericht.pdf")); x = fw.export_tables(os.path.join(OUT, "Analyse.xlsx"))
+    check("Bericht PDF und Tabellen Excel", os.path.getsize(pdf) > 80000 and os.path.getsize(x) > 3000, (os.path.getsize(pdf), os.path.getsize(x)))
+    fw.close(); pump(); check("Analyse mit der Baugruppe gemerkt", len(aw.asm.meta.get("analyse", {}).get("cases", [])) == 2)
+step("7.0.0 Analyse", t_700)
 def t_asm():
     A = P.ASM; a = A.AsmDoc(); p = os.path.join(OUT, "konsole.pacad"); c1 = a.add(p); c1["fixed"] = True; c2 = a.add(p); c2["T"][3] = 200.0
     q = os.path.join(OUT, "bg.pacadasm"); a.save(q); w.open_assembly(q); pump(20); aw = w.asm_win
