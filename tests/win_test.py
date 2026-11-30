@@ -2,7 +2,7 @@
 import sys, os, glob, time, platform, traceback, faulthandler, importlib.util
 faulthandler.dump_traceback_later(1500, exit=True)
 INST = os.path.join(os.environ["LOCALAPPDATA"], "Programs", "PA CAD")
-OUT = os.path.abspath("out"); T = os.path.abspath(os.path.join("lw", "test", "test-data"))
+BASE = os.path.abspath("."); OUT = os.path.abspath("out"); T = os.path.abspath(os.path.join("lw", "test", "test-data"))
 os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, INST); os.chdir(INST)
 print("Windows:", platform.platform(), "| Python", sys.version.split()[0], flush=True)
@@ -44,7 +44,8 @@ def t_all():
     ok, fail, direct, t0 = 0, [], 0, time.time()
     for f in files:
         try:
-            r = IO.read_plan(f); ok += 1
+            t1 = time.time(); r = IO.read_plan(f); ok += 1
+            if time.time() - t1 > 8: print("     langsam: %s %.0f s (%d kB)" % (os.path.relpath(f, T), time.time() - t1, os.path.getsize(f) // 1024), flush=True)
             direct += any("Direktleser" in n for n in r["notes"])
         except Exception as e:
             fail.append((os.path.relpath(f, T), str(e)[:120].replace("\n", " ")))
@@ -55,7 +56,7 @@ step("alle Dateien", t_all)
 # ---- 1b. Autodesk Inventor files
 def t_inv():
     import pacad_ipt as IPT
-    ipts = sorted(glob.glob(os.path.join("delibot", "inventor", "*.ipt")))
+    ipts = sorted(glob.glob(os.path.join(BASE, "delibot", "inventor", "*.ipt")))
     ok, bad, t0 = 0, [], time.time()
     for f in ipts:
         try:
@@ -64,11 +65,11 @@ def t_inv():
         except Exception as e:
             bad.append((os.path.basename(f), str(e)[:100]))
     check("Inventor-Bauteile (IPT)", len(ipts) >= 20 and ok >= len(ipts) - 1, "%d von %d, %.0f s %s" % (ok, len(ipts), time.time() - t0, bad[:4]))
-    iam = os.path.abspath(os.path.join("delibot", "inventor", "Assembly1.iam"))
+    iam = os.path.join(BASE, "delibot", "inventor", "Assembly1.iam")
     out, rep = IPT.assembly_document(iam, os.path.join(OUT, "iam"))
     a = __import__("pacad_asm").AsmDoc.load(out)
     check("Inventor-Baugruppe (IAM)", len(a.comps) >= 5 and a.compound() is not None, (len(a.comps), rep.get("missing", "") if isinstance(rep, dict) else ""))
-    idws = sorted(glob.glob(os.path.join("duckify", "**", "*.idw"), recursive=True))
+    idws = sorted(glob.glob(os.path.join(BASE, "duckify", "**", "*.idw"), recursive=True))
     n, found = 0, 0
     for f in idws:
         try:
