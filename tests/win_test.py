@@ -209,6 +209,33 @@ def t_700():
     check("Bericht PDF und Tabellen Excel", os.path.getsize(pdf) > 80000 and os.path.getsize(x) > 3000, (os.path.getsize(pdf), os.path.getsize(x)))
     fw.close(); pump(); check("Analyse mit der Baugruppe gemerkt", len(aw.asm.meta.get("analyse", {}).get("cases", [])) == 2)
 step("7.0.0 Analyse", t_700)
+def t_710():
+    import cadquery as cq
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QMouseEvent
+    DRU = P.DRU; DR = P.DR; D = os.path.join(OUT, "zng"); os.makedirs(D, exist_ok=True)
+    d = w.new_drawing(run=False); d.show(); pump(); c = d.canvas
+    check("Zeichnung ohne Modell: leeres Blatt mit Schriftfeld", c.sheet is not None and len(c.sheet.views) == 0 and c.sheet.tb_rect is not None and not d.cb["Vorderansicht"].isEnabled())
+    def click(x, y, shift=False):
+        sp = c.p2s(x, y); c.mousePressEvent(QMouseEvent(QMouseEvent.MouseButtonPress, sp, c.mapToGlobal(sp.toPoint()), Qt.LeftButton, Qt.LeftButton, Qt.ShiftModifier if shift else Qt.NoModifier))
+    d.scale.setCurrentText("1:2"); d.relayout()
+    c.set_tool("hline"); click(100, 100); click(200, 100.4, True); c.hand_typed("100;90"); c.pick = []
+    c.set_tool("rect"); click(250, 100); c.hand_typed("120;80"); c.set_tool("circ"); click(280, 120); c.hand_typed("40")
+    c.set_tool("fdim"); click(250, 100); click(310, 100); click(280, 85)
+    an = d.state["annos"]; txt = [t[2] for t in c.sheet.texts]
+    check("von Hand: Linienzug, Rechteck, Kreis, freies Mass 120", sum(1 for a in an if a["t"] == "line") == 2 and sum(1 for a in an if a["t"] == "geo") == 2 and "120" in txt, [a["t"] for a in an])
+    box = cq.Workplane("XY").box(200, 120, 60).faces(">Z").workplane().hole(40); mp_ = os.path.join(D, "Platte.step"); cq.exporters.export(box, mp_)
+    d.scale.setCurrentText("auto"); d.relayout()
+    made = d.insert_model(mp_, ["Vorderansicht", "Draufsicht", "Seitenansicht von links", "Isometrie"], None); pump()
+    check("Modell eingefuegt: 4 Ansichten", made and len(c.sheet.views) == 4, (made and len(made), len(c.sheet.views), msgs[-1:]))
+    pth = d.save_zng(path=os.path.join(D, "Z-0001.pacadzng")); c.set_tool("select"); c.fit(); pump(); d.grab().save(os.path.join(OUT, "10_zeichnung_ohne_modell.png"))
+    ok = True
+    for ext in ("pdf", "dxf", "dwg"):
+        q = os.path.join(D, "z." + ext); getattr(DR, "export_" + ext)(c.sheet, q); ok = ok and os.path.getsize(q) > 2000
+    check("gespeichert und exportiert (PDF, DXF, DWG)", pth and os.path.getsize(pth) > 1000 and ok)
+    d.reject(); pump(); zd = DRU.DrawingDoc.load(pth); d2 = DRU.DrawingDialog(w, None, zd, None, P.num, w.dsettings(), []); d2.show(); pump()
+    check("wieder geoeffnet", len(d2.canvas.sheet.views) == 4 and sum(1 for a in d2.state["annos"] if a["t"] in ("geo", "fdim")) == 3, len(d2.canvas.sheet.views)); d2.reject()
+step("7.1.0 Zeichnung ohne Modell", t_710)
 def t_asm():
     A = P.ASM; a = A.AsmDoc(); p = os.path.join(OUT, "konsole.pacad"); c1 = a.add(p); c1["fixed"] = True; c2 = a.add(p); c2["T"][3] = 200.0
     q = os.path.join(OUT, "bg.pacadasm"); a.save(q); w.open_assembly(q); pump(20); aw = w.asm_win
