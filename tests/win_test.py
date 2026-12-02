@@ -284,6 +284,28 @@ def t_730():
     d.canvas.fit(); pump(); d.grab().save(os.path.join(OUT, "14_schriftfeld_vorlage.png"))
     d.set_tb("std"); pump(); check("zurueck auf Standard-Schriftfeld", "Allgemeintoleranz" in [t[2] for t in d.canvas.sheet.texts]); d.reject(); DR.tb_delete("Firma"); DRU.DrawingDialog.exec = ex
 step("7.3.0 Schriftfelder aus DWG", t_730)
+def t_731():
+    import ezdxf
+    DRU = P.DRU; DR = P.DR; D = os.path.join(OUT, "sf"); os.makedirs(D, exist_ok=True)
+    ex = DRU.DrawingDialog.exec; DRU.DrawingDialog.exec = lambda self: 0
+    doc = ezdxf.new("R2010"); b = doc.blocks.new("_I_2")
+    b.add_lwpolyline([(0, 0), (256, 0), (256, 70), (0, 70)], close=True); b.add_line((125, 0), (125, 70)); b.add_line((170, 0), (170, 70))
+    for txt, x, y, h in (("Massstab:", 125.06, 67, 3), ("Anzahl:", 152.06, 67, 3), ("Werkstoff", 169.8, 65.17, 3), (":", 188.74, 65.17, 3.5), ("Gew.:", 233.66, 65, 3),
+                         ("Auftrag-Nr.:", 170.26, 45.2, 3), ("Kommission:", 170.26, 35.74, 3), ("Gezeichnet", 125.93, 41.25, 1.45), ("02.03.2020", 136.37, 41.25, 2),
+                         ("T.Pfeiffer", 151.97, 41.25, 2), ("Datum", 140.09, 47.25, 1.65), ("Name", 156.97, 47.25, 2), ("b=", 130.47, 11.98, 3.5)):
+        b.add_text(txt, dxfattribs={"height": h, "insert": (x, y)})
+    lay = doc.layouts.new("Blatt"); lay.add_lwpolyline([(20, 10), (410, 10), (410, 287), (20, 287)], close=True); lay.add_blockref("_I_2", (154, 10))
+    q = os.path.join(D, "Inventor_A3.dxf"); doc.saveas(q)
+    d = w._plan_to_drawing(q, "Blatt", run=False); pump(); d.show(); pump()
+    check("Schriftfeld ohne Attribute: Eintraege ueber Beschriftung gelesen", DR.tb_mode(d.state) == "none" and d.tb["gezeichnet"].text() == "T.Pfeiffer", d.tb["gezeichnet"].text()); d.reject()
+    d = w.new_drawing(run=False); d.show(); pump(); d._tb_silent = True; c = DR.tb_candidates(DR.PLAN_LOADER(q), "Blatt")
+    n = d.tb_from_file(q, "Blatt", c[0][0], "Inventor"); tags = sorted(t[6] for t in DR.tb_template(n)["texts"] if t[6])
+    check("Felder ueber Beschriftungen erkannt", tags == ["BEMERKUNG", "DATUM", "GEZEICHNET", "MASSE", "MASSSTAB", "PROJEKT", "WERKSTOFF"], tags)
+    d.tb["werkstoff"].setText("S235JR"); d.tb["benennung"].setText("Konsole links"); d.rebuild(); pump(); x0, y0 = DR.tb_origin(d.state)
+    ok = d.tb_place_field(x0 + 172, y0 + 14, "benennung", 5.0); ok2 = d.tb_place_field(x0 + 131.5, y0 + 13.5, "del"); txt = [t[2] for t in d.canvas.sheet.texts]
+    check("Feld per Klick gesetzt, alter Eintrag entfernt", ok and ok2 and "S235JR" in txt and "Konsole links" in txt and "b=" not in txt and "02.03.2020" not in txt, txt)
+    d.canvas.fit(); pump(); d.grab().save(os.path.join(OUT, "15_schriftfeld_inventor.png")); d.reject(); DR.tb_delete("Inventor"); DRU.DrawingDialog.exec = ex
+step("7.3.1 Schriftfeld ohne Attribute, Feld setzen", t_731)
 def t_asm():
     A = P.ASM; a = A.AsmDoc(); p = os.path.join(OUT, "konsole.pacad"); c1 = a.add(p); c1["fixed"] = True; c2 = a.add(p); c2["T"][3] = 200.0
     q = os.path.join(OUT, "bg.pacadasm"); a.save(q); w.open_assembly(q); pump(20); aw = w.asm_win
