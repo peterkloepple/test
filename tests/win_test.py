@@ -259,6 +259,31 @@ def t_720():
     check("DXF-Blatt im Zeichnungseditor geoeffnet", d is not None and len(d.canvas.sheet.views) == 1 and len(d.canvas.sheet.snaps) > 6, msgs[-1:])
     d.show(); pump(); d.canvas.fit(); pump(); d.grab().save(os.path.join(OUT, "12_dwg_in_zeichnung.png")); d.reject(); DRU.DrawingDialog.exec = ex
 step("7.2.0 Abwicklung, DWG in Zeichnung", t_720)
+def t_730():
+    import ezdxf
+    DRU = P.DRU; DR = P.DR; D = os.path.join(OUT, "sf"); os.makedirs(D, exist_ok=True)
+    ex = DRU.DrawingDialog.exec; DRU.DrawingDialog.exec = lambda self: 0
+    doc = ezdxf.new("R2010"); doc.layers.add("Rahmen", lineweight=50); b = doc.blocks.new("Schriftfeld_Firma")
+    b.add_lwpolyline([(0, 0), (190, 0), (190, 48), (0, 48)], close=True, dxfattribs={"layer": "Rahmen"})
+    for y in (12, 24, 36): b.add_line((0, y), (190, y))
+    b.add_line((95, 0), (95, 48)); b.add_text("Mustermann Stahlbau", dxfattribs={"height": 5, "insert": (3, 39)})
+    for tag, x, y in (("BENENNUNG", 2, 26), ("ZEICHNUNGSNUMMER", 97, 26), ("MASSSTAB", 2, 14), ("WERKSTOFF", 97, 14), ("DATUM", 2, 2), ("GEZEICHNET", 97, 2)):
+        b.add_attdef(tag, (x, y), dxfattribs={"height": 3.5})
+    lay = doc.layouts.new("Blatt 1"); lay.add_lwpolyline([(20, 10), (410, 10), (410, 287), (20, 287)], close=True, dxfattribs={"layer": "Rahmen"})
+    lay.add_blockref("Schriftfeld_Firma", (220, 10)).add_auto_attribs({"BENENNUNG": "Konsole alt", "ZEICHNUNGSNUMMER": "A-4711", "MASSSTAB": "1:2", "WERKSTOFF": "S235JR", "DATUM": "03.05.2011", "GEZEICHNET": "Meier"})
+    lay.add_lwpolyline([(80, 120), (280, 120), (280, 220), (80, 220)], close=True, dxfattribs={"lineweight": 50}); q = os.path.join(D, "Alt_A3.dxf"); doc.saveas(q)
+    d = w._plan_to_drawing(q, "Blatt 1", run=False); pump(); d.show(); pump(); sh = d.canvas.sheet; txt = [t[2] for t in sh.texts]
+    check("Alt-Zeichnung: eigenes Schriftfeld statt Standard", d.state["fmt"] == "A3" and DR.tb_mode(d.state) == "none" and "Mustermann Stahlbau" in txt and "A-4711" in txt and "Allgemeintoleranz" not in txt
+          and not any(k == "frame" for pts, k, o in sh.lines) and d.tb["benennung"].text() == "Konsole alt", (d.state["fmt"], txt[:8]))
+    d.canvas.fit(); pump(); d.grab().save(os.path.join(OUT, "13_alt_zeichnung.png"))
+    c = DR.tb_candidates(DR.PLAN_LOADER(q), "Blatt 1"); d._tb_silent = True; n = d.tb_from_file(q, "Blatt 1", c[0][0], "Firma"); d.reject()
+    check("Schriftfeld als Vorlage uebernommen", n == "Firma" and "Firma" in DR.tb_templates(), (c, n))
+    d = w.new_drawing(run=False); d.show(); pump(); d.tb["benennung"].setText("Halter neu"); d.tb_tpl.setCurrentIndex(d.tb_tpl.findText("Firma")); d._tb_tpl_chosen(); pump()
+    sh = d.canvas.sheet; txt = [t[2] for t in sh.texts]
+    check("neue Zeichnung mit Vorlage aus der DWG", abs(sh.tb_rect[2] - 190) < 1e-6 and "Mustermann Stahlbau" in txt and "Halter neu" in txt and "Konsole alt" not in txt and "Allgemeintoleranz" not in txt, txt[:10])
+    d.canvas.fit(); pump(); d.grab().save(os.path.join(OUT, "14_schriftfeld_vorlage.png"))
+    d.set_tb("std"); pump(); check("zurueck auf Standard-Schriftfeld", "Allgemeintoleranz" in [t[2] for t in d.canvas.sheet.texts]); d.reject(); DR.tb_delete("Firma"); DRU.DrawingDialog.exec = ex
+step("7.3.0 Schriftfelder aus DWG", t_730)
 def t_asm():
     A = P.ASM; a = A.AsmDoc(); p = os.path.join(OUT, "konsole.pacad"); c1 = a.add(p); c1["fixed"] = True; c2 = a.add(p); c2["T"][3] = 200.0
     q = os.path.join(OUT, "bg.pacadasm"); a.save(q); w.open_assembly(q); pump(20); aw = w.asm_win
