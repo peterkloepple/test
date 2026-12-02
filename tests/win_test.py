@@ -236,6 +236,29 @@ def t_710():
     d.reject(); pump(); zd = DRU.DrawingDoc.load(pth); d2 = DRU.DrawingDialog(w, None, zd, None, P.num, w.dsettings(), []); d2.show(); pump()
     check("wieder geoeffnet", len(d2.canvas.sheet.views) == 4 and sum(1 for a in d2.state["annos"] if a["t"] in ("geo", "fdim")) == 3, len(d2.canvas.sheet.views)); d2.reject()
 step("7.1.0 Zeichnung ohne Modell", t_710)
+def t_720():
+    import math, cadquery as cq, ezdxf
+    DRU = P.DRU; DR = P.DR; D = os.path.join(OUT, "abw"); os.makedirs(D, exist_ok=True)
+    ex = DRU.DrawingDialog.exec; DRU.DrawingDialog.exec = lambda self: 0
+    def U(a, h, t, ri, wd):
+        ro = ri + t
+        s_ = cq.Workplane("XZ").moveTo(0, h).lineTo(0, ro).radiusArc((ro, 0), -ro).lineTo(a - ro, 0).radiusArc((a, ro), -ro).lineTo(a, h).lineTo(a - t, h).lineTo(a - t, ro)
+        return s_.radiusArc((a - ro, t), ri).lineTo(ro, t).radiusArc((t, ro), ri).lineTo(t, h).close().extrude(wd)
+    u = U(120, 40, 3, 4, 200).faces("<Z").workplane(centerOption="CenterOfMass").rect(60, 140, forConstruction=True).vertices().hole(9)
+    q = os.path.join(D, "Buegel.step"); cq.exporters.export(u, q); w.open_path(q); pump(20)
+    d = w.flat_of_body(run=False); pump(); info = getattr(w, "flat_info", None); exp = (120 - 14) + 2 * (40 - 7) + math.pi * (4 + 0.44 * 3)
+    check("Abwicklung aus STEP-Teil: Zuschnitt und 2 Biegungen", d is not None and info and abs(min(info["size"]) - exp) < 1e-3 and len(info["bends"]) == 2 and len(info["holes"]) == 4, (info and info["size"], exp, msgs[-1:]))
+    d.show(); pump(); txt = [t[2] for t in d.canvas.sheet.texts]
+    check("Zeichnung mit Massen, Biegelinien, Bohrungen", "200" in txt and sum(1 for t in txt if "90° R4" in t) == 2 and any(t.startswith("4x Ø9") for t in txt) and sum(1 for a in d.state["annos"] if a["t"] == "dim") >= 8, [t for t in txt if "°" in t or "Ø" in t])
+    mp_ = d.state["views"][0]["model"]; check("STEP und DXF der Abwicklung gespeichert", os.path.isfile(mp_) and os.path.isfile(mp_[:-5] + ".dxf"), mp_)
+    d.canvas.fit(); pump(); d.grab().save(os.path.join(OUT, "11_abwicklung.png")); d.reject()
+    dd = ezdxf.new("R2010", setup=True); ms = dd.modelspace(); ms.add_lwpolyline([(0, 0), (400, 0), (400, 250), (0, 250)], close=True); ms.add_circle((100, 100), 30); ms.add_text("Grundplatte", height=12, dxfattribs={"insert": (20, 260)})
+    lay = dd.layouts.new("Blatt A3"); lay.add_lwpolyline([(10, 10), (410, 10), (410, 287), (10, 287)], close=True); lay.add_viewport(center=(200, 160), size=(240, 160), view_center_point=(200, 125), view_height=320)
+    pq = os.path.join(D, "plan.dxf"); dd.saveas(pq); w.open_path(pq); pump(10); pw = w.plan_win
+    d = w._plan_to_drawing(pw.path, "Blatt A3", run=False); pump()
+    check("DXF-Blatt im Zeichnungseditor geoeffnet", d is not None and len(d.canvas.sheet.views) == 1 and len(d.canvas.sheet.snaps) > 6, msgs[-1:])
+    d.show(); pump(); d.canvas.fit(); pump(); d.grab().save(os.path.join(OUT, "12_dwg_in_zeichnung.png")); d.reject(); DRU.DrawingDialog.exec = ex
+step("7.2.0 Abwicklung, DWG in Zeichnung", t_720)
 def t_asm():
     A = P.ASM; a = A.AsmDoc(); p = os.path.join(OUT, "konsole.pacad"); c1 = a.add(p); c1["fixed"] = True; c2 = a.add(p); c2["T"][3] = 200.0
     q = os.path.join(OUT, "bg.pacadasm"); a.save(q); w.open_assembly(q); pump(20); aw = w.asm_win
