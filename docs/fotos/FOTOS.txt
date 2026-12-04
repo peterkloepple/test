@@ -1,6 +1,1 @@
-# dateiname|Startargumente  (Stand v1.3.0)
-00_startbild|-demo -splash
-01_info_0|-demo -about 1 -scrollPage 0
-01_info_1|-demo -about 1 -scrollPage 1
-01_info_2|-demo -about 1 -scrollPage 2
-01_info_3|-demo -about 1 -scrollPage 3
+# dateiname|Startargumente  (Stand v1.3.0, Fotos erledigt)
