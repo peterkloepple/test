@@ -1,0 +1,87 @@
+name: Studio Control Windows-Test
+on:
+  push:
+    branches: [studio-win]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup still installieren, Programm starten, deinstallieren
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Continue"
+          $out = "$env:GITHUB_WORKSPACE\ergebnis"; New-Item -ItemType Directory -Force $out | Out-Null
+          $log = "$out\log.txt"
+          function L($t) { $t | Tee-Object -FilePath $log -Append }
+          function Chk($name, $ok, $info) { if ($ok) { L "ok   $name $info" } else { L "FAIL $name $info" } }
+          $dst = "$env:LOCALAPPDATA\Programs\Studio Control App"
+          $alt = "$env:GITHUB_WORKSPACE\alt"
+          $p = Start-Process -FilePath "$env:GITHUB_WORKSPACE\setup.exe" -ArgumentList "/S","/ALT=$alt" -Wait -PassThru
+          Chk "Setup Rueckgabe 0" ($p.ExitCode -eq 0) $p.ExitCode
+          foreach ($f in "StudioControlApp.exe","StudioControlApp_Start.py","StudioControlApp_core.py","StudioControlApp_Handbuch.pdf","Lizenzvertrag_T_Pfeiffer.pdf","LIZENZ.txt","python\pythonw.exe","Deinstallieren.exe") {
+            Chk "Datei $f" (Test-Path "$dst\$f") "" }
+          Chk "Einstellung uebernommen switch_config.json" ((Get-Content "$dst\switch_config.json" -Raw) -match "uebernommen") ""
+          Chk "Einstellung uebernommen settings.ini" (Test-Path "$dst\settings.ini") ""
+          $sm = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Pfeiffer Audio\Studio Control App" -ErrorAction SilentlyContinue | % Name
+          Chk "Startmenue-Eintraege" ($sm.Count -ge 7) ($sm -join ", ")
+          Chk "Desktop-Symbol" (Test-Path "$env:USERPROFILE\Desktop\Studio Control App.lnk") ""
+          $reg = Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\StudioControlApp" -ErrorAction SilentlyContinue
+          Chk "Systemsteuerung: Herausgeber/Version" ($reg.Publisher -eq "T. Pfeiffer" -and $reg.DisplayVersion -eq "1.16.0") "$($reg.Publisher) $($reg.DisplayVersion)"
+          $vi = (Get-Item "$env:GITHUB_WORKSPACE\setup.exe").VersionInfo
+          Chk "Setup Copyright" ($vi.LegalCopyright -match "T. Pfeiffer") $vi.LegalCopyright
+          & "$dst\python\python.exe" -c "import tkinter, requests, Crypto.Cipher.AES, cryptography, pysnmp.hlapi, pyipp, aiohttp, fritzconnection, openpyxl, numpy, sounddevice; print('alle Bibliotheken da, Tk', tkinter.TkVersion)" 2>&1 | % { L "     $_" }
+          Chk "Bibliotheken laden" ($LASTEXITCODE -eq 0) ""
+          # Programm starten, Startbild fotografieren, dann Hauptfenster
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          function Shot($name) { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height; $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); $bmp.Save("$out\$name.png"); $g.Dispose(); $bmp.Dispose() }
+          Start-Process -FilePath "$dst\StudioControlApp.exe"
+          for ($i = 0; $i -lt 40; $i++) { Start-Sleep -Milliseconds 250; if (Get-Process pythonw -ErrorAction SilentlyContinue) { break } }
+          Start-Sleep -Milliseconds 1200; Shot "1_startbild"
+          Start-Sleep -Seconds 20; Shot "2_hauptfenster"
+          $pw = Get-Process pythonw -ErrorAction SilentlyContinue
+          Chk "Programm laeuft (pythonw)" ($pw -ne $null) ""
+          $data = "$env:USERPROFILE\Documents\Studio Control App\Programm"
+          $st = Get-Content "$data\start.json" -Raw -ErrorAction SilentlyContinue
+          Chk "Start bis zum Fenster gemeldet (start.json ok)" ($st -match '"ok":\s*true') $st
+          $w = Get-Process pythonw -ErrorAction SilentlyContinue | ? { $_.MainWindowTitle } | % MainWindowTitle
+          Chk "Fenstertitel" ($w -match "Studio Control App\s+v1\.16\.0") ($w -join " | ")
+          Chk "Geraete-Auswahl angelegt" (Test-Path "$dst\geraete_config.json") ""
+          Get-Process pythonw -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep -Seconds 2
+          # Update-Datei einspielen (Programmfunktion)
+          Copy-Item "$env:GITHUB_WORKSPACE\StudioControlApp_v1.16.0.scupdate" "$out\x.scupdate"
+          $py = @"
+import sys, os, importlib.util
+sys.argv = [r'$dst\StudioControlApp_Start.py']
+os.environ['SC_LAUNCHER'] = '1.0.0'
+os.environ['SC_APPDIR'] = r'$data'
+spec = importlib.util.spec_from_file_location('sca', r'$dst\StudioControlApp_core.py'); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+m.VERSION = '1.15.0'
+r = m.install_scupdate(r'$out\x.scupdate')
+print('eingespielt', r.get('version'), sorted(os.listdir(os.path.join(r'$data', 'versionen', '1.16.0'))))
+print('Handbuch gefunden', m.find_doc(m.HANDBOOK_FILE) is not None, 'Lizenz gefunden', m.find_doc(m.EULA_FILE) is not None)
+"@
+          $py | Out-File -Encoding utf8 "$out\upd.py"
+          & "$dst\python\python.exe" "$out\upd.py" 2>&1 | % { L "     $_" }
+          Chk "Update-Datei einspielen" ($LASTEXITCODE -eq 0) ""
+          Remove-Item "$out\x.scupdate","$out\upd.py" -ErrorAction SilentlyContinue
+          # Deinstallieren
+          $u = Start-Process -FilePath "$dst\Deinstallieren.exe" -ArgumentList "/S","_?=$dst" -Wait -PassThru
+          Chk "Deinstallation" ($u.ExitCode -eq 0 -and -not (Test-Path "$dst\python") -and -not (Test-Path "$dst\StudioControlApp_core.py")) $u.ExitCode
+          Chk "Einstellungen bleiben nach Deinstallation" (Test-Path "$dst\switch_config.json") ""
+          Chk "Startmenue entfernt" (-not (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Pfeiffer Audio\Studio Control App")) ""
+          $f = (Select-String -Path $log -Pattern "^FAIL").Count; $o = (Select-String -Path $log -Pattern "^ok ").Count
+          L "ERGEBNIS: $o ok, $f Fehler"
+      - name: Ergebnis ablegen
+        if: always()
+        shell: bash
+        run: |
+          cd ergebnis
+          git init -q -b studio-win-results
+          git config user.name "T. Pfeiffer"; git config user.email "noreply@github.com"
+          git add -A; git commit -q -m "Windows-Test ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" studio-win-results
