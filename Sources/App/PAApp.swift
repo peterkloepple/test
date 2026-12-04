@@ -670,6 +670,7 @@ struct InfoView: View {
                         Text(Keygen.selfTest() ? "Selbsttest: rechnet wie der PC" : "Selbsttest fehlgeschlagen - App nicht benutzen")
                     }
                     UpdateRows()
+                    NavigationLink("Lizenzvertrag (EULA)") { EulaView() }
                     Text(COPYRIGHT)
                         .font(.system(size: 13))
                         .foregroundColor(Look.muted)
@@ -706,6 +707,38 @@ struct InfoView: View {
             pkError = "Fehler"
         }
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Lizenzvertrag (EULA T. Pfeiffer) - Text und PDF liegen in der App
+// ---------------------------------------------------------------------------
+struct EulaView: View {
+    private var text: String {
+        guard let u = Bundle.main.url(forResource: "LIZENZ", withExtension: "txt"),
+              let d = try? Data(contentsOf: u) else { return "Lizenzvertrag nicht gefunden." }
+        var t = String(data: d, encoding: .utf8) ?? ""
+        if t.hasPrefix("\u{FEFF}") { t.removeFirst() }
+        return t.replacingOccurrences(of: "\r\n", with: "\n")
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                if let pdf = Bundle.main.url(forResource: "Lizenzvertrag_T_Pfeiffer_v1.1.0", withExtension: "pdf") {
+                    ShareLink(item: pdf) {
+                        Text("Als PDF öffnen oder senden")
+                    }
+                }
+                Text(text)
+                    .font(.system(size: 13))
+                    .textSelection(.enabled)
+            }
+            .padding(16)
+        }
+        .background(Look.bg)
+        .navigationTitle("Lizenzvertrag")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

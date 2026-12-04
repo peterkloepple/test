@@ -1,8 +1,8 @@
 # ===========================================================================
 #  lizenz-ios-fotos.yml - PA Lizenz iOS - Test und Bildschirmfotos im Simulator
 #  Autor: T. Pfeiffer
-#  Baut die App fuer den iPhone-Simulator, startet einen Nachbau des Programms am PC
-#  (tests/mock_pc.py) und fotografiert die Seiten aus tests/fotos.txt.
+#  Baut die App fuer den iPhone-Simulator und fotografiert die Seiten aus tests/fotos.txt
+#  (Startargument -demo: Test-Schluessel und Beispieldaten).
 #  Die Bilder landen im Branch lizenz-ios-shots.
 # ===========================================================================
 name: PA-Lizenz-App Fotos
