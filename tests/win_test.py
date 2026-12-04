@@ -340,8 +340,29 @@ def t_733():
     st = os.path.join(os.path.dirname(P.__file__), "PA_CAD_Start.py"); env = dict(os.environ); env["PA_CAD_AUTOQUIT"] = "6"
     pr = subprocess.run([sys.executable, st], env=env, capture_output=True, text=True, errors="replace", timeout=240)
     out = (pr.stdout or "") + (pr.stderr or "")
-    check("Start ueber den Starter bis zum Fenster (main)", "INIT PA CAD v7.3.3 gestartet" in out and "Traceback" not in out and "startet nicht" not in out, out[-900:])
+    check("Start ueber den Starter bis zum Fenster (main)", "INIT PA CAD v7.3.4 gestartet" in out and "Traceback" not in out and "startet nicht" not in out, out[-900:])
 step("7.3.3 Startfehler casadi / Start ueber Starter", t_733)
+def t_734():
+    L = P.LIZ; f = L._file(); had = os.path.isfile(f)
+    if had: os.replace(f, f + ".bak")
+    old = {k: sys.modules.get(k, "x") for k in ("getpass", "datetime")}
+    try:
+        for k in old: sys.modules[k] = None          # as in a starter EXE that does not carry these modules
+        L.set_accepted()
+        check("Lizenz annehmen ohne getpass / datetime (Starter-EXE)", L.accepted())
+    finally:
+        for k, v in old.items():
+            if v == "x": sys.modules.pop(k, None)
+            else: sys.modules[k] = v
+        if os.path.isfile(f): os.remove(f)
+        if had: os.replace(f + ".bak", f)
+    import ast
+    src = open(L.__file__.replace(".pyc", ".py"), encoding="utf-8").read(); mods = set()
+    for n in ast.walk(ast.parse(src)):
+        if isinstance(n, ast.Import): mods |= {a.name.split(".")[0] for a in n.names}
+        elif isinstance(n, ast.ImportFrom): mods.add((n.module or "").split(".")[0])
+    check("pacad_lizenz braucht nur Module, die jeder Starter hat", mods <= {"os", "json", "time", "PySide6"}, sorted(mods))
+step("7.3.4 Lizenzabfrage in der Starter-EXE", t_734)
 def t_asm():
     A = P.ASM; a = A.AsmDoc(); p = os.path.join(OUT, "konsole.pacad"); c1 = a.add(p); c1["fixed"] = True; c2 = a.add(p); c2["T"][3] = 200.0
     q = os.path.join(OUT, "bg.pacadasm"); a.save(q); w.open_assembly(q); pump(20); aw = w.asm_win
