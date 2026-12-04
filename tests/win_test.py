@@ -327,6 +327,21 @@ def t_732():
     finally:
         if had: os.replace(f + ".bak", f)
 step("7.3.2 Lizenz und Urheberrecht", t_732)
+def t_733():
+    import inspect, types, subprocess
+    m = types.ModuleType("schleife"); m.__wrapped__ = m
+    try:
+        inspect.getsource(m); r = "kein Fehler"
+    except OSError: r = "OSError"
+    except ValueError: r = "ValueError"
+    check("Import-Haken: 'wrapper loop' haelt den Start nicht mehr an", r == "OSError", r)
+    import PySide6, casadi
+    print("   PySide6 %s, casadi %s, Python %s" % (PySide6.__version__, casadi.__version__, sys.version.split()[0]))
+    st = os.path.join(os.path.dirname(P.__file__), "PA_CAD_Start.py"); env = dict(os.environ); env["PA_CAD_AUTOQUIT"] = "6"
+    pr = subprocess.run([sys.executable, st], env=env, capture_output=True, text=True, errors="replace", timeout=240)
+    out = (pr.stdout or "") + (pr.stderr or "")
+    check("Start ueber den Starter bis zum Fenster (main)", "INIT PA CAD v7.3.3 gestartet" in out and "Traceback" not in out and "startet nicht" not in out, out[-900:])
+step("7.3.3 Startfehler casadi / Start ueber Starter", t_733)
 def t_asm():
     A = P.ASM; a = A.AsmDoc(); p = os.path.join(OUT, "konsole.pacad"); c1 = a.add(p); c1["fixed"] = True; c2 = a.add(p); c2["T"][3] = 200.0
     q = os.path.join(OUT, "bg.pacadasm"); a.save(q); w.open_assembly(q); pump(20); aw = w.asm_win
