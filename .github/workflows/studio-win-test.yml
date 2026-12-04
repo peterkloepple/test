@@ -54,21 +54,9 @@ jobs:
           Start-Sleep -Seconds 2
           # Update-Datei einspielen (Programmfunktion)
           Copy-Item "$env:GITHUB_WORKSPACE\StudioControlApp_v1.16.0.scupdate" "$out\x.scupdate"
-          $py = @"
-import sys, os, importlib.util
-sys.argv = [r'$dst\StudioControlApp_Start.py']
-os.environ['SC_LAUNCHER'] = '1.0.0'
-os.environ['SC_APPDIR'] = r'$data'
-spec = importlib.util.spec_from_file_location('sca', r'$dst\StudioControlApp_core.py'); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-m.VERSION = '1.15.0'
-r = m.install_scupdate(r'$out\x.scupdate')
-print('eingespielt', r.get('version'), sorted(os.listdir(os.path.join(r'$data', 'versionen', '1.16.0'))))
-print('Handbuch gefunden', m.find_doc(m.HANDBOOK_FILE) is not None, 'Lizenz gefunden', m.find_doc(m.EULA_FILE) is not None)
-"@
-          $py | Out-File -Encoding utf8 "$out\upd.py"
-          & "$dst\python\python.exe" "$out\upd.py" 2>&1 | % { L "     $_" }
+          & "$dst\python\python.exe" "$env:GITHUB_WORKSPACE\test_upd.py" "$dst" "$data" "$out" 2>&1 | % { L "     $_" }
           Chk "Update-Datei einspielen" ($LASTEXITCODE -eq 0) ""
-          Remove-Item "$out\x.scupdate","$out\upd.py" -ErrorAction SilentlyContinue
+          Remove-Item "$out\x.scupdate" -ErrorAction SilentlyContinue
           # Deinstallieren
           $u = Start-Process -FilePath "$dst\Deinstallieren.exe" -ArgumentList "/S","_?=$dst" -Wait -PassThru
           Chk "Deinstallation" ($u.ExitCode -eq 0 -and -not (Test-Path "$dst\python") -and -not (Test-Path "$dst\StudioControlApp_core.py")) $u.ExitCode
