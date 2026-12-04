@@ -1,0 +1,9 @@
+# Bildschirmfotos im iPhone-Simulator:  dateiname|Startargumente
+01_start|-demo -page start
+02_einrichten|-demo -page einrichten
+03_sperre|-demo -page sperre
+04_erzeugen|-demo -page erzeugen
+05_ergebnis|-demo -page ergebnis
+06_pruefen|-demo -page pruefen
+07_verlauf|-demo -page verlauf
+08_info|-demo -page info

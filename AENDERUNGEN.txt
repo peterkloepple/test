@@ -1,0 +1,1 @@
+Erste Version: Schluesselprogramm des Pfeiffer-Lizenzsystems fuer das iPhone. Lizenzschluessel ausstellen (Name oder E-Mail, Ablauf, Produkt, Bindung), pruefen, Produkt-Keys anzeigen, Verlauf. Master-Schluessel vom PC uebernehmen (master.secret), liegt nur in der Keychain; Sperre mit Face ID / Geraetecode.

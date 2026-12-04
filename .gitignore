@@ -1,0 +1,8 @@
+# PA Lizenz iOS - Autor: T. Pfeiffer
+*.xcodeproj/
+build/
+simbuild/
+Payload/
+*.ipa
+.DS_Store
+master.secret
