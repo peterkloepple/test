@@ -306,6 +306,27 @@ def t_731():
     check("Feld per Klick gesetzt, alter Eintrag entfernt", ok and ok2 and "S235JR" in txt and "Konsole links" in txt and "b=" not in txt and "02.03.2020" not in txt, txt)
     d.canvas.fit(); pump(); d.grab().save(os.path.join(OUT, "15_schriftfeld_inventor.png")); d.reject(); DR.tb_delete("Inventor"); DRU.DrawingDialog.exec = ex
 step("7.3.1 Schriftfeld ohne Attribute, Feld setzen", t_731)
+def t_732():
+    from PySide6.QtCore import QTimer
+    L = P.LIZ; f = L._file(); had = os.path.isfile(f)
+    if had: os.replace(f, f + ".bak")
+    try:
+        check("Lizenz: Text und Vermerk", "T. Pfeiffer" in L.COPYRIGHT and "106" in L.TERMS and "LIZENZVERTRAG (EULA) - Fassung 1.1.0" in L.TERMS and not L.accepted())
+        r = {}
+        def rej():
+            d = app.activeModalWidget(); r["dis"] = not d._ok.isEnabled(); d.grab().save(os.path.join(OUT, "16_lizenz.png")); d.reject()
+        QTimer.singleShot(400, rej); no = L.dialog(None, ask=True)
+        check("Lizenz: Ablehnen -> nicht angenommen, Annehmen nur mit Haken", no is False and r.get("dis") and not L.accepted(), r)
+        def acc():
+            d = app.activeModalWidget(); d._cb.setChecked(True); d._ok.click()
+        QTimer.singleShot(400, acc); yes = L.dialog(None, ask=True)
+        check("Lizenz: Annehmen wird gemerkt", yes is True and L.accepted())
+        P.start_pixmap().save(os.path.join(OUT, "17_startbild.png"))
+        src = open(P.__file__, encoding="utf-8").read(2500)
+        check("Urhebervermerk in der Programmdatei", "Copyright (c) 2026 T. Pfeiffer" in src)
+    finally:
+        if had: os.replace(f + ".bak", f)
+step("7.3.2 Lizenz und Urheberrecht", t_732)
 def t_asm():
     A = P.ASM; a = A.AsmDoc(); p = os.path.join(OUT, "konsole.pacad"); c1 = a.add(p); c1["fixed"] = True; c2 = a.add(p); c2["T"][3] = 200.0
     q = os.path.join(OUT, "bg.pacadasm"); a.save(q); w.open_assembly(q); pump(20); aw = w.asm_win
