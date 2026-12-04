@@ -1,6 +1,7 @@
 // ===========================================================================
 //  Manual.swift - Studio Control iOS - Handbuch in der App
 //  Autor: T. Pfeiffer
+//  Copyright (c) 2026 T. Pfeiffer. Alle Rechte vorbehalten. Nutzung nur mit Lizenz.
 //  v1.2.1 - Die Handbuecher (PDF) liegen in der App und lassen sich unter
 //           Info & Update ohne Internet oeffnen, durchblaettern und teilen.
 // ===========================================================================
@@ -17,10 +18,10 @@ struct ManualEntry: Identifiable, Hashable {
 }
 
 let manualEntries: [ManualEntry] = [
-    ManualEntry(id: "Handbuch_Steckdosen", title: "Handbuch Steckdosen",
-                subtitle: "Stand v1.2.0 - Tapo, zwei Konten, Diagnose", symbol: "powerplug"),
-    ManualEntry(id: "Handbuch_Gesamt", title: "Handbuch gesamt",
-                subtitle: "Stand v1.1.1 - alle Seiten der App", symbol: "book")
+    ManualEntry(id: "Handbuch_Gesamt", title: "Handbuch",
+                subtitle: "Stand v1.3.0 - alle Seiten der App", symbol: "book"),
+    ManualEntry(id: "Lizenzvertrag_T_Pfeiffer", title: "Lizenzvertrag",
+                subtitle: "EULA T. Pfeiffer, Fassung 1.1.0", symbol: "doc.text")
 ]
 
 struct PDFKitView: UIViewRepresentable {
@@ -91,7 +92,7 @@ struct ManualSection: View {
         } header: {
             Text("Handbuch")
         } footer: {
-            Text("Liegt in der App, kein Internet nötig. Über das Teilen-Symbol in Dateien sichern oder drucken.")
+            Text("Liegt in der App, kein Internet nötig. Über das Teilen-Symbol in Dateien sichern oder drucken.\n\n" + APP_COPYRIGHT + "\n" + APP_LICENSE_NOTE)
         }
     }
 }

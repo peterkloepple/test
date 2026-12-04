@@ -10,18 +10,31 @@ struct StudioControlApp: App {
     @StateObject private var hub = DeviceHub()
     @StateObject private var updates = UpdateCenter()
     @Environment(\.scenePhase) private var phase
+    @State private var splash = true
 
     init() {
-        print("INIT Studio Control iOS v\(APP_VERSION) (Build \(APP_BUILD))")
+        print("INIT Studio Control iOS v\(APP_VERSION) (Build \(APP_BUILD)) - \(APP_COPYRIGHT)")
     }
 
     var body: some Scene {
         WindowGroup {
-            HomeView()
-                .environmentObject(hub)
-                .environmentObject(updates)
-                .preferredColorScheme(.dark)
-                .tint(Color(hex: 0x0A84FF))
+            ZStack {
+                HomeView()
+                    .environmentObject(hub)
+                    .environmentObject(updates)
+                    .preferredColorScheme(.dark)
+                    .tint(Color(hex: 0x0A84FF))
+                if (splash && !DeviceModel.demoMode) || ProcessInfo.processInfo.arguments.contains("-splash") {
+                    SplashView()
+                        .transition(.opacity)
+                        .zIndex(10)
+                        .onAppear {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
+                                withAnimation(.easeOut(duration: 0.35)) { splash = false }
+                            }
+                        }
+                }
+            }
         }
         .onChange(of: phase) { p in
             if p == .background { hub.disconnectAll() }

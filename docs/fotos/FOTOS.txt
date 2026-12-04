@@ -1,7 +1,6 @@
-# dateiname|Startargumente  (Stand v1.2.0 - nur Steckdosen, 2. Lauf; aeltere Bilder bleiben im Branch studio-ios-shots)
-p_tapo_0|-page tapo -scrollPage 0
-p_tapo_1|-page tapo -scrollPage 1
-p_tapo_2|-page tapo -scrollPage 2
-s_tapo_0|-page tapo -settings tapo -scrollPage 0
-s_tapo_1|-page tapo -settings tapo -scrollPage 1
-s_tapo_2|-page tapo -settings tapo -scrollPage 2
+# dateiname|Startargumente  (Stand v1.3.0)
+00_startbild|-demo -splash
+01_info_0|-demo -about 1 -scrollPage 0
+01_info_1|-demo -about 1 -scrollPage 1
+01_info_2|-demo -about 1 -scrollPage 2
+01_info_3|-demo -about 1 -scrollPage 3
