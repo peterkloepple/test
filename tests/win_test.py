@@ -664,5 +664,29 @@ def t_745():
     finally:
         VW.FileViewer.exec = vx
 step("7.4.5 Fremdformate: 3DS, OBJ, ArchiCAD, CAD4U, Bild, PDF, alle uebrigen Dateien", t_745)
+def t_746():
+    from PySide6.QtGui import QWheelEvent, QKeyEvent
+    from PySide6.QtCore import QEvent, QPointF, QPoint, Qt
+    from PySide6.QtTest import QTest
+    INV = P.INV; INV.install_ui_zoom(app, lambda m_: w.statusBar().showMessage(m_, 4000)); INV.ui_zoom(0); QTest.qWait(300)
+    def wheel(tw, dy, mods):
+        p_ = QPointF(tw.width() / 2, tw.height() / 2)
+        QApplication.sendEvent(tw, QWheelEvent(p_, tw.mapToGlobal(p_), QPoint(0, 0), QPoint(0, dy), Qt.NoButton, mods, Qt.NoScrollPhase, False))
+    def key(t, k, mods): QApplication.sendEvent(w.viewer.vtk, QKeyEvent(t, k, mods, "", False))
+    pt0 = app.font().pointSizeF(); h0 = w.ribbon.height()
+    wheel(w.viewer.vtk, 120, Qt.ControlModifier); QTest.qWait(300)
+    check("Strg + Mausrad allein aendert die Oberflaeche nicht", abs(INV.ui_scale() - 1.0) < 1e-6, INV.ui_scale())
+    key(QEvent.KeyPress, Qt.Key_Control, Qt.ControlModifier); key(QEvent.KeyPress, Qt.Key_Tab, Qt.ControlModifier)
+    for i in range(3): wheel(w.viewer.vtk, 120, Qt.ControlModifier)
+    QTest.qWait(400)
+    check("Strg + Tab + Mausrad: Oberflaeche 130 %, Schrift und Menueband wachsen", abs(INV.ui_scale() - 1.3) < 1e-6 and app.font().pointSizeF() > pt0 * 1.25 and w.ribbon.height() > h0,
+          (INV.ui_scale(), pt0, app.font().pointSizeF(), h0, w.ribbon.height()))
+    w.grab().save(os.path.join(OUT, "23_oberflaeche_130.png"))
+    for i in range(6): wheel(w, -120, Qt.ControlModifier)
+    QTest.qWait(400); check("kleiner bis 70 %", abs(INV.ui_scale() - 0.7) < 1e-6, INV.ui_scale())
+    key(QEvent.KeyRelease, Qt.Key_Tab, Qt.ControlModifier); key(QEvent.KeyRelease, Qt.Key_Control, Qt.NoModifier)
+    wheel(w.viewer.vtk, 120, Qt.ControlModifier); QTest.qWait(300); check("nach Loslassen wirkt das Rad wieder normal", abs(INV.ui_scale() - 0.7) < 1e-6)
+    INV.ui_zoom(0); QTest.qWait(400); check("100 % setzt zurueck", abs(INV.ui_scale() - 1.0) < 1e-6 and abs(app.font().pointSizeF() - pt0) < 0.05, app.font().pointSizeF())
+step("7.4.6 Oberflaeche groesser / kleiner mit Strg + Tab + Mausrad", t_746)
 print("\nERGEBNIS:", "ALLES IN ORDNUNG" if not BAD else "FEHLER: %s" % BAD, "| Meldungen:", msgs[-3:], flush=True)
 os._exit(0)
