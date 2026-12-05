@@ -474,7 +474,7 @@ def t_743b():
     from PySide6.QtWidgets import QLabel, QMessageBox
     c = d.canvas; a_ = next(a for a in d.state["annos"] if a["t"] == "line" and abs(a["p1"][1] - a["p2"][1]) < 1e-6 and abs(a["p1"][0] - a["p2"][0]) > 50)
     true = round(abs(a_["p1"][0] - a_["p2"][0]) * 50)
-    c.set_tool("measure"); pump(); c._measure_click(c.p2s(*a_["p1"])); c._measure_click(c.p2s(*a_["p2"])); pump()
+    c.set_tool("measure"); pump(40); c._measure_click(c.p2s(*a_["p1"])); pump(5); c._measure_click(c.p2s(*a_["p2"])); pump()
     txt = " ".join(l.text() for l in c._meas.findChildren(QLabel)).replace(".", "")
     check("Messen in der aufgeloesten Zeichnung: wahre Laenge ueber den Blattmassstab", true == 6000 and "6000" in txt, (true, txt[-160:]))
     c.set_tool("dim"); check("Werkzeug Mass arbeitet ohne Ansicht zwischen freien Punkten", c.tool == "fdim", c.tool); c.set_tool("select"); d.reject()
@@ -497,5 +497,50 @@ def t_asm():
     aw.sel, aw.sels = c2["id"], {c2["id"]}; aw.asm.mirror_comps([c2["id"]], "X", 0.0); aw.refresh(); aw.viewer.view("Iso"); pump()
     check("Spiegeln", len(aw.asm.comps) == 3); shot3d(aw, "6_baugruppe.png")
 step("Baugruppe", t_asm)
+def t_744():
+    from PySide6.QtWidgets import QDialog
+    DRU = P.DRU; from PySide6.QtCore import Qt
+    aw = w.asm_win; made = []
+    ex = DRU.DrawingDialog.exec; DRU.DrawingDialog.exec = lambda self: (made.append(self), self.show(), QDialog.Accepted)[2]
+    aw.drawing(); pump(40); d = made[-1]; d.resize(1500, 900); pump(); d.canvas.fit(); pump(); c = d.canvas
+    check("eine Werkzeugzeile mit fuenf Menues", list(d.menu_btns)[:5] == ["Maß", "Beschriften", "Zeichnen", "Ansichten", "DWG"] and len(d.acts) == 23, list(d.menu_btns))
+    d.acts["angle"].trigger(); pump(); b = d.menu_btns["Maß"]
+    check("Menueknopf zeigt das aktive Werkzeug", b.isChecked() and "Winkel" in b.text() and c.tool == "angle", b.text())
+    d.acts["select"].trigger(); pump(); check("zurueck auf Auswahl", not b.isChecked() and "Winkel" not in b.text())
+    rows = d.bom_numbers(); check("Stuecklistenzeilen fuer die Positionsnummern", len(rows) >= 1 and rows[0][0] == "1", rows[:3])
+    d.auto_balloons(); pump(); nb = [a for a in d.state["annos"] if a["t"] == "balloon"]
+    check("Pos.-Nr. automatisch", len(nb) == len(rows), (len(nb), len(rows)))
+    d.state["annos"][:] = [a for a in d.state["annos"] if a["t"] != "balloon"]; d.rebuild(); pump()
+    vid = next(v["id"] for v in d.state["views"] if v["kind"] == "Vorderansicht")
+    def P_(fx, fy):
+        v, sc, g = c.sheet.views[vid]; return (v["ox"] + (g.bbox[0] + g.w * fx) * sc, v["oy"] + (g.bbox[1] + g.h * fy) * sc)
+    from PySide6.QtGui import QMouseEvent
+    def click(x, y):
+        sp = c.p2s(x, y)
+        c.mousePressEvent(QMouseEvent(QMouseEvent.MouseButtonPress, sp, c.mapToGlobal(sp.toPoint()), Qt.LeftButton, Qt.LeftButton, Qt.NoModifier))
+        c.mouseReleaseEvent(QMouseEvent(QMouseEvent.MouseButtonRelease, sp, c.mapToGlobal(sp.toPoint()), Qt.LeftButton, Qt.NoButton, Qt.NoModifier))
+    qe = QDialog.exec; QDialog.exec = lambda self: QDialog.Accepted
+    try:
+        d.balloons_from_bom(); pump(); q0 = list(d.bal_queue)
+        check("Pos.-Nr. aus Stueckliste: fehlende Zeilen in der Reihe", q0 == [r[0] for r in rows] and c.tool == "balloon" and "Pos. 1" in d.lbl.text(), (q0, d.lbl.text()[:60]))
+        for k in range(len(q0)):
+            click(*P_(0.3 + 0.1 * k, 0.5)); pump(3); click(*P_(0.3 + 0.1 * k, 1.3)); pump(3)
+        nb = sorted(a["n"] for a in d.state["annos"] if a["t"] == "balloon")
+        check("Reihe abgearbeitet, zurueck zur Auswahl", nb == sorted(q0) and not d.bal_queue and c.tool == "select", (nb, c.tool))
+    finally:
+        QDialog.exec = qe
+    v, sc, g = c.sheet.views[vid]; w0, h0 = g.w, g.h; mid0 = (v["ox"] + (g.bbox[0] + g.w / 2) * sc, v["oy"] + (g.bbox[1] + g.h / 2) * sc)
+    a0 = next(a for a in d.state["annos"] if a["t"] == "balloon" and a.get("v") == vid); p0 = list(a0["p"])
+    c.sel = ("view", vid); d.rotate_view(90.0); pump(); v, sc, g = c.sheet.views[vid]
+    mid1 = (v["ox"] + (g.bbox[0] + g.w / 2) * sc, v["oy"] + (g.bbox[1] + g.h / 2) * sc)
+    check("Ansicht 90 Grad gedreht: Breite und Hoehe getauscht, Mitte bleibt, Positionsnummer dreht mit",
+          abs(g.w - h0) < 1e-3 and abs(g.h - w0) < 1e-3 and abs(mid1[0] - mid0[0]) < 1e-3 and abs(mid1[1] - mid0[1]) < 1e-3
+          and abs(a0["p"][0] + p0[1]) < 1e-6 and abs(a0["p"][1] - p0[0]) < 1e-6 and v.get("rot") == 90.0, (g.w, g.h, v.get("rot")))
+    d.rotate_view(-60.0, vid); pump(); check("freier Winkel", next(x for x in d.state["views"] if x["id"] == vid).get("rot") == 30.0)
+    d.canvas.fit(); pump(); d.grab().save(os.path.join(OUT, "20_zng_menue_posnr_drehen.png"))
+    d.rotate_view(-30.0, vid); pump(); v, sc, g = c.sheet.views[vid]
+    check("zurueck auf 0 Grad", "rot" not in v and abs(g.w - w0) < 1e-3)
+    d.reject(); DRU.DrawingDialog.exec = ex
+step("7.4.4 Werkzeugzeile, Positionsnummern nach Stueckliste, Ansicht drehen", t_744)
 print("\nERGEBNIS:", "ALLES IN ORDNUNG" if not BAD else "FEHLER: %s" % BAD, "| Meldungen:", msgs[-3:], flush=True)
 os._exit(0)
