@@ -574,5 +574,95 @@ def t_744():
         QDialog.exec = qe
     d.reject(); DRU.DrawingDialog.exec = ex
 step("7.4.4 Werkzeugzeile, Positionsnummern nach Stueckliste, Ansicht drehen", t_744)
+def t_745():
+    import struct, pacad_fremd as F
+    from PySide6.QtWidgets import QDialog
+    IO = P.IO; DRU = P.DRU; D = os.path.join(OUT, "fremd"); os.makedirs(D, exist_ok=True)
+    V = [(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0), (0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)]
+    T = [(0, 2, 1), (0, 3, 2), (4, 5, 6), (4, 6, 7), (0, 1, 5), (0, 5, 4), (1, 2, 6), (1, 6, 5), (2, 3, 7), (2, 7, 6), (3, 0, 4), (3, 4, 7)]
+    def ch(cid, data): return struct.pack("<HI", cid, 6 + len(data)) + data
+    vtx = ch(0x4110, struct.pack("<H", 8) + b"".join(struct.pack("<3f", *v) for v in V))
+    fac = ch(0x4120, struct.pack("<H", 12) + b"".join(struct.pack("<4H", a, b_, c, 0) for a, b_, c in T))
+    open(os.path.join(D, "wuerfel.3ds"), "wb").write(ch(0x4D4D, ch(0x3D3D, ch(0x4000, b"Wuerfel\x00" + ch(0x4100, vtx + fac)))))
+    open(os.path.join(D, "wuerfel.obj"), "w").write("o Wuerfel\n" + "".join("v %g %g %g\n" % v for v in V) + "".join("f %d %d %d\n" % (a + 1, b_ + 1, c + 1) for a, b_, c in T))
+    E = {}
+    def edge(a, b_):
+        k = (a, b_) if (a, b_) in E else (b_, a)
+        if k not in E: E[k] = len(E) + 1
+        return E[k] if k == (a, b_) else -E[k]
+    pg = ["PGON 3, 0, 0, %d, %d, %d" % (edge(a, b_), edge(b_, c), edge(c, a)) for a, b_, c in T]
+    txt = ("!Created from file:\"wuerfel.3ds\"\r\nIF AC3D_SHOW3D THEN\r\nBASE\r\n" + "".join("VERT %g, %g, %g\r\n" % tuple(x * 0.5 for x in v) for v in V)
+           + "".join("EDGE %d, %d, -1, -1, 0\r\n" % (a + 1, b_ + 1) for (a, b_), _n in sorted(E.items(), key=lambda kv: kv[1])) + "\r\n".join(pg) + "\r\nBODY -1\r\nENDIF\r\n").encode()
+    sec = b"CSD3WW\x11\x00" + b"\x00" * 8 + txt
+    hdr = bytearray(b"WW\x11\x00" + b"Wuerfel".ljust(32, b"\x00") + b"\x06\x00\x00\x00MYSG" + b"\x00" * 4 + b"DAEH" + struct.pack("<II", 128, 0) + b"\x00" * 4)
+    hdr += b"CSD3" + struct.pack("<III", 128, len(sec), 0)
+    hdr = bytes(hdr).ljust(128, b"\x00")
+    open(os.path.join(D, "wuerfel.gsm"), "wb").write(hdr + sec)
+    def rec(t, body): return struct.pack("<HH", t, len(body)) + body
+    att = b"\x01\x00\x00\x00\x00\x00\x01\x00"
+    def t30(x, y, s_, h=50.0):
+        sb = s_.encode("cp850")
+        return rec(30, att + struct.pack("<7d", x, y, 0, 0, len(s_) * h * 0.6, h, h) + b"\x64\x00\x1e\x00\x00\x00\x00\x00\x00\x00" + struct.pack("<H", len(sb)) + sb + b"\x00")
+    dim_sub = rec(2, att + struct.pack("<4d", 0, -300, 2000, -300)) + rec(2, att + struct.pack("<4d", 0, 0, 0, -350)) + rec(2, att + struct.pack("<4d", 2000, 0, 2000, -350)) + t30(900, -280, "2000")
+    body = rec(2, att + struct.pack("<4d", 0, 0, 2000, 0)) + rec(2, att + struct.pack("<4d", 2000, 0, 2000, 1000)) + rec(1, att + struct.pack("<3d", 1000, 500, 200)) \
+        + rec(5, att + struct.pack("<7d", 0, 1000, -300.0, 300, 1000, 0, 1300)) + t30(100, 1200, "Änderung 90°") + rec(21, att + b"\x00" * 20 + dim_sub)
+    head = b"V\x00" + struct.pack("<I", 0) + struct.pack("<8d", -500, -1000, 5440, 3200, 0, -350, 2000, 1300) + struct.pack("<d", 1.0) + b"\x00\x00" + b"A4\x00\x81"
+    rlf = os.path.join(D, "zeichnung.rlf"); open(rlf, "wb").write(head + body)
+    doc = IO.read_2d(rlf); kinds = sorted(e.dxftype() for e in doc.modelspace())
+    texts = [e.dxf.text for e in doc.modelspace().query("TEXT")]
+    check("CAD4U-Zeichnung: Linien, Kreis, Bogen, Text (DOS-Zeichen), Mass mit Massteilen", kinds.count("LINE") == 5 and "CIRCLE" in kinds and "ARC" in kinds
+          and "Änderung 90°" in texts and "2000" in texts, (kinds, [t.encode("ascii", "replace") for t in texts]))
+    for nm, kind, size in (("wuerfel.gsm", "ArchiCAD-Objekt", 500), ("wuerfel.3ds", "3D Studio", 500), ("wuerfel.obj", "Wavefront OBJ", 500)):
+        f = os.path.join(D, nm); w._mesh_auto = True; w.open_path(f); pump(20)
+        bb = w.shape.BoundingBox() if w.shape is not None else None
+        check("%s oeffnet als Koerper (12 Dreiecke; Einheit: Meter bzw. aus dem ArchiCAD-Objekt daneben)" % kind, bb is not None and len(w.shape.Faces()) == 12 and abs(bb.xlen - size) < 1e-3,
+              (round(bb.xlen, 3) if bb else None, len(w.shape.Faces()) if w.shape is not None else 0))
+    w._mesh_auto = False
+    qe = QDialog.exec
+    def pick_cm(self):
+        d_, grp, units = w._units_dlg; grp.button([n for n, _u in units].index("cm")).setChecked(True); return QDialog.Accepted
+    QDialog.exec = pick_cm
+    try:
+        w.open_path(os.path.join(D, "wuerfel.obj")); pump(20)
+    finally:
+        QDialog.exec = qe
+    check("Einheit waehlbar (cm -> 10 mm)", w.shape is not None and abs(w.shape.BoundingBox().xlen - 10.0) < 1e-3, w.shape.BoundingBox().xlen if w.shape is not None else None)
+    made = []; ex = DRU.DrawingDialog.exec; DRU.DrawingDialog.exec = lambda self: (made.append(self), self.show(), QDialog.Accepted)[2]
+    try:
+        from PySide6.QtGui import QImage, QColor
+        im = QImage(400, 200, QImage.Format_RGB32); im.fill(QColor("#3c4860")); png = os.path.join(D, "bild.png"); im.save(png)
+        w.open_path(png); pump(20); d = made[-1]
+        check("Bild oeffnet als Zeichnung (ein Bild-Element, ohne Schriftfeld)", len(d.canvas.sheet.images) == 1 and P.DR.tb_mode(d.state) == "none", len(d.canvas.sheet.images)); d.reject()
+        import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+        from matplotlib.backends.backend_pdf import PdfPages
+        pdf = os.path.join(D, "zwei_seiten.pdf")
+        with PdfPages(pdf) as pp:
+            for k in range(2):
+                fig = plt.figure(figsize=(11.69, 8.27)); fig.text(0.4, 0.5, "Seite %d" % (k + 1), fontsize=40); pp.savefig(fig); plt.close(fig)
+        try:
+            w.open_path(pdf); pump(20); d = made[-1]
+            check("PDF oeffnet: jede Seite ein Blatt A4 mit Bild", len(d.sheets) == 2 and d.sheets[0]["fmt"] == "A4" and len(d.canvas.sheet.images) == 1, (len(d.sheets), d.sheets[0].get("fmt")))
+            d.grab().save(os.path.join(OUT, "22_pdf_als_zeichnung.png")); d.reject()
+        except Exception as e_:
+            check("PDF oeffnet (PDF-Leser im Ordner pylib)", False, repr(e_)[:200])
+        d = w.new_drawing(run=False); d.show(); pump(); n0 = len(d.state["annos"]); d.insert_picture(png); pump()
+        check("Bild / PDF einfuegen in eine Zeichnung", len(d.state["annos"]) == n0 + 1 and d.state["annos"][-1]["t"] == "img"); d.reject()
+    finally:
+        DRU.DrawingDialog.exec = ex
+    import pacad_viewer as VW
+    seen = []; vx = VW.FileViewer.exec; VW.FileViewer.exec = lambda self: (seen.append(self), 0)[1]
+    try:
+        tf = os.path.join(D, "WC_TEST.SIZ"); open(tf, "wb").write(b"192 | 1.0 | draw\r\n193 | 2.0 | skip\r\n")
+        w.open_path(tf); pump(); v = seen[-1]
+        v.edit.setPlainText(v.edit.toPlainText() + "194 | 3.0 | draw"); v.save()
+        check("unbekannte Textdatei: Betrachter, aenderbar, gespeichert", b"194 | 3.0" in open(tf, "rb").read() and b"\r\n" in open(tf, "rb").read())
+        bf = os.path.join(D, "BOOK.NET"); open(bf, "wb").write(b"\xff" * 300 + b"\x01\x00\x02")
+        w.open_path(bf); pump(); v = seen[-1]
+        check("Binaerdatei: nur anzeigen (Hex)", v.edit is None and v.tabs.count() >= 2)
+        n_ = len(seen); xf = os.path.join(D, "programm.exe"); open(xf, "wb").write(b"MZ\x90\x00")
+        w.open_path(xf); pump(); check("EXE wird nicht geoeffnet", len(seen) == n_)
+    finally:
+        VW.FileViewer.exec = vx
+step("7.4.5 Fremdformate: 3DS, OBJ, ArchiCAD, CAD4U, Bild, PDF, alle uebrigen Dateien", t_745)
 print("\nERGEBNIS:", "ALLES IN ORDNUNG" if not BAD else "FEHLER: %s" % BAD, "| Meldungen:", msgs[-3:], flush=True)
 os._exit(0)
