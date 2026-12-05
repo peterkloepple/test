@@ -476,6 +476,18 @@ def t_743b():
     true = round(abs(a_["p1"][0] - a_["p2"][0]) * 50)
     c.set_tool("measure"); pump(40); c._measure_click(c.p2s(*a_["p1"])); pump(5); c._measure_click(c.p2s(*a_["p2"])); pump()
     txt = " ".join(l.text() for l in c._meas.findChildren(QLabel)).replace(".", "").replace(",", "")
+    try:
+        from PySide6.QtWidgets import QWidget
+        alltxt = []
+        for w_ in c._meas.findChildren(QWidget):
+            for nm in ("text", "toPlainText"):
+                if hasattr(w_, nm):
+                    try: alltxt.append(str(getattr(w_, nm)()))
+                    except Exception: pass
+        print("MESSDIAG items", len(c._meas.items), "free", len(c.sheet.free), "k", round(c.k, 3), "dpr", c.devicePixelRatioF(), " | ".join(alltxt).encode("ascii", "replace")[:700], flush=True)
+        txt = txt + " " + " ".join(alltxt).replace(".", "").replace(",", "")
+    except Exception as e_:
+        print("MESSDIAG", repr(e_), flush=True)
     check("Messen in der aufgeloesten Zeichnung: wahre Laenge ueber den Blattmassstab", true == 6000 and "6000" in txt, (true, txt[:300].encode("ascii", "replace")))
     c.set_tool("dim"); check("Werkzeug Mass arbeitet ohne Ansicht zwischen freien Punkten", c.tool == "fdim", c.tool); c.set_tool("select"); d.reject()
     asked = []; q0 = QMessageBox.question; DRU.DrawingDialog.ASK_OWN = True
@@ -503,7 +515,7 @@ def t_744():
     aw = w.asm_win; made = []
     ex = DRU.DrawingDialog.exec; DRU.DrawingDialog.exec = lambda self: (made.append(self), self.show(), QDialog.Accepted)[2]
     aw.drawing(); pump(40); d = made[-1]; d.resize(1500, 900); pump(); d.canvas.fit(); pump(); c = d.canvas
-    check("eine Werkzeugzeile mit fuenf Menues", list(d.menu_btns)[:5] == ["Maß", "Beschriften", "Zeichnen", "Ansichten", "DWG"] and len(d.acts) == 23, list(d.menu_btns))
+    check("eine Werkzeugzeile mit fuenf Menues", list(d.menu_btns)[:5] == ["Maß", "Beschriften", "Zeichnen", "Ansichten", "DWG"] and len(d.acts) == 24, list(d.menu_btns))
     d.acts["angle"].trigger(); pump(); b = d.menu_btns["Maß"]
     check("Menueknopf zeigt das aktive Werkzeug", b.isChecked() and "Winkel" in b.text() and c.tool == "angle", b.text().encode("ascii", "replace"))
     d.acts["select"].trigger(); pump(); check("zurueck auf Auswahl", not b.isChecked() and "Winkel" not in b.text())
@@ -540,6 +552,26 @@ def t_744():
     d.canvas.fit(); pump(); d.grab().save(os.path.join(OUT, "20_zng_menue_posnr_drehen.png"))
     d.rotate_view(-30.0, vid); pump(); v, sc, g = c.sheet.views[vid]
     check("zurueck auf 0 Grad", "rot" not in v and abs(g.w - w0) < 1e-3)
+    DR = P.DR; lst = DR.stamp_list()
+    check("24 AV-Stempel im Ordner stempel, schwarz und weiss", len(lst) == 24 and all(os.path.isfile(DR.img_path("%s%s_%s.png" % (DR.STAMP, b, col))) for _n, _t, b in lst for col in ("Schwarz", "Weiss")), len(lst))
+    def acc(self):
+        dd, btns, rb_w, sz, ro = d._stamp_dlg; btns["08_Kamera"].click(); sz.setValue(20.0); return QDialog.Accepted
+    qe = QDialog.exec; QDialog.exec = acc
+    try:
+        n0 = len(d.state["annos"]); d.acts["stamp"].trigger(); pump(); click(60, 250); click(90, 250); pump(); d.acts["select"].trigger(); pump()
+        st = [a for a in d.state["annos"][n0:] if a["t"] == "img"]
+        check("AV-Stempel: jeder Klick setzt einen", len(st) == 2 and st[0]["stamp"] == "08_Kamera" and st[0]["file"] == "stempel:08_Kamera_Schwarz.png"
+              and abs(st[0]["pts"][1][0] - st[0]["pts"][0][0] - 20.0) < 1e-6 and len([i for i in c.sheet.images if str(i[1]).startswith("stempel:")]) == 2, len(st))
+        o = c.owner_at(c.p2s(60, 250)); check("Stempel anklickbar", o == ("anno", n0), o)
+        def acc2(self):
+            dd, btns, rb_w, sz, ro = d._stamp_dlg; btns["14_Rack"].click(); rb_w.setChecked(True); ro.setCurrentIndex(1); return QDialog.Accepted
+        QDialog.exec = acc2; d.edit_anno(n0); pump(); a = d.state["annos"][n0]
+        check("Doppelklick aendert Zeichen, Farbe, Drehung - Lage bleibt", a["stamp"] == "14_Rack" and a["col"] == "Weiss" and a["rot"] == 90.0
+              and abs(sum(q[0] for q in a["pts"]) / 4 - 60) < 1e-6 and abs(sum(q[1] for q in a["pts"]) / 4 - 250) < 1e-6, (a["stamp"], a["col"]))
+        pdf = os.path.join(OUT, "stempel.pdf"); DR.export_pdf(c.sheet, pdf); check("PDF mit Stempeln", os.path.getsize(pdf) > 5000, os.path.getsize(pdf))
+        d.grab().save(os.path.join(OUT, "21_av_stempel.png"))
+    finally:
+        QDialog.exec = qe
     d.reject(); DRU.DrawingDialog.exec = ex
 step("7.4.4 Werkzeugzeile, Positionsnummern nach Stueckliste, Ansicht drehen", t_744)
 print("\nERGEBNIS:", "ALLES IN ORDNUNG" if not BAD else "FEHLER: %s" % BAD, "| Meldungen:", msgs[-3:], flush=True)
