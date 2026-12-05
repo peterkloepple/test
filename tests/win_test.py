@@ -105,6 +105,7 @@ def shot3d(win, name):
         wr = vtkPNGWriter(); wr.SetFileName(os.path.join(OUT, name)); wr.SetInputConnection(f.GetOutputPort()); wr.Write()
     except Exception as e: print("     Bild 3D:", e, flush=True)
 w = P.MainWindow(); w.resize(1400, 850); w.show(); w.viewer.start(); pump(); w.maybe_save = lambda: True
+P.DRU.DrawingDialog.ASK_OWN = False          # the question about the title block is tested in its own step
 print("Hauptfenster offen, Version", P.VERSION, flush=True)
 def t_part():
     w._set_doc(P.M.example_document()); pump(); w.viewer.view("Iso"); pump()
@@ -469,7 +470,24 @@ def t_743b():
           and len(d.canvas.sheet.fills) == 1 and "Allgemeintoleranz" not in [t[2] for t in d.canvas.sheet.texts], (st["fmt"], kinds, len(st["views"])))
     i = next(i for i, a in enumerate(st["annos"]) if a["t"] == "text"); n0 = len(st["annos"]); d.delete(("anno", i)); pump()
     check("ein Element einzeln loeschen", len(d.state["annos"]) == n0 - 1 and "Paneelwand" not in [t[2] for t in d.canvas.sheet.texts])
-    d.canvas.fit(); pump(); d.grab().save(os.path.join(OUT, "19_dwg_einzelteile.png")); d.reject(); DRU.DrawingDialog.exec = ex; DRU.DrawingDialog.EXPLODE_AUTO = 0
+    d.canvas.fit(); pump(); d.grab().save(os.path.join(OUT, "19_dwg_einzelteile.png"))
+    from PySide6.QtWidgets import QLabel, QMessageBox
+    c = d.canvas; a_ = next(a for a in d.state["annos"] if a["t"] == "line" and abs(a["p1"][1] - a["p2"][1]) < 1e-6 and abs(a["p1"][0] - a["p2"][0]) > 50)
+    true = round(abs(a_["p1"][0] - a_["p2"][0]) * 50)
+    c.set_tool("measure"); pump(); c._measure_click(c.p2s(*a_["p1"])); c._measure_click(c.p2s(*a_["p2"])); pump()
+    txt = " ".join(l.text() for l in c._meas.findChildren(QLabel)).replace(".", "")
+    check("Messen in der aufgeloesten Zeichnung: wahre Laenge ueber den Blattmassstab", true == 6000 and "6000" in txt, (true, txt[-160:]))
+    c.set_tool("dim"); check("Werkzeug Mass arbeitet ohne Ansicht zwischen freien Punkten", c.tool == "fdim", c.tool); c.set_tool("select"); d.reject()
+    asked = []; q0 = QMessageBox.question; DRU.DrawingDialog.ASK_OWN = True
+    try:
+        QMessageBox.question = staticmethod(lambda *a, **k: (asked.append(a[2]), QMessageBox.No)[1])
+        d = w._plan_to_drawing(q, "Model", run=False); pump(); d.show(); pump()
+        check("Frage nach dem Schriftfeld; Nein = Ansicht auf Blatt mit PA-CAD-Schriftfeld", len(asked) == 1 and "ersetzen" in asked[0] and DR.tb_mode(d.state) == "std"
+              and len(d.state["views"]) == 1 and "Allgemeintoleranz" in [t[2] for t in d.canvas.sheet.texts], (asked, DR.tb_mode(d.state)))
+        d.reject()
+    finally:
+        QMessageBox.question = q0; DRU.DrawingDialog.ASK_OWN = False
+    DRU.DrawingDialog.exec = ex; DRU.DrawingDialog.EXPLODE_AUTO = 0
 step("7.4.3 DWG R11 / R12, Flaechen, einzelne Elemente", t_743b)
 def t_asm():
     A = P.ASM; a = A.AsmDoc(); p = os.path.join(OUT, "konsole.pacad"); c1 = a.add(p); c1["fixed"] = True; c2 = a.add(p); c2["T"][3] = 200.0
