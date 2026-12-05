@@ -667,7 +667,12 @@ step("7.4.5 Fremdformate: 3DS, OBJ, ArchiCAD, CAD4U, Bild, PDF, alle uebrigen Da
 def t_746():
     from PySide6.QtGui import QWheelEvent, QKeyEvent
     from PySide6.QtCore import QEvent, QPointF, QPoint, Qt
-    from PySide6.QtTest import QTest
+    class QTest:
+        @staticmethod
+        def qWait(ms):
+            t_end = time.time() + ms / 1000.0
+            while time.time() < t_end:
+                app.processEvents(); time.sleep(0.01)
     INV = P.INV; INV.install_ui_zoom(app, lambda m_: w.statusBar().showMessage(m_, 4000)); INV.ui_zoom(0); QTest.qWait(300)
     def wheel(tw, dy, mods):
         p_ = QPointF(tw.width() / 2, tw.height() / 2)
