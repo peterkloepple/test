@@ -239,7 +239,7 @@ step("7.1.0 Zeichnung ohne Modell", t_710)
 def t_720():
     import math, cadquery as cq, ezdxf
     DRU = P.DRU; DR = P.DR; D = os.path.join(OUT, "abw"); os.makedirs(D, exist_ok=True)
-    ex = DRU.DrawingDialog.exec; DRU.DrawingDialog.exec = lambda self: 0
+    ex = DRU.DrawingDialog.exec; DRU.DrawingDialog.exec = lambda self: 0; DRU.DrawingDialog.EXPLODE_AUTO = 0
     def U(a, h, t, ri, wd):
         ro = ri + t
         s_ = cq.Workplane("XZ").moveTo(0, h).lineTo(0, ro).radiusArc((ro, 0), -ro).lineTo(a - ro, 0).radiusArc((a, ro), -ro).lineTo(a, h).lineTo(a - t, h).lineTo(a - t, ro)
@@ -262,7 +262,7 @@ step("7.2.0 Abwicklung, DWG in Zeichnung", t_720)
 def t_730():
     import ezdxf
     DRU = P.DRU; DR = P.DR; D = os.path.join(OUT, "sf"); os.makedirs(D, exist_ok=True)
-    ex = DRU.DrawingDialog.exec; DRU.DrawingDialog.exec = lambda self: 0
+    ex = DRU.DrawingDialog.exec; DRU.DrawingDialog.exec = lambda self: 0; DRU.DrawingDialog.EXPLODE_AUTO = 0
     doc = ezdxf.new("R2010"); doc.layers.add("Rahmen", lineweight=50); b = doc.blocks.new("Schriftfeld_Firma")
     b.add_lwpolyline([(0, 0), (190, 0), (190, 48), (0, 48)], close=True, dxfattribs={"layer": "Rahmen"})
     for y in (12, 24, 36): b.add_line((0, y), (190, y))
@@ -287,7 +287,7 @@ step("7.3.0 Schriftfelder aus DWG", t_730)
 def t_731():
     import ezdxf
     DRU = P.DRU; DR = P.DR; D = os.path.join(OUT, "sf"); os.makedirs(D, exist_ok=True)
-    ex = DRU.DrawingDialog.exec; DRU.DrawingDialog.exec = lambda self: 0
+    ex = DRU.DrawingDialog.exec; DRU.DrawingDialog.exec = lambda self: 0; DRU.DrawingDialog.EXPLODE_AUTO = 0
     doc = ezdxf.new("R2010"); b = doc.blocks.new("_I_2")
     b.add_lwpolyline([(0, 0), (256, 0), (256, 70), (0, 70)], close=True); b.add_line((125, 0), (125, 70)); b.add_line((170, 0), (170, 70))
     for txt, x, y, h in (("Massstab:", 125.06, 67, 3), ("Anzahl:", 152.06, 67, 3), ("Werkstoff", 169.8, 65.17, 3), (":", 188.74, 65.17, 3.5), ("Gew.:", 233.66, 65, 3),
@@ -340,7 +340,7 @@ def t_733():
     st = os.path.join(os.path.dirname(P.__file__), "PA_CAD_Start.py"); env = dict(os.environ); env["PA_CAD_AUTOQUIT"] = "6"
     pr = subprocess.run([sys.executable, st], env=env, capture_output=True, text=True, errors="replace", timeout=240)
     out = (pr.stdout or "") + (pr.stderr or "")
-    check("Start ueber den Starter bis zum Fenster (main)", "INIT PA CAD v7.4.2 gestartet" in out and "Traceback" not in out and "startet nicht" not in out, out[-900:])
+    check("Start ueber den Starter bis zum Fenster (main)", "INIT PA CAD v7.4.3 gestartet" in out and "Traceback" not in out and "startet nicht" not in out, out[-900:])
 step("7.3.3 Startfehler casadi / Start ueber Starter", t_733)
 def t_734():
     L = P.LIZ; f = L._file(); had = os.path.isfile(f)
@@ -367,15 +367,110 @@ def t_742():
     from PySide6.QtCore import QTimer
     import pacad_key as K
     check("Lizenzschluessel-Modul geladen, Lieferstand ohne Produkt-Key laesst starten", K.PRODUKT_ID == "PY-PACAD" and (K.armed() or K.gate(None) is True))
+    DRU = P.DRU; ex = DRU.DrawingDialog.exec; DRU.DrawingDialog.exec = lambda self: 0
     seen = {}
-    def acc():
-        d = app.activeModalWidget(); seen["t"] = d.windowTitle() if d else None
-        if d is not None: d.grab().save(os.path.join(OUT, "18_neu_projekt.png")); d.reject()
+    def click(kind):
+        def f():
+            d = app.activeModalWidget(); seen["t"] = d.windowTitle() if d else None
+            if d is None: return
+            seen["lab"] = [d.kind_btns[k].text() for k, _a, _b in d.NEW_KINDS]
+            if kind == "part": d.grab().save(os.path.join(OUT, "18_neu.png"))
+            d.reject() if kind == "cancel" else (d.b_ok.click() if kind == "none" else d.kind_btns[kind].click())
+        return f
     w.maybe_save = lambda: True; old = w.doc
-    QTimer.singleShot(600, acc); w.cmd_actions["new"].trigger(); pump()
-    check("Datei > Neu oeffnet die Projektseite des Programmstarts", "In welchem Projekt" in (seen.get("t") or "") and w.doc is not old, seen)
+    QTimer.singleShot(600, click("part")); w.cmd_actions["new"].trigger(); pump()
+    check("Datei > Neu: Projektliste und 3D-Modell / Zeichnung / Skizze / Baugruppe", "Neu: was und in welchem Projekt" in (seen.get("t") or "")
+          and seen.get("lab") == ["3D-Modell (Bauteil)", "Zeichnung", "Skizze (2D)", "Baugruppe"] and w.doc is not old, seen)
+    w.zng_dlg = None; old = w.doc; QTimer.singleShot(600, click("drawing")); w.new_doc(); pump()
+    check("Neu > Zeichnung: leeres Blatt, Bauteil bleibt", w.zng_dlg is not None and w.doc is old); w.zng_dlg.reject()
+    w._open_sketch_editor = lambda f, new: seen.__setitem__("sk", (f["p"].get("src"), new))
+    old = w.doc; QTimer.singleShot(600, click("sketch")); w.new_doc(); pump()
+    check("Neu > Skizze: Skizzen-Editor auf XY", w.doc is not old and seen.get("sk") == ("XY", True), seen.get("sk")); del w._open_sketch_editor
+    old = w.doc; QTimer.singleShot(600, click("asm")); w.new_doc(); pump()
+    check("Neu > Baugruppe: Baugruppen-Fenster", w.asm_win is not None and w.asm_win.isVisible() and w.doc is old); w.asm_win.close()
+    old = w.doc; QTimer.singleShot(600, click("cancel")); w.new_doc(); pump(); check("Neu > Abbrechen: nichts angelegt", w.doc is old)
     old = w.doc; w.new_doc(ask=False); check("Neu ohne Frage (intern)", w.doc is not old)
-step("7.4.2 Datei > Neu fragt nach dem Projekt", t_742)
+    d = P.PJ.StartProjectDialog(w); check("Projektseite beim Programmstart unveraendert", not d.kind_btns and d.b_ok.text() == "In diesem Projekt arbeiten")
+    DRU.DrawingDialog.exec = ex
+step("7.4.2 / 7.4.3 Datei > Neu: Projekt und Art", t_742)
+def t_743a():
+    V = w.viewer; V._no_anim = True; V._cube_menu_test = True
+    def cam():
+        p, u, r = V._cam_axes(); return [round(x, 3) for x in p], [round(x, 3) for x in u]
+    w.new_doc(ask=False); pump(); w.load_example(); pump(); V._first = True; w.rebuild(); pump()
+    check("Modell beginnt in der Ansicht Oben, richtig herum (X rechts, Y oben)", cam() == ([0, 0, 1], [0, 1, 0]), cam())
+    V.vtk.GetRenderWindow().Render(); pump(); ww, hh, n = V._cube_px(); at = lambda nx, ny: (int(ww - n + nx * n), int(hh - n + ny * n))
+    check("Flaechenansicht: Rollpfeile und Dreiecke", V._cube_face and V.cube_roll_act.GetVisibility() and V.cube_tri.GetVisibility()
+          and [V.cube_part(*at(*q)) for q in ((0.13, 0.85), (0.72, 0.85), (0.90, 0.80), (0.5, 0.94), (0.5, 0.06), (0.06, 0.5), (0.94, 0.5), (0.91, 0.08), (0.5, 0.5))]
+          == [("home",), ("roll", -1), ("roll", 1), ("adj", "up"), ("adj", "down"), ("adj", "left"), ("adj", "right"), ("menu",), ("part", [0, 0, 1])])
+    V.cube_click(*at(0.90, 0.80)); pump(); c1 = cam(); V.cube_click(*at(0.72, 0.85)); pump()
+    check("Rollpfeile drehen um 90 Grad", c1 == ([0, 0, 1], [-1, 0, 0]) and cam() == ([0, 0, 1], [0, 1, 0]), (c1, cam()))
+    V.cube_click(*at(0.5, 0.06)); pump(); c1 = cam(); V.cube_click(*at(0.94, 0.5)); pump()
+    check("Dreiecke: Oben -> Vorne -> Rechts", c1 == ([0, -1, 0], [0, 0, 1]) and cam() == ([1, 0, 0], [0, 0, 1]), (c1, cam()))
+    V.view("Iso"); pump(); V.vtk.GetRenderWindow().Render(); pump()
+    check("schraege Ansicht: Pfeile weg", not V._cube_face and not V.cube_roll_act.GetVisibility())
+    V.view("Vorne"); pump(); V.vtk.GetRenderWindow().Render(); pump(); hits = {}
+    for iy in range(0, n, 2):
+        for ix in range(0, n, 2):
+            h_ = V.cube_part(ww - n + ix, hh - n + iy)
+            if h_ and h_[0] == "part": hits.setdefault(tuple(h_[1]), (ww - n + ix, hh - n + iy))
+    check("Flaeche, 4 Kanten, 4 Ecken", len(hits) == 9, sorted(hits))
+    V.cube_click(*hits[(1, -1, 1)]); pump(); check("Klick auf Ecke", all(abs(abs(c) - 0.577) < 2e-3 for c in cam()[0]), cam())
+    m = V.cube_menu(); labs = [a.text() for a in m.actions() if a.text()]
+    check("ViewCube-Menue", labs[:3] == ["Ausgangsansicht", "Orthogonal", "Perspektive"] and "Aktuelle Ansicht festlegen als" in labs, labs)
+    V.view("Rechts"); pump(); V.cube_set_home(); V.view("Oben"); pump(); V.home(); pump(); c1 = cam(); V.cube_set_home(True)
+    check("eigene Ausgangsansicht", c1 == ([1, 0, 0], [0, 0, 1]) and V.cube_home is None, c1)
+    V.view("Rechts"); pump(); V.cube_set_face("front"); V.view("Vorne"); pump(); c1 = cam(); V.cube_set_face(None); V.view("Vorne"); pump()
+    check("Aktuelle Ansicht als Vorne / zuruecksetzen", c1 == ([1, 0, 0], [0, 0, 1]) and cam() == ([0, -1, 0], [0, 0, 1]), (c1, cam()))
+    V._no_anim = False; V.view("Oben"); pump(); V.cube_adjacent("down"); pump(); check("animierter Wechsel endet genau", cam() == ([0, -1, 0], [0, 0, 1]), cam())
+step("7.4.3 ViewCube wie Inventor, Start in Oben", t_743a)
+def t_743b():
+    import struct, ezdxf
+    IO = P.IO; DR = P.DR; DRU = P.DRU; D = os.path.join(OUT, "r11"); os.makedirs(D, exist_ok=True)
+    T = IO._R11_T; order = ["BLOCK", "LAYER", "STYLE", "LTYPE", "VIEW", "UCS", "VPORT", "APPID", "DIMSTYLE", "VX"]
+    hdr = bytearray(0x700); hdr[:6] = b"AC1009"; ent = bytes(range(40)); sizes = {"BLOCK": 45, "LTYPE": 30, "LAYER": 41, "STYLE": 20, "VPORT": 25, "APPID": 37, "DIMSTYLE": 33}
+    wrong = ["BLOCK", "LAYER", "LTYPE", "VIEW", "STYLE", "UCS", "VPORT", "APPID", "DIMSTYLE", "VX"]      # marks as such files carry them
+    data = ["VX", "BLOCK", "LTYPE", "LAYER", "STYLE", "VIEW", "UCS", "VPORT", "APPID", "DIMSTYLE"]      # what really stands there
+    body = bytearray(); pos0 = len(hdr) + 16 + len(ent) + 16; addr = {}
+    for wn, dn in zip(wrong, data):
+        body += bytes.fromhex(T[wn][0]); addr[dn] = pos0 + len(body); body += bytes([65 + data.index(dn)]) * sizes.get(dn, 0); body += bytes.fromhex(T[wn][1])
+    for k, nme in enumerate(order[:5]): struct.pack_into("<HHHI", hdr, 0x2c + 10 * k, sizes.get(nme, 0), 1, 0, addr[nme])
+    raw = bytes(hdr) + bytes.fromhex("C46E6854F86E3330633EC1852ADC9401") + ent + IO._R11_ENT_E + bytes(body) + IO._R11_BENT_B + b"rest"
+    fx = IO._fix_r11(raw); a = fx.find(IO._R11_ENT_E) + 16; got = []
+    while fx[a:a + 16] != IO._R11_BENT_B and len(got) < 12:
+        nme = next(k for k, v in T.items() if bytes.fromhex(v[0]) == fx[a:a + 16]); a += 16; n_ = 0
+        while fx[a + n_:a + n_ + 16] != bytes.fromhex(T[nme][1]): n_ += 1
+        got.append((nme, n_, chr(fx[a]) if n_ else "")); a += n_ + 16
+    check("DWG R11 / R12 mit vertauschten Tabellen wird geordnet", [g[0] for g in got] == order and len(fx) == len(raw)
+          and all(g[1] == sizes.get(g[0], 0) and (not g[1] or g[2] == chr(65 + data.index(g[0]))) for g in got) and IO._fix_r11(fx) == fx, got)
+    objs = [{"object": "BLOCK_HEADER", "name": "*MODEL_SPACE"}, {"entity": "BLOCK"}, {"entity": "ENDBLK"},
+            {"entity": "LINE", "layer": [2, 1, 0], "start": [0, 0], "end": [100, 0]}, {"entity": "LINE", "layer": [2, 2, 0], "start": [0, 0], "end": [0, 50]},
+            {"entity": "INSERT", "layer": [2, 0, 0], "block_header": [2, 1, 0], "ins_pt": [10, 10]},
+            {"entity": "SOLID", "layer": [2, 0, 0], "corner1": [0, 0], "corner2": [5, 0], "corner3": [0, 5], "corner4": [0, 5]},
+            {"entity": "TEXT", "layer": [2, 0, 0], "ins_pt": [1, 2], "height": 3.0, "text_value": "Wand"},
+            {"object": "BLOCK_HEADER", "name": "TMP_0"}, {"object": "BLOCK_HEADER", "name": "TMP_1"},
+            {"object": "LAYER", "name": "0", "color": 7}, {"object": "LAYER", "name": "SICHTBARE_KANTEN", "color": 7}, {"object": "LAYER", "name": "VERDECKTE_KANTEN", "color": 5},
+            {"entity": "BLOCK"}, {"entity": "LINE", "layer": [2, 0, 0], "start": [0, 0], "end": [1, 1]}, {"entity": "ENDBLK"},
+            {"entity": "BLOCK"}, {"entity": "LINE", "layer": [2, 0, 0], "start": [0, 0], "end": [2, 2]}, {"entity": "LINE", "layer": [2, 0, 0], "start": [0, 0], "end": [3, 3]}, {"entity": "ENDBLK"}]
+    doc, n = IO.doc_from_r11(objs); ms = doc.modelspace()
+    check("R11: Layer und Bloecke nach Tabellenplatz", n == 8 and [e.dxf.layer for e in ms.query("LINE")] == ["SICHTBARE_KANTEN", "VERDECKTE_KANTEN"]
+          and ms.query("INSERT")[0].dxf.name == "TMP_1" and len(doc.blocks.get("TMP_1")) == 2 and len(doc.blocks.get("TMP_0")) == 1
+          and doc.layers.get("SICHTBARE_KANTEN").dxf.lineweight == 50, n)
+    # a whole sheet drawn in the model space, with filled areas: opens as its own sheet, in single elements
+    dd = ezdxf.new("R2010"); dd.layers.add("SICHTBARE_KANTEN", lineweight=50); m = dd.modelspace(); W_, H_ = 14850.0, 10500.0
+    for a_, b_ in (((0, 0), (W_, 0)), ((W_, 0), (W_, H_)), ((W_, H_), (0, H_)), ((0, H_), (0, 0))): m.add_line(a_, b_)
+    m.add_line((2000, 3000), (8000, 3000), dxfattribs={"layer": "SICHTBARE_KANTEN"}); m.add_solid([(2000, 5000), (2600, 5000), (2000, 5200), (2600, 5200)])
+    m.add_text("Paneelwand", dxfattribs={"height": 150, "insert": (9000, 800)}); q = os.path.join(D, "blatt_im_modell.dxf"); dd.saveas(q)
+    g = DR.plan_geom(q, "Model")
+    check("gefuellte Flaeche bleibt Flaeche; Blatt im Modellbereich erkannt", len(g.fills) == 1 and DR.plan_is_sheet(g) and DR.plan_sheet_fit(g) == ("A4", (1, 50)), (len(g.fills), DR.plan_sheet_fit(g)))
+    ex = DRU.DrawingDialog.exec; DRU.DrawingDialog.exec = lambda self: 0; DRU.DrawingDialog.EXPLODE_AUTO = 8000
+    d = w._plan_to_drawing(q, "Model", run=False); pump(); d.show(); pump(); st = d.state; kinds = sorted(set(a["t"] for a in st["annos"]))
+    check("oeffnet als eigenes Blatt A4 1:50 in einzelnen Elementen", st["fmt"] == "A4" and DR.tb_mode(st) == "none" and not st["views"] and kinds == ["fill", "line", "text"]
+          and len(d.canvas.sheet.fills) == 1 and "Allgemeintoleranz" not in [t[2] for t in d.canvas.sheet.texts], (st["fmt"], kinds, len(st["views"])))
+    i = next(i for i, a in enumerate(st["annos"]) if a["t"] == "text"); n0 = len(st["annos"]); d.delete(("anno", i)); pump()
+    check("ein Element einzeln loeschen", len(d.state["annos"]) == n0 - 1 and "Paneelwand" not in [t[2] for t in d.canvas.sheet.texts])
+    d.canvas.fit(); pump(); d.grab().save(os.path.join(OUT, "19_dwg_einzelteile.png")); d.reject(); DRU.DrawingDialog.exec = ex; DRU.DrawingDialog.EXPLODE_AUTO = 0
+step("7.4.3 DWG R11 / R12, Flaechen, einzelne Elemente", t_743b)
 def t_asm():
     A = P.ASM; a = A.AsmDoc(); p = os.path.join(OUT, "konsole.pacad"); c1 = a.add(p); c1["fixed"] = True; c2 = a.add(p); c2["T"][3] = 200.0
     q = os.path.join(OUT, "bg.pacadasm"); a.save(q); w.open_assembly(q); pump(20); aw = w.asm_win
