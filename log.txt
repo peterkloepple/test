@@ -1,0 +1,473 @@
+Windows: Windows-2022Server-10.0.26100-SP0 | Python 3.12.7
+Installiert: ['Deinstallieren.exe', 'LIZENZ.txt', 'Lizenzvertrag_T_Pfeiffer_v1.1.0.pdf', 'PA_CAD.ico', 'PA_CAD_Diagnose.bat', 'PA_CAD_Handbuch.pdf', 'PA_CAD_Start.py', 'PA_CAD_starten.bat', 'PA_CAD_v7.4.3.py', 'dwg', 'installation.json', 'ivl', 'pacad_asm.py', 'pacad_asm_ui.py', 'pacad_bom.py', 'pacad_dienst.py', 'pacad_drawing.py', 'pacad_drawing_ui.py', 'pacad_fast.py', 'pacad_fea.py', 'pacad_fea_ui.py', 'pacad_inventor.py', 'pacad_io.py', 'pacad_ipt.py', 'pacad_key.py', 'pacad_link.py', 'pacad_lizenz.py', 'pacad_mat.py', 'pacad_measure.py', 'pacad_model.py', 'pacad_plan.py', 'pacad_profiles.py', 'pacad_project.py', 'pacad_sheet.py', 'pacad_sketch.py', 'pacad_sketch_ui.py', 'pacad_unfold.py', 'pacad_update.py', 'pacad_win.py', 'python']
+dwg: ['COPYING.txt', 'LIESMICH.txt', 'dwg2dxf.exe', 'dwgread.exe', 'dxf2dwg.exe', 'libiconv-2.dll', 'libpcre2-16-0.dll', 'libpcre2-8-0.dll', 'libredwg-0.dll']
+ok   DWG-Modul gefunden C:\Users\runneradmin\AppData\Local\Programs\PA CAD\dwg
+ok   dwgread.exe liest Objekte und ACIS-Daten (424, 58)
+ok   58 Volumenkoerper umgesetzt (58, 1.5, [])
+  ZEIT ['2018/Line.dwg', '27 kB', 'dwg2dxf.exe #1 0.0 s', 'dwg2dxf.exe #2 0.0 s', 'dwgread.exe #1 0.0 s', 'dwgread.exe #2 0.0 s', 'read_plan 0.1 s']
+  ZEIT ['example_2018.dwg', '145 kB', 'dwg2dxf.exe #1 0.0 s', 'dwg2dxf.exe #2 0.0 s', 'dwgread.exe #1 0.1 s', 'dwgread.exe #2 0.1 s', 'read_plan 0.3 s']
+  ZEIT ['2018/Dynblocks.dwg', '2128 kB', 'dwg2dxf.exe #1 0.6 s', 'dwg2dxf.exe #2 0.6 s', 'dwgread.exe #1 2.1 s', 'dwgread.exe #2 2.1 s', 'read_plan 14.5 s']
+  gh44 dwg_objects 2.0 s (0)
+  gh44 read_2d 3.1 s
+  gh44 xref ["N:\\2017\\Royal Wharf Phase 3\\3. Design\\BS9251 (RS)\\Incoming-Client\\Architectural\\RCP's\\Plot 20.01\\Latest 22-08-18\\C1203-TCL-ME-20.01-011_iss2_revC2.dwg", "N:\\2017\\Royal Wharf Phase 3\\3. Design\\BS9251 (RS)\\Incoming-Client\\Architectural\\RCP's\\Plot 20.01\\Latest 22-08-18\\C1203-TCL-ME-20.01-012_iss2_revC2.dwg"]
+  gh44 embed_xrefs 0.0 s (0, ['C1203-TCL-ME-20.01-011_iss2_revC2.dwg', 'C1203-TCL-ME-20.01-012_iss2_revC2.dwg'])
+     langsam: 2018\Dynblocks.dwg 14 s (2128 kB)
+Ignoring BLOCK without name #1D.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Ignoring BLOCK without name #1D.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Ignoring BLOCK without name #8.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Ignoring BLOCK without name #20.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Ignoring BLOCK without name #1A.
+Ignoring BLOCK without name #1C.
+Ignoring BLOCK without name #1F.
+Ignoring BLOCK without name #22.
+Ignoring BLOCK without name #1D.
+Ignoring BLOCK without name #1F.
+Ignoring BLOCK without name #22.
+Ignoring BLOCK without name #25.
+Ignoring BLOCK without name #1B.
+Ignoring BLOCK without name #1D.
+Ignoring BLOCK without name #20.
+Ignoring BLOCK without name #23.
+Ignoring BLOCK without name #1E.
+Ignoring BLOCK without name #20.
+Ignoring BLOCK without name #23.
+Ignoring BLOCK without name #26.
+Ignoring BLOCK without name #4.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Ignoring BLOCK without name #18.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Ignoring BLOCK without name #18.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Ignoring BLOCK without name #E.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Ignoring BLOCK without name #19.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Ignoring BLOCK without name #19.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Ignoring BLOCK without name #1B.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Ignoring BLOCK without name #1B.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+ok   alle DWG-Testdateien lesbar 142 Dateien, 142 gelesen, 17 ueber Direktleser, 44 s
+ok   Inventor-Bauteile (IPT) 24 von 24, 57 s []
+ok   Inventor-Baugruppe (IAM) (15, [])
+ok   Inventor-Zeichnungen (IDW): Modelle gefunden 7 Dateien, 7 gelesen, 4 Modellverweise
+Programm: PA_CAD_v7.4.3.py
+Hauptfenster offen, Version 7.4.3
+ok   Beispielbauteil gebaut 3.288
+ok   Bauteil gespeichert und geladen 
+ok   Zeichnung als PDF 33687
+ok   Zeichnung als DXF 162978
+ok   Zeichnung als DWG 57588
+Found non-unique entity handle #23, data validation is required.
+Found non-unique entity handle #25, data validation is required.
+Found non-unique entity handle #26, data validation is required.
+Found non-unique entity handle #2F, data validation is required.
+Found non-unique entity handle #30, data validation is required.
+Found non-unique entity handle #31, data validation is required.
+Found non-unique entity handle #32, data validation is required.
+Found non-unique entity handle #33, data validation is required.
+Found non-unique entity handle #34, data validation is required.
+Found non-unique entity handle #35, data validation is required.
+Found non-unique entity handle #36, data validation is required.
+Found non-unique entity handle #37, data validation is required.
+Found non-unique entity handle #38, data validation is required.
+Found non-unique entity handle #39, data validation is required.
+Found non-unique entity handle #3A, data validation is required.
+Found non-unique entity handle #3B, data validation is required.
+Found non-unique entity handle #3C, data validation is required.
+Found non-unique entity handle #3D, data validation is required.
+Found non-unique entity handle #3E, data validation is required.
+Found non-unique entity handle #3F, data validation is required.
+Found non-unique entity handle #40, data validation is required.
+Found non-unique entity handle #24, data validation is required.
+Found non-unique entity handle #25, data validation is required.
+Found non-unique entity handle #27, data validation is required.
+Found non-unique entity handle #28, data validation is required.
+Found non-unique entity handle #8A, data validation is required.
+Found non-unique entity handle #8B, data validation is required.
+Found non-unique entity handle #8C, data validation is required.
+Found non-unique entity handle #8D, data validation is required.
+Found non-unique entity handle #8E, data validation is required.
+Found non-unique entity handle #8F, data validation is required.
+Found non-unique entity handle #90, data validation is required.
+Found non-unique entity handle #91, data validation is required.
+Found non-unique entity handle #29, data validation is required.
+Found non-unique entity handle #41, data validation is required.
+Found non-unique entity handle #42, data validation is required.
+Found non-unique entity handle #43, data validation is required.
+Found non-unique entity handle #44, data validation is required.
+Found non-unique entity handle #45, data validation is required.
+Found non-unique entity handle #46, data validation is required.
+Found non-unique entity handle #47, data validation is required.
+Found non-unique entity handle #48, data validation is required.
+Found non-unique entity handle #49, data validation is required.
+Found non-unique entity handle #4A, data validation is required.
+Found non-unique entity handle #4B, data validation is required.
+Found non-unique entity handle #4C, data validation is required.
+Found non-unique entity handle #4D, data validation is required.
+Found non-unique entity handle #4E, data validation is required.
+Found non-unique entity handle #4F, data validation is required.
+Found non-unique entity handle #50, data validation is required.
+Found non-unique entity handle #51, data validation is required.
+Found non-unique entity handle #52, data validation is required.
+Found non-unique entity handle #53, data validation is required.
+Found non-unique entity handle #54, data validation is required.
+Found non-unique entity handle #55, data validation is required.
+Found non-unique entity handle #56, data validation is required.
+Found non-unique entity handle #57, data validation is required.
+Found non-unique entity handle #58, data validation is required.
+Found non-unique entity handle #59, data validation is required.
+Found non-unique entity handle #2A, data validation is required.
+Found non-unique entity handle #200, data validation is required.
+Found non-unique entity handle #201, data validation is required.
+Found non-unique entity handle #2B, data validation is required.
+Found non-unique entity handle #73, data validation is required.
+Found non-unique entity handle #7C, data validation is required.
+Found non-unique entity handle #7D, data validation is required.
+Found non-unique entity handle #7E, data validation is required.
+Found non-unique entity handle #7F, data validation is required.
+Found non-unique entity handle #80, data validation is required.
+Found non-unique entity handle #81, data validation is required.
+Found non-unique entity handle #82, data validation is required.
+Found non-unique entity handle #83, data validation is required.
+Found non-unique entity handle #88, data validation is required.
+Found non-unique entity handle #89, data validation is required.
+Found non-unique entity handle #74, data validation is required.
+Found non-unique entity handle #78, data validation is required.
+Found non-unique entity handle #84, data validation is required.
+Found non-unique entity handle #76, data validation is required.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+ok   eigene DWG wieder gelesen 364
+ok   DWG mit 3D-Koerpern oeffnet als Bauteil (57, '')
+using Qt binding: PySide6
+ok   Plan-Betrachter oeffnet DWG 2018 (28116, '110 Elemente   1789,3 x 1157,6 Zoll   69 von 69 Layern')
+ok   Plan-Fenster liegt ueber dem Hauptfenster (gleiche Groesse) (False, 'PySide6.QtCore.QRect(8, 31, 1316, 749)', 'PySide6.QtCore.QRect(8, 31, 1028, 749)')
+ok   Plan als PDF und als pacadplan (540911, 1535013)
+ok   pacadplan oeffnet wieder (28112, 28116)
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Ignoring BLOCK without name #20.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Found non-unique entity handle #2061, data validation is required.
+Ignoring BLOCK without name #20.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+Found ENDBLK without a preceding BLOCK, ignoring content.
+ok   R11-DWG ueber Direktleser 
+ok   abgeschnittene Kennungen (grosse DWG) wiederhergestellt [65000, 65546, 65556, 131077]
+ok   Besitzer ueber die unteren 16 Bit gefunden 
+ok   Inventor-Blockverweis (ACIDBLOCKREFERENCE) gelesen (685093, (0.0, 0.0, 0.0), (1.0, 1.0, 1.0), 0.0)
+ok   Reparatur grosser DWG vorhanden 
+ok   Werkstoff-Bibliothek geladen 269
+ok   Kategorien Holz, Kunststoff, Gummi, Kupfer ['Aluminium', 'Baustahl und Blech', 'Duroplast und Faserverbund', 'Edelstahl (Chrom-Nickel-Stahl)', 'Glas und Keramik', 'Gummi und Elastomere']
+ok   eigener Werkstoff gespeichert C:\Users\runneradmin\.pa_cad\werkstoffe.pcmat
+ok   Export und Import pcmat, csv, xlsx verlustfrei 
+ok   Bibliotheksfenster mit Suche 2
+ok   Bauteil aus Holz Eiche: Masse 297.3675391801807
+ok   Startbild (erstes Bild) mit Pfeiffer Audio 
+ok   Startfenster zeigt Pfeiffer Audio 
+ok   Kragarm: Durchbiegung wie Handformel 11.904761895174072
+ok   Analyse: 8 Staebe, 12 Verbindungen, 4 Aufstandspunkte (8, 12, 4, '0.5 s')
+ok   Eigengewicht: Lager = Gewicht, haelt (None, 254.29992845039985)
+ok   Last 200 kg: Summe und schwaechster Stab (np.float64(0.35468257292095356), np.float64(2215.629918335806))
+ok   Tests: Richtung, Tragfaehigkeit, Kippen, Eigenfrequenz (3598.6328125, 'Spannung in lang:1', [17.3, 18.5, 21.4, 66.3, 111.3, 113.3])
+ok   Bericht PDF und Tabellen Excel (1640151, 5656)
+ok   Analyse mit der Baugruppe gemerkt 
+ok   Zeichnung ohne Modell: leeres Blatt mit Schriftfeld 
+ok   von Hand: Linienzug, Rechteck, Kreis, freies Mass 120 ['line', 'line', 'geo', 'geo', 'fdim']
+ok   Modell eingefuegt: 4 Ansichten (4, 4, [])
+ok   gespeichert und exportiert (PDF, DXF, DWG) 
+ok   wieder geoeffnet 4
+ok   Abwicklung aus STEP-Teil: Zuschnitt und 2 Biegungen ((200.0, 188.7132729170988), 188.7132729170977, [])
+ok   Zeichnung mit Massen, Biegelinien, Bohrungen ['4x Ø9', 'AB 90° R4', 'AB 90° R4']
+ok   STEP und DXF der Abwicklung gespeichert C:\Users\runneradmin\Documents\PA CAD\Projekte\Standard\Zeichnungen\Buegel_Abwicklung.step
+ok   DXF-Blatt im Zeichnungseditor geoeffnet []
+ok   Alt-Zeichnung: eigenes Schriftfeld statt Standard ('A3', ['Mustermann Stahlbau', 'Konsole alt', 'A-4711', '1:2', 'S235JR', '03.05.2011', 'Meier'])
+ok   Schriftfeld als Vorlage uebernommen ([(1, 'Schriftfeld_Firma', (220.0, 10.0, 410.0, 58.0), 7, 72.0)], 'Firma')
+ok   neue Zeichnung mit Vorlage aus der DWG ['Mustermann Stahlbau', 'Halter neu', 'Z-0001', '1:1', '05.12.2026', 'T. Pfeiffer']
+ok   zurueck auf Standard-Schriftfeld 
+ok   Schriftfeld ohne Attribute: Eintraege ueber Beschriftung gelesen T.Pfeiffer
+ok   Felder ueber Beschriftungen erkannt ['BEMERKUNG', 'DATUM', 'GEZEICHNET', 'MASSE', 'MASSSTAB', 'PROJEKT', 'WERKSTOFF']
+ok   Feld per Klick gesetzt, alter Eintrag entfernt ['Massstab:', 'Anzahl:', 'Werkstoff', ':', 'Gew.:', 'Auftrag-Nr.:', 'Kommission:', 'Gezeichnet', '05.12.2026', 'T. Pfeiffer', 'Datum', 'Name', '1:1', 'S235JR', 'Standard', 'Konsole links']
+ok   Lizenz: Text und Vermerk 
+ok   Lizenz: Ablehnen -> nicht angenommen, Annehmen nur mit Haken {'dis': True}
+ok   Lizenz: Annehmen wird gemerkt 
+ok   Urhebervermerk in der Programmdatei 
+ok   Import-Haken: 'wrapper loop' haelt den Start nicht mehr an OSError
+   PySide6 6.12.0, casadi <casadi._Dummy object at 0x000001AA95410EF0>, Python 3.12.7
+ok   Start ueber den Starter bis zum Fenster (main) PA CAD Starter 1.0.3 - starte Version 7.4.3 (eingebaut)
+INIT PA CAD v7.4.3 gestartet (eingebaut)
+Copyright (c) 2026 T. Pfeiffer. Alle Rechte vorbehalten. Nutzung nur mit Lizenz von T. Pfeiffer.
+[LIZENZ] WARNUNG: Produkt-Key steht noch auf Platzhalter - Lizenzpruefung nicht aktiv
+
+ok   Lizenz annehmen ohne getpass / datetime (Starter-EXE) 
+ok   pacad_lizenz braucht nur Module, die jeder Starter hat ['PySide6', 'json', 'os', 'time']
+[LIZENZ] WARNUNG: Produkt-Key steht noch auf Platzhalter - Lizenzpruefung nicht aktiv
+ok   Lizenzschluessel-Modul geladen, Lieferstand ohne Produkt-Key laesst starten 
+ok   Datei > Neu: Projektliste und 3D-Modell / Zeichnung / Skizze / Baugruppe {'t': 'Pfeiffer Audio - PA CAD - Neu: was und in welchem Projekt?', 'lab': ['3D-Modell (Bauteil)', 'Zeichnung', 'Skizze (2D)', 'Baugruppe']}
+ok   Neu > Zeichnung: leeres Blatt, Bauteil bleibt 
+ok   Neu > Skizze: Skizzen-Editor auf XY ('XY', True)
+ok   Neu > Baugruppe: Baugruppen-Fenster 
+ok   Neu > Abbrechen: nichts angelegt 
+ok   Neu ohne Frage (intern) 
+ok   Projektseite beim Programmstart unveraendert 
+ok   Modell beginnt in der Ansicht Oben, richtig herum (X rechts, Y oben) ([0.0, 0.0, 1.0], [0.0, 1.0, 0.0])
+ok   Flaechenansicht: Rollpfeile und Dreiecke 
+ok   Rollpfeile drehen um 90 Grad (([0.0, 0.0, 1.0], [-1.0, -0.0, -0.0]), ([0.0, 0.0, 1.0], [0.0, 1.0, 0.0]))
+ok   Dreiecke: Oben -> Vorne -> Rechts (([0.0, -1.0, 0.0], [0.0, 0.0, 1.0]), ([1.0, 0.0, 0.0], [0.0, 0.0, 1.0]))
+ok   schraege Ansicht: Pfeile weg 
+ok   Flaeche, 4 Kanten, 4 Ecken [(-1, -1, -1), (-1, -1, 0), (-1, -1, 1), (0, -1, -1), (0, -1, 0), (0, -1, 1), (1, -1, -1), (1, -1, 0), (1, -1, 1)]
+ok   Klick auf Ecke ([0.577, -0.577, 0.577], [-0.408, 0.408, 0.816])
+ok   ViewCube-Menue ['Ausgangsansicht', 'Orthogonal', 'Perspektive', 'Aktuelle Ansicht als Ausgangsansicht festlegen', 'Ausgangsansicht zurücksetzen (Isometrie)', 'Aktuelle Ansicht festlegen als', 'Vorne zurücksetzen', 'Animierte Übergänge beim Wechsel der Ansicht', 'Beim Wechsel der Ansicht alles einpassen', 'Beim Ziehen am nächsten Standardblick einrasten']
+ok   eigene Ausgangsansicht ([1.0, 0.0, 0.0], [0.0, 0.0, 1.0])
+ok   Aktuelle Ansicht als Vorne / zuruecksetzen (([1.0, 0.0, 0.0], [0.0, 0.0, 1.0]), ([0.0, -1.0, 0.0], [0.0, 0.0, 1.0]))
+ok   animierter Wechsel endet genau ([0.0, -1.0, 0.0], [0.0, 0.0, 1.0])
+ok   DWG R11 / R12 mit vertauschten Tabellen wird geordnet [('BLOCK', 45, 'B'), ('LAYER', 41, 'D'), ('STYLE', 20, 'E'), ('LTYPE', 30, 'C'), ('VIEW', 0, ''), ('UCS', 0, ''), ('VPORT', 25, 'H'), ('APPID', 37, 'I'), ('DIMSTYLE', 33, 'J'), ('VX', 0, '')]
+ok   R11: Layer und Bloecke nach Tabellenplatz 8
+ok   gefuellte Flaeche bleibt Flaeche; Blatt im Modellbereich erkannt (1, ('A4', (1, 50)))
+ok   oeffnet als eigenes Blatt A4 1:50 in einzelnen Elementen ('A4', ['fill', 'line', 'text'], 0)
+ok   ein Element einzeln loeschen 
+FAIL Messen in der aufgeloesten Zeichnung: wahre Laenge ueber den Blattmassstab (6000, 'Zeichnung: Element anklicken = messen, zweites Element = Abstand/Winkel\nStrg+Klick = zur Kette hinzufügen (Summe) Esc = beenden')
+ok   Werkzeug Mass arbeitet ohne Ansicht zwischen freien Punkten fdim
+ok   Frage nach dem Schriftfeld; Nein = Ansicht auf Blatt mit PA-CAD-Schriftfeld (["Die Zeichnung 'blatt_im_modell' bringt ihr eigenes Blatt mit Rahmen und Schriftfeld mit.\n\nSoll das Schriftfeld der Zeichnung das Schriftfeld von PA CAD ersetzen?\n\nJa: Die Zeichnung wird komplett übernommen - ihr Blatt, ihr Rahmen, ihr Schriftfeld, in einzelnen Elementen.\nNein: Die Zeichnung kommt als Ansicht auf ein Blatt mit dem Schriftfeld von PA CAD."], 'std')
+ok   Baugruppe mit 2 Teilen 
+ok   Baugruppen-Fenster liegt ueber dem Hauptfenster (gleiche Groesse) (False, 'PySide6.QtCore.QRect(8, 31, 1316, 749)', 'PySide6.QtCore.QRect(8, 31, 1028, 749)')
+ok   Spiegeln 
+
+ERGEBNIS: FEHLER: ['Messen in der aufgeloesten Zeichnung: wahre Laenge ueber den Blattmassstab'] | Meldungen: []
+Fatal Python error: Aborted
+
+Current thread 0x00000c38 (most recent call first):
+  File "D:\a\test\test\tests\win_test.py", line 501 in <module>
+
+Extension modules: vtkmodules.vtkCommonCore, vtkmodules.vtkCommonMath, vtkmodules.vtkCommonTransforms, numpy._core._multiarray_umath, numpy.linalg._umath_linalg, vtkmodules.vtkCommonSystem, vtkmodules.vtkParallelCore, vtkmodules.vtkCommonDataModel, vtkmodules.vtkCommonExecutionModel, vtkmodules.vtkCommonMisc, vtkmodules.vtkFiltersCore, vtkmodules.vtkWebCore, vtkmodules.vtkIOCore, vtkmodules.vtkImagingCore, vtkmodules.vtkIOImage, vtkmodules.vtkIOXMLParser, vtkmodules.vtkIOXML, vtkmodules.vtkRenderingCore, vtkmodules.vtkRenderingContext2D, vtkmodules.vtkRenderingFreeType, vtkmodules.vtkRenderingSceneGraph, vtkmodules.vtkRenderingVtkJS, vtkmodules.vtkIOExport, vtkmodules.vtkWebGLExporter, vtkmodules.vtkCommonComputationalGeometry, vtkmodules.vtkFiltersCellGrid, vtkmodules.vtkIOCellGrid, vtkmodules.vtkIOLegacy, vtkmodules.vtkDomainsChemistry, vtkmodules.vtkFiltersSources, vtkmodules.vtkFiltersGeneral, vtkmodules.vtkRenderingHyperTreeGrid, vtkmodules.vtkRenderingUI, vtkmodules.vtkRenderingOpenGL2, vtkmodules.vtkRenderingContextOpenGL2, vtkmodules.vtkRenderingVolume, vtkmodules.vtkImagingMath, vtkmodules.vtkRenderingVolumeOpenGL2, vtkmodules.vtkInteractionWidgets, vtkmodules.vtkViewsCore, vtkmodules.vtkViewsContext2D, vtkmodules.vtkSerializationManager, vtkmodules.vtkTestingSerialization, vtkmodules.vtkImagingColor, vtkmodules.vtkTestingRendering, vtkmodules.vtkChartsCore, vtkmodules.vtkInteractionStyle, vtkmodules.vtkViewsInfovis, vtkmodules.vtkRenderingVolumeAMR, vtkmodules.vtkPythonContext2D, vtkmodules.vtkRenderingParallel, vtkmodules.vtkRenderingVRModels, vtkmodules.vtkRenderingVR, vtkmodules.vtkRenderingOpenXR, vtkmodules.vtkRenderingOpenXRRemoting, vtkmodules.vtkRenderingMatplotlib, vtkmodules.vtkRenderingLabel, vtkmodules.vtkRenderingLOD, vtkmodules.vtkRenderingLICOpenGL2, vtkmodules.vtkRenderingImage, vtkmodules.vtkRenderingGridAxes, vtkmodules.vtkRenderingExternal, vtkmodules.vtkRenderingCellGrid, vtkmodules.vtkIOXdmf2, vtkmodules.vtkIOVeraOut, vtkmodules.vtkIOVPIC, vtkmodules.vtkIOTecplotTable, vtkmodules.vtkIOTRUCHAS, vtkmodules.vtkIOSegY, vtkmodules.vtkIOParallelXML, vtkmodules.vtkIOLSDyna, vtkmodules.vtkIOParallelLSDyna, vtkmodules.vtkIOExodus, vtkmodules.vtkIOParallelExodus, vtkmodules.vtkIOGeometry, vtkmodules.vtkIOParallel, vtkmodules.vtkIOPLY, vtkmodules.vtkIOPIO, vtkmodules.vtkIOMovie, vtkmodules.vtkIOOggTheora, vtkmodules.vtkIOOMF, vtkmodules.vtkIONetCDF, vtkmodules.vtkIOMotionFX, vtkmodules.vtkIOMINC, vtkmodules.vtkIOLANLX3D, vtkmodules.vtkIOImport, vtkmodules.vtkIOIOSS, vtkmodules.vtkIOHDF, vtkmodules.vtkIOH5part, vtkmodules.vtkIOH5Rage, vtkmodules.vtkIOGeoJSON, vtkmodules.vtkIOFLUENTCFF, vtkmodules.vtkIOVideo, vtkmodules.vtkIOFDS, vtkmodules.vtkIOInfovis, vtkmodules.vtkIOExportPDF, vtkmodules.vtkRenderingGL2PSOpenGL2, vtkmodules.vtkIOExportGL2PS, vtkmodules.vtkIOEngys, vtkmodules.vtkIOEnSight, vtkmodules.vtkIOERF, vtkmodules.vtkIOCityGML, vtkmodules.vtkIOChemistry, vtkmodules.vtkIOCesium3DTiles, vtkmodules.vtkIOCONVERGECFD, vtkmodules.vtkIOCGNSReader, vtkmodules.vtkIOAvmesh, vtkmodules.vtkIOAsynchronous, vtkmodules.vtkIOAMR, vtkmodules.vtkInteractionImage, vtkmodules.vtkInfovisLayout, vtkmodules.vtkImagingStencil, vtkmodules.vtkImagingStatistics, vtkmodules.vtkImagingGeneral, vtkmodules.vtkImagingOpenGL2, vtkmodules.vtkImagingMorphological, vtkmodules.vtkImagingFourier, vtkmodules.vtkIOSQL, vtkmodules.vtkRenderingAnnotation, vtkmodules.vtkImagingHybrid, vtkmodules.vtkGeovisCore, vtkmodules.vtkFiltersTopology, vtkmodules.vtkFiltersTensor, vtkmodules.vtkFiltersSelection, vtkmodules.vtkFiltersSMP, vtkmodules.vtkFiltersPython, vtkmodules.vtkFiltersProgrammable, vtkmodules.vtkFiltersModeling, vtkmodules.vtkFiltersPoints, vtkmodules.vtkFiltersStatistics, vtkmodules.vtkFiltersParallelStatistics, vtkmodules.vtkFiltersImaging, vtkmodules.vtkFiltersExtraction, vtkmodules.vtkFiltersGeometry, vtkmodules.vtkFiltersHybrid, vtkmodules.vtkFiltersHyperTree, vtkmodules.vtkFiltersTexture, vtkmodules.vtkFiltersParallel, vtkmodules.vtkFiltersParallelImaging, vtkmodules.vtkFiltersParallelDIY2, vtkmodules.vtkFiltersTemporal, vtkmodules.vtkFiltersGeometryPreview, vtkmodules.vtkFiltersGeneric, vtkmodules.vtkFiltersFlowPaths, vtkmodules.vtkFiltersAMR, vtkmodules.vtkDomainsChemistryOpenGL2, vtkmodules.vtkCommonPython, vtkmodules.vtkCommonColor, vtkmodules.vtkImagingSources, vtkmodules.vtkInfovisCore, vtkmodules.vtkAcceleratorsVTKmCore, vtkmodules.vtkAcceleratorsVTKmDataModel, vtkmodules.vtkAcceleratorsVTKmFilters, vtkmodules.vtkFiltersVerdict, vtkmodules.vtkFiltersReduction, ezdxf.acc.vector, ezdxf.acc.matrix44, ezdxf.acc.construct, ezdxf.acc.bezier4p, ezdxf.acc.bezier3p, ezdxf.acc.bspline, ezdxf.acc.mapbox_earcut, ezdxf.acc.np_support, fontTools.misc.bezierTools, nlopt._nlopt, shiboken6.Shiboken, PySide6.QtCore, PySide6.QtGui, PySide6.QtWidgets, PIL._imaging, kiwisolver._cext, fontTools.varLib.iup, PIL._imagingft, ezdxf.acc.linetypes (total: 174)
+Rueckgabe 0 
