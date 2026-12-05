@@ -341,7 +341,7 @@ def t_733():
     st = os.path.join(os.path.dirname(P.__file__), "PA_CAD_Start.py"); env = dict(os.environ); env["PA_CAD_AUTOQUIT"] = "6"
     pr = subprocess.run([sys.executable, st], env=env, capture_output=True, text=True, errors="replace", timeout=240)
     out = (pr.stdout or "") + (pr.stderr or "")
-    check("Start ueber den Starter bis zum Fenster (main)", "INIT PA CAD v7.4.3 gestartet" in out and "Traceback" not in out and "startet nicht" not in out, out[-900:])
+    check("Start ueber den Starter bis zum Fenster (main)", ("INIT PA CAD v%s gestartet" % P.VERSION) in out and "Traceback" not in out and "startet nicht" not in out, out[-900:])
 step("7.3.3 Startfehler casadi / Start ueber Starter", t_733)
 def t_734():
     L = P.LIZ; f = L._file(); had = os.path.isfile(f)
@@ -475,8 +475,8 @@ def t_743b():
     c = d.canvas; a_ = next(a for a in d.state["annos"] if a["t"] == "line" and abs(a["p1"][1] - a["p2"][1]) < 1e-6 and abs(a["p1"][0] - a["p2"][0]) > 50)
     true = round(abs(a_["p1"][0] - a_["p2"][0]) * 50)
     c.set_tool("measure"); pump(40); c._measure_click(c.p2s(*a_["p1"])); pump(5); c._measure_click(c.p2s(*a_["p2"])); pump()
-    txt = " ".join(l.text() for l in c._meas.findChildren(QLabel)).replace(".", "")
-    check("Messen in der aufgeloesten Zeichnung: wahre Laenge ueber den Blattmassstab", true == 6000 and "6000" in txt, (true, txt[-160:]))
+    txt = " ".join(l.text() for l in c._meas.findChildren(QLabel)).replace(".", "").replace(",", "")
+    check("Messen in der aufgeloesten Zeichnung: wahre Laenge ueber den Blattmassstab", true == 6000 and "6000" in txt, (true, txt[:300].encode("ascii", "replace")))
     c.set_tool("dim"); check("Werkzeug Mass arbeitet ohne Ansicht zwischen freien Punkten", c.tool == "fdim", c.tool); c.set_tool("select"); d.reject()
     asked = []; q0 = QMessageBox.question; DRU.DrawingDialog.ASK_OWN = True
     try:
@@ -505,7 +505,7 @@ def t_744():
     aw.drawing(); pump(40); d = made[-1]; d.resize(1500, 900); pump(); d.canvas.fit(); pump(); c = d.canvas
     check("eine Werkzeugzeile mit fuenf Menues", list(d.menu_btns)[:5] == ["Maß", "Beschriften", "Zeichnen", "Ansichten", "DWG"] and len(d.acts) == 23, list(d.menu_btns))
     d.acts["angle"].trigger(); pump(); b = d.menu_btns["Maß"]
-    check("Menueknopf zeigt das aktive Werkzeug", b.isChecked() and "Winkel" in b.text() and c.tool == "angle", b.text())
+    check("Menueknopf zeigt das aktive Werkzeug", b.isChecked() and "Winkel" in b.text() and c.tool == "angle", b.text().encode("ascii", "replace"))
     d.acts["select"].trigger(); pump(); check("zurueck auf Auswahl", not b.isChecked() and "Winkel" not in b.text())
     rows = d.bom_numbers(); check("Stuecklistenzeilen fuer die Positionsnummern", len(rows) >= 1 and rows[0][0] == "1", rows[:3])
     d.auto_balloons(); pump(); nb = [a for a in d.state["annos"] if a["t"] == "balloon"]
