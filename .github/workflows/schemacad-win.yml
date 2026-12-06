@@ -1,0 +1,72 @@
+# PA SchemaCAD - Test auf einem echten Windows-Rechner: Setup installieren, beide Bereiche und Verbindungen pruefen
+# Autor: T. Pfeiffer
+name: PA SchemaCAD Windows-Test
+on:
+  push:
+    branches: [schemacad-win]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup zusammensetzen und still installieren
+        shell: cmd
+        run: |
+          copy /b setup\setup.part_aa + setup\setup.part_ab PA_SchemaCAD_Setup.exe
+          mkdir out kt\Entwicklung
+          python -m pip install -q pyinstaller
+          python -m PyInstaller --onefile --console --name Produktkey_eintragen --distpath out --workpath build_pk --specpath build_pk tests\Produktkey_eintragen.py > out\pyinstaller.txt 2>&1
+          copy out\Produktkey_eintragen.exe kt\Entwicklung\
+          copy tests\Produktkey_eintragen.bat kt\Entwicklung\
+          copy PA_SchemaCAD_Setup.exe kt\PA_SchemaCAD_Setup_v1.0.0.exe
+          rem wie beim Nutzer: Fenster ohne Windows-Suchpfad, Aufruf ueber die BAT
+          cmd /c "set PATH=& echo.| kt\Entwicklung\Produktkey_eintragen.bat 1111111111111111aaaaaaaaaaaaaaaa2222222222222222bbbbbbbbbbbbbbbb" > out\key.txt 2>&1
+          start /wait "" kt\PA_SchemaCAD_Setup_v1.0.0.exe /S /D=C:\kt_inst
+          python tests\key_check.py C:\kt_inst\pacad_key.py 1111111111111111aaaaaaaaaaaaaaaa2222222222222222bbbbbbbbbbbbbbbb >> out\key.txt 2>&1
+          kt\Entwicklung\Produktkey_eintragen.exe 3333333333333333cccccccccccccccc4444444444444444dddddddddddddddd --ohne-pause >> out\key.txt 2>&1
+          python tests\key_check.py C:\kt_inst\pacad_key.py 3333333333333333cccccccccccccccc4444444444444444dddddddddddddddd >> out\key.txt 2>&1
+          start /wait "" kt\PA_SchemaCAD_Setup_v1.0.0.exe /S /D=C:\kt_inst2
+          python tests\key_check.py C:\kt_inst2\pacad_key.py 3333333333333333cccccccccccccccc4444444444444444dddddddddddddddd >> out\key.txt 2>&1
+          mkdir kt3
+          copy out\Produktkey_eintragen.exe kt3\
+          echo %CD%\kt> kt3\eingabe.txt
+          echo 1111111111111111aaaaaaaaaaaaaaaa2222222222222222bbbbbbbbbbbbbbbb>> kt3\eingabe.txt
+          kt3\Produktkey_eintragen.exe --ohne-pause < kt3\eingabe.txt >> out\key.txt 2>&1
+          start /wait "" kt\PA_SchemaCAD_Setup_v1.0.0.exe /S /D=C:\kt_inst3
+          python tests\key_check.py C:\kt_inst3\pacad_key.py 1111111111111111aaaaaaaaaaaaaaaa2222222222222222bbbbbbbbbbbbbbbb >> out\key.txt 2>&1
+          type out\key.txt
+          start /wait "" PA_SchemaCAD_Setup.exe /S /D=%LOCALAPPDATA%\Programs\PA SchemaCAD
+          dir "%LOCALAPPDATA%\Programs\PA SchemaCAD"
+      - name: Software-OpenGL (der Testrechner hat keine Grafikkarte)
+        shell: pwsh
+        run: |
+          $rel = Invoke-RestMethod "https://api.github.com/repos/pal1000/mesa-dist-win/releases/latest" -Headers @{Authorization = "Bearer ${{ github.token }}"}
+          $a = $rel.assets | Where-Object { $_.name -like "*release-msvc.7z" } | Select-Object -First 1
+          Invoke-WebRequest $a.browser_download_url -OutFile mesa.7z
+          7z x mesa.7z -omesa -y | Out-Null
+          $py = "$env:LOCALAPPDATA\Programs\PA SchemaCAD\python"
+          Copy-Item mesa\x64\opengl32.dll, mesa\x64\libgallium_wgl.dll -Destination $py -ErrorAction Continue
+          Get-ChildItem mesa\x64 | Select-Object -First 12 Name
+      - name: Tests
+        shell: cmd
+        run: |
+          mkdir out
+          set GALLIUM_DRIVER=llvmpipe
+          python tests\key_check.py "%LOCALAPPDATA%\Programs\PA SchemaCAD\pacad_key.py" 0000000000000000000000000000000000000000000000000000000000000000 >> out\key.txt 2>&1
+          "%LOCALAPPDATA%\Programs\PA SchemaCAD\python\python.exe" -X faulthandler -u tests\sc_test.py > out\log.txt 2>&1
+          echo Rueckgabe %ERRORLEVEL% >> out\log.txt
+          type out\log.txt
+          exit /b 0
+      - name: Ergebnis ablegen
+        if: always()
+        shell: bash
+        run: |
+          URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          mkdir res && cd res && git init -q -b schemacad-win-results && git remote add origin "$URL"
+          cp -r ../out/* . 2>/dev/null || echo "kein out" > log.txt
+          git config user.name "T. Pfeiffer"; git config user.email "noreply@github.com"
+          git add -A && git commit -q -m "Windows-Test ${GITHUB_SHA::7}" && git push -q -f origin schemacad-win-results

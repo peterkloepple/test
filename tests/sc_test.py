@@ -1,0 +1,102 @@
+# PA SchemaCAD - Test des installierten Programms unter Windows (laeuft mit dem mitgelieferten Python). Autor: T. Pfeiffer
+import sys, os, glob, time, json, zipfile, shutil, platform, traceback, faulthandler, importlib.util
+faulthandler.dump_traceback_later(1200, exit=True)
+INST = os.path.join(os.environ["LOCALAPPDATA"], "Programs", "PA SchemaCAD")
+OUT = os.path.abspath("out"); os.makedirs(OUT, exist_ok=True)
+D = os.path.join(OUT, "daten"); os.makedirs(D, exist_ok=True)
+sys.path.insert(0, INST); os.chdir(INST)
+print("Windows:", platform.platform(), "| Python", sys.version.split()[0], flush=True)
+print("Installiert:", sorted(os.listdir(INST)), flush=True)
+print("Schaltplan-Teil:", os.listdir(os.path.join(INST, "schematic")), flush=True)
+BAD, MSGS = [], []
+def check(name, cond, info=""):
+    print(("ok   " if cond else "FAIL ") + name, info, flush=True)
+    if not cond: BAD.append(name)
+main = sorted(glob.glob(os.path.join(INST, "PA_SchemaCAD_v*.py")))[-1]
+sys.argv = [main]
+spec = importlib.util.spec_from_file_location("scmain", main); SC = importlib.util.module_from_spec(spec); spec.loader.exec_module(SC)
+from PySide6.QtWidgets import QApplication, QMessageBox, QDialog
+from PySide6.QtCore import QTimer
+from PySide6.QtGui import QImage, QColor
+for fn in ("information", "warning", "critical"):
+    setattr(QMessageBox, fn, staticmethod(lambda *a, **k: (MSGS.append(str(a[2] if len(a) > 2 else a)[:300]), QMessageBox.Ok)[1]))
+QMessageBox.question = staticmethod(lambda *a, **k: QMessageBox.No)
+app = QApplication(sys.argv)
+import pacad_main as C
+check("Lizenzprodukt PY-SCHEMACAD, Pruefung ohne Produkt-Key offen", C.KEY.PRODUKT_ID == "PY-SCHEMACAD" and not C.KEY.armed(), C.KEY.PRODUKT_ID)
+C.LIZ.accepted = lambda: True
+C.PRJ.ask_at_start = lambda: False
+def pump(n=10):
+    for _ in range(n):
+        app.processEvents(); time.sleep(0.05)
+def go():
+    try:
+        w = [x for x in app.topLevelWidgets() if isinstance(x, SC.SchemaCAD)][0]
+        w.resize(1600, 950); pump(30)
+        check("ein Fenster mit Konstruktion und Schaltplan", w.stack.count() == 2 and w.mode == "cad" and w.kern_ver, (w.stack.count(), w.mode, w.kern_ver))
+        check("Titel PA SchemaCAD", w.windowTitle().startswith("PA SchemaCAD 1."), w.windowTitle())
+        w.grab().save(os.path.join(OUT, "01_konstruktion.png"))
+        qss_cad = app.styleSheet()
+        w.show_mode("sch"); pump(20)
+        check("Umschalten auf Schaltplan (eigene Farben, eigene Menues)", w.stack.currentWidget() is w.sch and app.styleSheet() != qss_cad and w.sch.menuBar().actions(), len(w.sch.menuBar().actions()))
+        plan = {"app": "PA Schematic", "version": "4.6.2", "project": {"title": "Testraum", "number": "T-001", "format": "A3", "author": "T. Pfeiffer"},
+                "sheets": [{"name": "Blatt 1", "devices": [
+                    {"id": "d1", "name": "Mischpult", "mfr": "Test", "model": "M1", "x": 0, "y": 0,
+                     "ports": [{"id": "o1", "name": "Out 1", "side": "R", "sig": "Audio"}, {"id": "o2", "name": "Out 2", "side": "R", "sig": "Audio"}]},
+                    {"id": "d2", "name": "Endstufe", "mfr": "Test", "model": "E2", "x": 400, "y": 60,
+                     "ports": [{"id": "i1", "name": "In A", "side": "L", "sig": "Audio"}, {"id": "i2", "name": "In B", "side": "L", "sig": "Audio"}]}],
+                    "wires": [{"a": ["d1", "o1"], "b": ["d2", "i1"], "sig": "Audio", "nr": "K001"}],
+                    "rooms": [{"name": "Technik", "x": -40, "y": -60, "w": 640, "h": 260}], "texts": [{"text": "Hinweis", "x": 0, "y": 160}]}]}
+        pp = os.path.join(D, "Testplan.paschem"); json.dump(plan, open(pp, "w", encoding="utf-8"))
+        w.show_mode("cad"); pump()
+        w.open_any(pp); pump(30)
+        nd = sum(len(s.get("devices", [])) for s in (w.sch.sheets or []))
+        check("Plan oeffnet im Schaltplan (Bereich wechselt selbst)", w.mode == "sch" and nd == 2, (w.mode, nd))
+        w.grab().save(os.path.join(OUT, "02_schaltplan.png"))
+        made = []
+        ex = C.DRU.DrawingDialog.exec
+        C.DRU.DrawingDialog.exec = lambda self: (made.append(self), self.show(), pump(20), self.grab().save(os.path.join(OUT, "03_plan_als_zeichnung.png")), 0)[-1]
+        try:
+            w.plan_to_drawing(); pump(10)
+        finally:
+            C.DRU.DrawingDialog.exec = ex
+        d = made[-1] if made else None
+        tx = [t[2] for t in d.canvas.sheet.texts] if d else []
+        check("Plan als Zeichnung: Geraete, Anschluesse, Leitung als Einzelelemente", d is not None and all(any(s in t for t in tx) for s in ("Mischpult", "Endstufe", "Out 1", "In A"))
+              and len(d.state["annos"]) > 20, ([t.encode("ascii", "replace") for t in tx][:16], len(d.state["annos"]) if d else 0))
+        if d: d.reject(); pump()
+        check("danach im Bereich Konstruktion", w.mode == "cad")
+        import cadquery as cq
+        sp = os.path.join(D, "Winkel.step"); cq.exporters.export(cq.Workplane("XY").box(80, 40, 6).faces(">Z").workplane().hole(8), sp)
+        w.show_mode("sch"); pump()
+        w.open_any(sp); pump(30)
+        check("3D-Datei oeffnet in der Konstruktion", w.mode == "cad" and len(w.cad.doc.features) >= 1, (w.mode, len(w.cad.doc.features)))
+        w.grab().save(os.path.join(OUT, "04_konstruktion_teil.png"))
+        png = os.path.join(D, "grundriss.png"); im = QImage(600, 400, QImage.Format_RGB32); im.fill(QColor("#dde3ee")); im.save(png)
+        from PySide6.QtWidgets import QFileDialog
+        gof = QFileDialog.getOpenFileName; QFileDialog.getOpenFileName = staticmethod(lambda *a, **k: (png, ""))
+        n0 = len(w.sch.scene.items())
+        try:
+            w.drawing_to_plan(); pump(20)
+        finally:
+            QFileDialog.getOpenFileName = gof
+        check("Zeichnung / Grundriss in den Plan", w.mode == "sch" and len(w.sch.scene.items()) > n0, (n0, len(w.sch.scene.items())))
+        # renew the Schematic part with an update file of PA Schematic
+        src = sorted(glob.glob(os.path.join(INST, "schematic", "PA_Schematic_v*.py")))[-1]
+        z = os.path.join(D, "PA_Schematic_v9.9.9.psupdate")
+        with zipfile.ZipFile(z, "w") as zz:
+            zz.writestr("PA_Schematic_v9.9.9.py", open(src, "rb").read().replace(b'VERSION = "', b'VERSION_ALT = "', 0))
+            zz.writestr("update.json", "{}")
+        ok = SC.KernUpdate(w).install(z)
+        vs = [v for v, _p in SC.kern_files()]
+        check("Schaltplan-Teil erneuern (psupdate)", ok and "9.9.9" in vs, vs)
+        for v, p in SC.kern_files():
+            if v == "9.9.9": os.remove(p)
+        check("Update-Fenster PA SchemaCAD (*.pscupdate)", C.UPD.EXT == ".pscupdate" and C.UPD.FORMAT == "PA-SchemaCAD-Update")
+        w.show_mode("cad"); pump(10)
+    except Exception:
+        BAD.append("Ablauf"); print("FAIL Ablauf\n" + traceback.format_exc()[-2500:], flush=True)
+    print("ERGEBNIS:", ("FEHLER: %s" % BAD) if BAD else "ALLES IN ORDNUNG", "| Meldungen:", MSGS[:6], flush=True)
+    os._exit(0)
+QTimer.singleShot(2500, go)
+SC.main()
