@@ -1,0 +1,34 @@
+INIT Produktkey_eintragen v7.6.0
+Lieferordner: D:\a\test\test\kt
+1. Keine Update-Datei im Ordner - uebersprungen.
+2. Setup neu gebaut (mit Produkt-Key): PA_CAD_Setup_v7.6.0.exe (155.7 MB)
+3. Keine PA-CAD-Installation auf diesem Rechner gefunden - nichts geaendert.
+
+Jetzt: eigenen Lizenzschluessel fuer PY-PACAD ausstellen und in PA CAD eingeben (Hilfe > Lizenzschluessel).
+Neue Rechner: PA_CAD_Setup_v7.6.0.exe aus diesem Ordner installieren - die Update-Datei muss dann nicht extra eingespielt werden.
+
+Press any key to continue . . . 
+OK  C:\kt_inst\pacad_key.py: Key 1111111111111111aaaa... armed=True
+INIT Produktkey_eintragen v7.6.0
+Lieferordner: D:\a\test\test\kt
+1. Keine Update-Datei im Ordner - uebersprungen.
+2. Setup neu gebaut (mit Produkt-Key): PA_CAD_Setup_v7.6.0.exe (155.7 MB)
+3. Installation auf diesem Rechner aktualisiert:
+   C:\kt_inst\pacad_key.py
+
+Jetzt: eigenen Lizenzschluessel fuer PY-PACAD ausstellen und in PA CAD eingeben (Hilfe > Lizenzschluessel).
+Neue Rechner: PA_CAD_Setup_v7.6.0.exe aus diesem Ordner installieren - die Update-Datei muss dann nicht extra eingespielt werden.
+OK  C:\kt_inst\pacad_key.py: Key 3333333333333333cccc... armed=True
+OK  C:\kt_inst2\pacad_key.py: Key 3333333333333333cccc... armed=True
+INIT Produktkey_eintragen v7.6.0
+Im Ordner D:\a\test\test liegen weder PA_CAD_v*.pcupdate noch PA_CAD_Setup_v*.exe.
+Lieferordner von PA CAD (mit Setup und Update-Datei) hier hineinziehen und Enter (leer = Ende): Lieferordner: D:\a\test\test\kt
+Produkt-Key fuer PY-PACAD einfuegen und Enter: 1. Keine Update-Datei im Ordner - uebersprungen.
+2. Setup neu gebaut (mit Produkt-Key): PA_CAD_Setup_v7.6.0.exe (155.7 MB)
+3. Installation auf diesem Rechner aktualisiert:
+   C:\kt_inst2\pacad_key.py
+
+Jetzt: eigenen Lizenzschluessel fuer PY-PACAD ausstellen und in PA CAD eingeben (Hilfe > Lizenzschluessel).
+Neue Rechner: PA_CAD_Setup_v7.6.0.exe aus diesem Ordner installieren - die Update-Datei muss dann nicht extra eingespielt werden.
+OK  C:\kt_inst3\pacad_key.py: Key 1111111111111111aaaa... armed=True
+OK  C:\Users\runneradmin\AppData\Local\Programs\PA CAD\pacad_key.py: Key 00000000000000000000... armed=False

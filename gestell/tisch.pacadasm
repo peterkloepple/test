@@ -1,0 +1,201 @@
+{
+ "format": "PA_CAD_Baugruppe",
+ "version": "5.7.0",
+ "comps": [
+  {
+   "id": 1,
+   "name": "bein:1",
+   "file": "D:\\a\\test\\test\\out\\gestell\\bein.step",
+   "T": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   "fixed": false,
+   "visible": true,
+   "color": 0,
+   "rel": "bein.step"
+  },
+  {
+   "id": 2,
+   "name": "bein:2",
+   "file": "D:\\a\\test\\test\\out\\gestell\\bein.step",
+   "T": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    800,
+    0,
+    0,
+    1,
+    0
+   ],
+   "fixed": false,
+   "visible": true,
+   "color": 1,
+   "rel": "bein.step"
+  },
+  {
+   "id": 3,
+   "name": "bein:3",
+   "file": "D:\\a\\test\\test\\out\\gestell\\bein.step",
+   "T": [
+    1,
+    0,
+    0,
+    1200,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   "fixed": false,
+   "visible": true,
+   "color": 2,
+   "rel": "bein.step"
+  },
+  {
+   "id": 4,
+   "name": "bein:4",
+   "file": "D:\\a\\test\\test\\out\\gestell\\bein.step",
+   "T": [
+    1,
+    0,
+    0,
+    1200,
+    0,
+    1,
+    0,
+    800,
+    0,
+    0,
+    1,
+    0
+   ],
+   "fixed": false,
+   "visible": true,
+   "color": 3,
+   "rel": "bein.step"
+  },
+  {
+   "id": 5,
+   "name": "lang:1",
+   "file": "D:\\a\\test\\test\\out\\gestell\\lang.step",
+   "T": [
+    0,
+    0,
+    1,
+    20,
+    0,
+    1,
+    0,
+    0,
+    -1,
+    0,
+    0,
+    880
+   ],
+   "fixed": false,
+   "visible": true,
+   "color": 4,
+   "rel": "lang.step"
+  },
+  {
+   "id": 6,
+   "name": "lang:2",
+   "file": "D:\\a\\test\\test\\out\\gestell\\lang.step",
+   "T": [
+    0,
+    0,
+    1,
+    20,
+    0,
+    1,
+    0,
+    800,
+    -1,
+    0,
+    0,
+    880
+   ],
+   "fixed": false,
+   "visible": true,
+   "color": 5,
+   "rel": "lang.step"
+  },
+  {
+   "id": 7,
+   "name": "quer:1",
+   "file": "D:\\a\\test\\test\\out\\gestell\\quer.step",
+   "T": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    20,
+    0,
+    -1,
+    0,
+    880
+   ],
+   "fixed": false,
+   "visible": true,
+   "color": 6,
+   "rel": "quer.step"
+  },
+  {
+   "id": 8,
+   "name": "quer:2",
+   "file": "D:\\a\\test\\test\\out\\gestell\\quer.step",
+   "T": [
+    1,
+    0,
+    0,
+    1200,
+    0,
+    0,
+    1,
+    20,
+    0,
+    -1,
+    0,
+    880
+   ],
+   "fixed": false,
+   "visible": true,
+   "color": 7,
+   "rel": "quer.step"
+  }
+ ],
+ "cons": [],
+ "meta": {
+  "benennung": "Tischgestell",
+  "zeichnungsnr": "BG-0001",
+  "werkstoff": "",
+  "bemerkung": ""
+ },
+ "drawing": null,
+ "next": 9,
+ "patterns": [],
+ "welds": []
+}

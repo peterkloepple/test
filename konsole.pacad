@@ -1,0 +1,148 @@
+{
+  "format": "PA_CAD",
+  "version": "7.0.0",
+  "params": [
+    {
+      "name": "B",
+      "expr": "120",
+      "comment": "Konsolenbreite"
+    },
+    {
+      "name": "A",
+      "expr": "200",
+      "comment": "Ausladung"
+    },
+    {
+      "name": "t",
+      "expr": "8",
+      "comment": "Blechdicke"
+    },
+    {
+      "name": "D_bohr",
+      "expr": "11",
+      "comment": "Bohrung M10"
+    }
+  ],
+  "features": [
+    {
+      "type": "Quader",
+      "name": "Wandplatte",
+      "op": "Vereinigen",
+      "suppressed": false,
+      "p": {
+        "L": "B",
+        "B": "t",
+        "H": "160",
+        "x": "0",
+        "y": "0",
+        "z": "0"
+      }
+    },
+    {
+      "type": "Quader",
+      "name": "Auflage",
+      "op": "Neuer Koerper",
+      "suppressed": false,
+      "p": {
+        "L": "B",
+        "B": "A",
+        "H": "t",
+        "x": "0",
+        "y": "0",
+        "z": "160-t"
+      }
+    },
+    {
+      "type": "Skizze extrudieren",
+      "name": "Steg",
+      "op": "Neuer Koerper",
+      "suppressed": false,
+      "p": {
+        "plane": "YZ",
+        "off": "B/2-t/2",
+        "pts": "t,40; t,160-t; A-10,160-t",
+        "H": "t",
+        "symm": "0"
+      }
+    },
+    {
+      "type": "Bohrung",
+      "name": "Wandbohrungen",
+      "op": "Abziehen",
+      "suppressed": false,
+      "p": {
+        "D": "D_bohr",
+        "T": "0",
+        "Ds": "0",
+        "dir": "+Y",
+        "nx": "2",
+        "dx": "B-50",
+        "ny": "2",
+        "dy": "80",
+        "x": "25",
+        "y": "-1",
+        "z": "110"
+      }
+    },
+    {
+      "type": "Langloch",
+      "name": "Langloecher Auflage",
+      "op": "Abziehen",
+      "suppressed": false,
+      "p": {
+        "W": "D_bohr",
+        "Lg": "30",
+        "ang": "90",
+        "T": "0",
+        "dir": "-Z",
+        "x": "30",
+        "y": "A-40",
+        "z": "160"
+      }
+    },
+    {
+      "type": "Langloch",
+      "name": "Langloch 2",
+      "op": "Abziehen",
+      "suppressed": false,
+      "p": {
+        "W": "D_bohr",
+        "Lg": "30",
+        "ang": "90",
+        "T": "0",
+        "dir": "-Z",
+        "x": "B-30",
+        "y": "A-40",
+        "z": "160"
+      }
+    },
+    {
+      "type": "Rundung",
+      "name": "Ecken Auflage",
+      "op": "Vereinigen",
+      "suppressed": false,
+      "p": {
+        "R": "10",
+        "sel": "Eigener Selektor",
+        "csel": "|Z and >Y",
+        "pts": "",
+        "body": "Auflage"
+      }
+    }
+  ],
+  "meta": {
+    "benennung": "Wandkonsole",
+    "zeichnungsnr": "PC-0001",
+    "werkstoff": "Stahl S235JR",
+    "bemerkung": "",
+    "werkstoff_daten": {
+      "rho": 7.85,
+      "E": 210000,
+      "fy": 235,
+      "rm": 360,
+      "norm": "1.0038, EN 10025-2"
+    }
+  },
+  "drawing": null,
+  "pa_rechnung": null
+}

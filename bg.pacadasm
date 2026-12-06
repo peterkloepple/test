@@ -1,0 +1,63 @@
+{
+ "format": "PA_CAD_Baugruppe",
+ "version": "5.7.0",
+ "comps": [
+  {
+   "id": 1,
+   "name": "Wandkonsole:1",
+   "file": "D:\\a\\test\\test\\out\\konsole.pacad",
+   "T": [
+    1.0,
+    0,
+    0,
+    0,
+    0,
+    1.0,
+    0,
+    0,
+    0,
+    0,
+    1.0,
+    0
+   ],
+   "fixed": true,
+   "visible": true,
+   "color": 0,
+   "rel": "konsole.pacad"
+  },
+  {
+   "id": 2,
+   "name": "Wandkonsole:2",
+   "file": "D:\\a\\test\\test\\out\\konsole.pacad",
+   "T": [
+    1.0,
+    0,
+    0,
+    200.0,
+    0,
+    1.0,
+    0,
+    0,
+    0,
+    0,
+    1.0,
+    0
+   ],
+   "fixed": false,
+   "visible": true,
+   "color": 1,
+   "rel": "konsole.pacad"
+  }
+ ],
+ "cons": [],
+ "meta": {
+  "benennung": "Neue Baugruppe",
+  "zeichnungsnr": "BG-0001",
+  "werkstoff": "",
+  "bemerkung": ""
+ },
+ "drawing": null,
+ "next": 3,
+ "patterns": [],
+ "welds": []
+}

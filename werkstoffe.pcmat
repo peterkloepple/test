@@ -1,0 +1,2697 @@
+{
+ "format": "PA-CAD-Werkstoffe",
+ "version": "1.0",
+ "name": "PA CAD Werkstoffe",
+ "materials": [
+  {
+   "name": "Stahl S235JR",
+   "cat": "Baustahl und Blech",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 235,
+   "rm": 360,
+   "norm": "1.0038, EN 10025-2",
+   "note": "allgemeiner Baustahl"
+  },
+  {
+   "name": "Stahl S235J2",
+   "cat": "Baustahl und Blech",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 235,
+   "rm": 360,
+   "norm": "1.0117, EN 10025-2",
+   "note": "kaltzäh bis -20 °C"
+  },
+  {
+   "name": "Stahl S275JR",
+   "cat": "Baustahl und Blech",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 275,
+   "rm": 410,
+   "norm": "1.0044, EN 10025-2",
+   "note": ""
+  },
+  {
+   "name": "Stahl S355J2",
+   "cat": "Baustahl und Blech",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 355,
+   "rm": 470,
+   "norm": "1.0577, EN 10025-2",
+   "note": "höherfester Baustahl"
+  },
+  {
+   "name": "Stahl S355J2H (Hohlprofil)",
+   "cat": "Baustahl und Blech",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 355,
+   "rm": 470,
+   "norm": "1.0576, EN 10210 / 10219",
+   "note": "Rohre und Hohlprofile"
+  },
+  {
+   "name": "Stahl S355J2W (wetterfest)",
+   "cat": "Baustahl und Blech",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 355,
+   "rm": 470,
+   "norm": "1.8965, EN 10025-5",
+   "note": "wetterfester Baustahl (Cortenstahl)"
+  },
+  {
+   "name": "Stahl S355MC",
+   "cat": "Baustahl und Blech",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 355,
+   "rm": 430,
+   "norm": "1.0976, EN 10149-2",
+   "note": "Kaltumformung"
+  },
+  {
+   "name": "Stahl S420MC",
+   "cat": "Baustahl und Blech",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 420,
+   "rm": 480,
+   "norm": "1.0980, EN 10149-2",
+   "note": ""
+  },
+  {
+   "name": "Stahl S460N",
+   "cat": "Baustahl und Blech",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 460,
+   "rm": 540,
+   "norm": "1.8901, EN 10025-3",
+   "note": "Feinkornbaustahl"
+  },
+  {
+   "name": "Stahl S500MC",
+   "cat": "Baustahl und Blech",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 500,
+   "rm": 550,
+   "norm": "1.0984, EN 10149-2",
+   "note": ""
+  },
+  {
+   "name": "Stahl S690QL",
+   "cat": "Baustahl und Blech",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 690,
+   "rm": 770,
+   "norm": "1.8928, EN 10025-6",
+   "note": "vergüteter Feinkornbaustahl"
+  },
+  {
+   "name": "Stahl S700MC",
+   "cat": "Baustahl und Blech",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 700,
+   "rm": 750,
+   "norm": "1.8974, EN 10149-2",
+   "note": ""
+  },
+  {
+   "name": "Stahl S960QL",
+   "cat": "Baustahl und Blech",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 960,
+   "rm": 980,
+   "norm": "1.8933, EN 10025-6",
+   "note": ""
+  },
+  {
+   "name": "Stahl DC01 (Feinblech)",
+   "cat": "Baustahl und Blech",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 210,
+   "rm": 270,
+   "norm": "1.0330, EN 10130",
+   "note": "kaltgewalztes Feinblech"
+  },
+  {
+   "name": "Stahl DC04 (Tiefziehblech)",
+   "cat": "Baustahl und Blech",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 180,
+   "rm": 270,
+   "norm": "1.0338, EN 10130",
+   "note": ""
+  },
+  {
+   "name": "Stahl DD11 (Warmband)",
+   "cat": "Baustahl und Blech",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 240,
+   "rm": 380,
+   "norm": "1.0332, EN 10111",
+   "note": ""
+  },
+  {
+   "name": "Stahl DX51D+Z (verzinkt)",
+   "cat": "Baustahl und Blech",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 250,
+   "rm": 330,
+   "norm": "1.0917, EN 10346",
+   "note": "feuerverzinktes Blech"
+  },
+  {
+   "name": "Stahl B500B (Betonstahl)",
+   "cat": "Baustahl und Blech",
+   "rho": 7.85,
+   "E": 200000,
+   "fy": 500,
+   "rm": 550,
+   "norm": "1.0439, DIN 488",
+   "note": ""
+  },
+  {
+   "name": "Stahl verschleißfest 400 HB",
+   "cat": "Baustahl und Blech",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 1000,
+   "rm": 1250,
+   "norm": "z. B. Hardox 400",
+   "note": "Verschleißblech"
+  },
+  {
+   "name": "Stahl verschleißfest 450 HB",
+   "cat": "Baustahl und Blech",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 1200,
+   "rm": 1400,
+   "norm": "z. B. Hardox 450",
+   "note": "Verschleißblech"
+  },
+  {
+   "name": "Stahl E295",
+   "cat": "Maschinenbau- und Werkzeugstahl",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 295,
+   "rm": 470,
+   "norm": "1.0050, EN 10025-2",
+   "note": "Maschinenbaustahl"
+  },
+  {
+   "name": "Stahl E335",
+   "cat": "Maschinenbau- und Werkzeugstahl",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 335,
+   "rm": 570,
+   "norm": "1.0060, EN 10025-2",
+   "note": ""
+  },
+  {
+   "name": "Stahl E360",
+   "cat": "Maschinenbau- und Werkzeugstahl",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 360,
+   "rm": 670,
+   "norm": "1.0070, EN 10025-2",
+   "note": ""
+  },
+  {
+   "name": "Stahl C45 (normalgeglüht)",
+   "cat": "Maschinenbau- und Werkzeugstahl",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 340,
+   "rm": 620,
+   "norm": "1.0503, EN 10083-2",
+   "note": "Vergütungsstahl"
+  },
+  {
+   "name": "Stahl C45E (vergütet)",
+   "cat": "Maschinenbau- und Werkzeugstahl",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 490,
+   "rm": 700,
+   "norm": "1.1191, EN 10083-2",
+   "note": ""
+  },
+  {
+   "name": "Stahl C60 (normalgeglüht)",
+   "cat": "Maschinenbau- und Werkzeugstahl",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 380,
+   "rm": 710,
+   "norm": "1.0601, EN 10083-2",
+   "note": ""
+  },
+  {
+   "name": "Stahl 11SMn30 (Automatenstahl)",
+   "cat": "Maschinenbau- und Werkzeugstahl",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 380,
+   "rm": 460,
+   "norm": "1.0715, EN 10087",
+   "note": "Drehteile"
+  },
+  {
+   "name": "Stahl 25CrMo4 (vergütet)",
+   "cat": "Maschinenbau- und Werkzeugstahl",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 600,
+   "rm": 800,
+   "norm": "1.7218, EN 10083-3",
+   "note": ""
+  },
+  {
+   "name": "Stahl 42CrMo4 (vergütet)",
+   "cat": "Maschinenbau- und Werkzeugstahl",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 750,
+   "rm": 1000,
+   "norm": "1.7225, EN 10083-3",
+   "note": "Wellen, Achsen"
+  },
+  {
+   "name": "Stahl 34CrNiMo6 (vergütet)",
+   "cat": "Maschinenbau- und Werkzeugstahl",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 900,
+   "rm": 1100,
+   "norm": "1.6582, EN 10083-3",
+   "note": ""
+  },
+  {
+   "name": "Stahl 16MnCr5 (Einsatzstahl)",
+   "cat": "Maschinenbau- und Werkzeugstahl",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 590,
+   "rm": 880,
+   "norm": "1.7131, EN 10084",
+   "note": "Kernfestigkeit nach Härten"
+  },
+  {
+   "name": "Stahl 20MnCr5 (Einsatzstahl)",
+   "cat": "Maschinenbau- und Werkzeugstahl",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 685,
+   "rm": 980,
+   "norm": "1.7147, EN 10084",
+   "note": "Kernfestigkeit nach Härten"
+  },
+  {
+   "name": "Stahl 18CrNiMo7-6 (Einsatzstahl)",
+   "cat": "Maschinenbau- und Werkzeugstahl",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 785,
+   "rm": 1080,
+   "norm": "1.6587, EN 10084",
+   "note": "Kernfestigkeit nach Härten"
+  },
+  {
+   "name": "Stahl 100Cr6 (weichgeglüht)",
+   "cat": "Maschinenbau- und Werkzeugstahl",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 420,
+   "rm": 700,
+   "norm": "1.3505, EN ISO 683-17",
+   "note": "Wälzlagerstahl"
+  },
+  {
+   "name": "Stahl 51CrV4 (Federstahl, vergütet)",
+   "cat": "Maschinenbau- und Werkzeugstahl",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 900,
+   "rm": 1100,
+   "norm": "1.8159, EN 10089",
+   "note": ""
+  },
+  {
+   "name": "Stahl 1.2312 (vorvergütet)",
+   "cat": "Maschinenbau- und Werkzeugstahl",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 850,
+   "rm": 1000,
+   "norm": "40CrMnMoS8-6",
+   "note": "Formenstahl"
+  },
+  {
+   "name": "Stahl 1.2343 (geglüht)",
+   "cat": "Maschinenbau- und Werkzeugstahl",
+   "rho": 7.8,
+   "E": 210000,
+   "fy": 400,
+   "rm": 750,
+   "norm": "X37CrMoV5-1",
+   "note": "Warmarbeitsstahl"
+  },
+  {
+   "name": "Stahl 1.2379 (geglüht)",
+   "cat": "Maschinenbau- und Werkzeugstahl",
+   "rho": 7.7,
+   "E": 210000,
+   "fy": 450,
+   "rm": 860,
+   "norm": "X153CrMoV12",
+   "note": "Kaltarbeitsstahl"
+  },
+  {
+   "name": "Stahl 1.2842 (geglüht)",
+   "cat": "Maschinenbau- und Werkzeugstahl",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 400,
+   "rm": 750,
+   "norm": "90MnCrV8",
+   "note": "Kaltarbeitsstahl"
+  },
+  {
+   "name": "Edelstahl 1.4301",
+   "cat": "Edelstahl (Chrom-Nickel-Stahl)",
+   "rho": 7.9,
+   "E": 200000,
+   "fy": 210,
+   "rm": 520,
+   "norm": "X5CrNi18-10, V2A, AISI 304",
+   "note": "austenitisch"
+  },
+  {
+   "name": "Edelstahl 1.4307",
+   "cat": "Edelstahl (Chrom-Nickel-Stahl)",
+   "rho": 7.9,
+   "E": 200000,
+   "fy": 200,
+   "rm": 500,
+   "norm": "X2CrNi18-9, AISI 304L",
+   "note": "austenitisch, gut schweißbar"
+  },
+  {
+   "name": "Edelstahl 1.4305",
+   "cat": "Edelstahl (Chrom-Nickel-Stahl)",
+   "rho": 7.9,
+   "E": 200000,
+   "fy": 190,
+   "rm": 500,
+   "norm": "X8CrNiS18-9, AISI 303",
+   "note": "Automatenqualität, nicht schweißen"
+  },
+  {
+   "name": "Edelstahl 1.4310 (federhart)",
+   "cat": "Edelstahl (Chrom-Nickel-Stahl)",
+   "rho": 7.9,
+   "E": 185000,
+   "fy": 1100,
+   "rm": 1300,
+   "norm": "X10CrNi18-8, AISI 301",
+   "note": "Federband"
+  },
+  {
+   "name": "Edelstahl 1.4401",
+   "cat": "Edelstahl (Chrom-Nickel-Stahl)",
+   "rho": 7.98,
+   "E": 200000,
+   "fy": 220,
+   "rm": 520,
+   "norm": "X5CrNiMo17-12-2, V4A, AISI 316",
+   "note": "austenitisch"
+  },
+  {
+   "name": "Edelstahl 1.4404",
+   "cat": "Edelstahl (Chrom-Nickel-Stahl)",
+   "rho": 7.98,
+   "E": 200000,
+   "fy": 220,
+   "rm": 520,
+   "norm": "X2CrNiMo17-12-2, AISI 316L",
+   "note": "austenitisch"
+  },
+  {
+   "name": "Edelstahl 1.4571",
+   "cat": "Edelstahl (Chrom-Nickel-Stahl)",
+   "rho": 7.98,
+   "E": 200000,
+   "fy": 240,
+   "rm": 520,
+   "norm": "X6CrNiMoTi17-12-2, V4A, AISI 316Ti",
+   "note": "austenitisch"
+  },
+  {
+   "name": "Edelstahl 1.4541",
+   "cat": "Edelstahl (Chrom-Nickel-Stahl)",
+   "rho": 7.9,
+   "E": 200000,
+   "fy": 200,
+   "rm": 500,
+   "norm": "X6CrNiTi18-10, AISI 321",
+   "note": "austenitisch"
+  },
+  {
+   "name": "Edelstahl 1.4539",
+   "cat": "Edelstahl (Chrom-Nickel-Stahl)",
+   "rho": 8.0,
+   "E": 195000,
+   "fy": 240,
+   "rm": 530,
+   "norm": "X1NiCrMoCu25-20-5, 904L",
+   "note": "hochkorrosionsbeständig"
+  },
+  {
+   "name": "Edelstahl 1.4828 (hitzebeständig)",
+   "cat": "Edelstahl (Chrom-Nickel-Stahl)",
+   "rho": 7.9,
+   "E": 200000,
+   "fy": 230,
+   "rm": 550,
+   "norm": "X15CrNiSi20-12",
+   "note": ""
+  },
+  {
+   "name": "Edelstahl 1.4841 (hitzebeständig)",
+   "cat": "Edelstahl (Chrom-Nickel-Stahl)",
+   "rho": 7.9,
+   "E": 200000,
+   "fy": 230,
+   "rm": 550,
+   "norm": "X15CrNiSi25-21",
+   "note": ""
+  },
+  {
+   "name": "Edelstahl 1.4462 (Duplex)",
+   "cat": "Edelstahl (Chrom-Nickel-Stahl)",
+   "rho": 7.8,
+   "E": 200000,
+   "fy": 460,
+   "rm": 660,
+   "norm": "X2CrNiMoN22-5-3",
+   "note": "ferritisch-austenitisch"
+  },
+  {
+   "name": "Edelstahl 1.4362 (Lean Duplex)",
+   "cat": "Edelstahl (Chrom-Nickel-Stahl)",
+   "rho": 7.8,
+   "E": 200000,
+   "fy": 400,
+   "rm": 630,
+   "norm": "X2CrNiN23-4",
+   "note": ""
+  },
+  {
+   "name": "Edelstahl 1.4410 (Superduplex)",
+   "cat": "Edelstahl (Chrom-Nickel-Stahl)",
+   "rho": 7.8,
+   "E": 200000,
+   "fy": 530,
+   "rm": 730,
+   "norm": "X2CrNiMoN25-7-4",
+   "note": ""
+  },
+  {
+   "name": "Edelstahl 1.4003 (ferritisch)",
+   "cat": "Edelstahl (Chrom-Nickel-Stahl)",
+   "rho": 7.7,
+   "E": 220000,
+   "fy": 280,
+   "rm": 450,
+   "norm": "X2CrNi12",
+   "note": ""
+  },
+  {
+   "name": "Edelstahl 1.4016 (ferritisch)",
+   "cat": "Edelstahl (Chrom-Nickel-Stahl)",
+   "rho": 7.7,
+   "E": 220000,
+   "fy": 260,
+   "rm": 450,
+   "norm": "X6Cr17, AISI 430",
+   "note": ""
+  },
+  {
+   "name": "Edelstahl 1.4512 (ferritisch)",
+   "cat": "Edelstahl (Chrom-Nickel-Stahl)",
+   "rho": 7.7,
+   "E": 220000,
+   "fy": 210,
+   "rm": 380,
+   "norm": "X2CrTi12, AISI 409",
+   "note": "Abgasanlagen"
+  },
+  {
+   "name": "Edelstahl 1.4021 (vergütet)",
+   "cat": "Edelstahl (Chrom-Nickel-Stahl)",
+   "rho": 7.7,
+   "E": 215000,
+   "fy": 500,
+   "rm": 700,
+   "norm": "X20Cr13, AISI 420",
+   "note": "martensitisch"
+  },
+  {
+   "name": "Edelstahl 1.4034 (vergütet)",
+   "cat": "Edelstahl (Chrom-Nickel-Stahl)",
+   "rho": 7.7,
+   "E": 215000,
+   "fy": 650,
+   "rm": 800,
+   "norm": "X46Cr13",
+   "note": "martensitisch"
+  },
+  {
+   "name": "Edelstahl 1.4057 (vergütet)",
+   "cat": "Edelstahl (Chrom-Nickel-Stahl)",
+   "rho": 7.7,
+   "E": 215000,
+   "fy": 600,
+   "rm": 800,
+   "norm": "X17CrNi16-2, AISI 431",
+   "note": "martensitisch"
+  },
+  {
+   "name": "Edelstahl 1.4104 (vergütet)",
+   "cat": "Edelstahl (Chrom-Nickel-Stahl)",
+   "rho": 7.7,
+   "E": 215000,
+   "fy": 500,
+   "rm": 650,
+   "norm": "X14CrMoS17",
+   "note": "Automatenqualität"
+  },
+  {
+   "name": "Edelstahl 1.4122 (vergütet)",
+   "cat": "Edelstahl (Chrom-Nickel-Stahl)",
+   "rho": 7.7,
+   "E": 215000,
+   "fy": 550,
+   "rm": 750,
+   "norm": "X39CrMo17-1",
+   "note": ""
+  },
+  {
+   "name": "Edelstahl 1.4542 (ausgehärtet)",
+   "cat": "Edelstahl (Chrom-Nickel-Stahl)",
+   "rho": 7.8,
+   "E": 200000,
+   "fy": 1000,
+   "rm": 1070,
+   "norm": "X5CrNiCuNb16-4, 17-4 PH",
+   "note": ""
+  },
+  {
+   "name": "Gusseisen EN-GJL-200",
+   "cat": "Gusseisen und Stahlguss",
+   "rho": 7.15,
+   "E": 100000,
+   "fy": 130,
+   "rm": 200,
+   "norm": "EN 1561, GG-20",
+   "note": "Grauguss, spröde"
+  },
+  {
+   "name": "Gusseisen EN-GJL-250",
+   "cat": "Gusseisen und Stahlguss",
+   "rho": 7.2,
+   "E": 110000,
+   "fy": 165,
+   "rm": 250,
+   "norm": "EN 1561, GG-25",
+   "note": "Grauguss, spröde"
+  },
+  {
+   "name": "Gusseisen EN-GJL-300",
+   "cat": "Gusseisen und Stahlguss",
+   "rho": 7.25,
+   "E": 120000,
+   "fy": 195,
+   "rm": 300,
+   "norm": "EN 1561, GG-30",
+   "note": "Grauguss, spröde"
+  },
+  {
+   "name": "Gusseisen EN-GJS-400-15",
+   "cat": "Gusseisen und Stahlguss",
+   "rho": 7.1,
+   "E": 169000,
+   "fy": 250,
+   "rm": 400,
+   "norm": "EN 1563, GGG-40",
+   "note": "Sphäroguss"
+  },
+  {
+   "name": "Gusseisen EN-GJS-500-7",
+   "cat": "Gusseisen und Stahlguss",
+   "rho": 7.1,
+   "E": 169000,
+   "fy": 320,
+   "rm": 500,
+   "norm": "EN 1563, GGG-50",
+   "note": "Sphäroguss"
+  },
+  {
+   "name": "Gusseisen EN-GJS-600-3",
+   "cat": "Gusseisen und Stahlguss",
+   "rho": 7.2,
+   "E": 174000,
+   "fy": 370,
+   "rm": 600,
+   "norm": "EN 1563, GGG-60",
+   "note": "Sphäroguss"
+  },
+  {
+   "name": "Gusseisen EN-GJS-700-2",
+   "cat": "Gusseisen und Stahlguss",
+   "rho": 7.2,
+   "E": 176000,
+   "fy": 420,
+   "rm": 700,
+   "norm": "EN 1563, GGG-70",
+   "note": "Sphäroguss"
+  },
+  {
+   "name": "Temperguss EN-GJMW-400-5",
+   "cat": "Gusseisen und Stahlguss",
+   "rho": 7.4,
+   "E": 175000,
+   "fy": 220,
+   "rm": 400,
+   "norm": "EN 1562",
+   "note": ""
+  },
+  {
+   "name": "Stahlguss GE240",
+   "cat": "Gusseisen und Stahlguss",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 240,
+   "rm": 450,
+   "norm": "1.0446, EN 10293, GS-45",
+   "note": ""
+  },
+  {
+   "name": "Stahlguss GE300",
+   "cat": "Gusseisen und Stahlguss",
+   "rho": 7.85,
+   "E": 210000,
+   "fy": 300,
+   "rm": 520,
+   "norm": "1.0558, EN 10293, GS-60",
+   "note": ""
+  },
+  {
+   "name": "Aluminium EN AW-1050A H14",
+   "cat": "Aluminium",
+   "rho": 2.7,
+   "E": 69000,
+   "fy": 85,
+   "rm": 105,
+   "norm": "Al99,5",
+   "note": "Reinaluminium"
+  },
+  {
+   "name": "Aluminium EN AW-2007 T4",
+   "cat": "Aluminium",
+   "rho": 2.85,
+   "E": 72500,
+   "fy": 210,
+   "rm": 340,
+   "norm": "AlCu4PbMgMn",
+   "note": "Automatenlegierung, nicht schweißen"
+  },
+  {
+   "name": "Aluminium EN AW-2017A T4",
+   "cat": "Aluminium",
+   "rho": 2.79,
+   "E": 72500,
+   "fy": 240,
+   "rm": 380,
+   "norm": "AlCu4MgSi(A)",
+   "note": "nicht schweißen"
+  },
+  {
+   "name": "Aluminium EN AW-2024 T3",
+   "cat": "Aluminium",
+   "rho": 2.78,
+   "E": 73000,
+   "fy": 290,
+   "rm": 435,
+   "norm": "AlCu4Mg1",
+   "note": "hochfest, nicht schweißen"
+  },
+  {
+   "name": "Aluminium EN AW-3003 H14",
+   "cat": "Aluminium",
+   "rho": 2.73,
+   "E": 69500,
+   "fy": 125,
+   "rm": 145,
+   "norm": "AlMn1Cu",
+   "note": ""
+  },
+  {
+   "name": "Aluminium EN AW-3103 H14",
+   "cat": "Aluminium",
+   "rho": 2.73,
+   "E": 69500,
+   "fy": 120,
+   "rm": 140,
+   "norm": "AlMn1",
+   "note": ""
+  },
+  {
+   "name": "Aluminium AlMg1 (EN AW-5005 H14)",
+   "cat": "Aluminium",
+   "rho": 2.7,
+   "E": 70000,
+   "fy": 120,
+   "rm": 145,
+   "norm": "AlMg1(B)",
+   "note": "Blech, eloxierbar"
+  },
+  {
+   "name": "Aluminium AlMg5 (EN AW-5019 H112)",
+   "cat": "Aluminium",
+   "rho": 2.65,
+   "E": 70000,
+   "fy": 110,
+   "rm": 250,
+   "norm": "AlMg5",
+   "note": ""
+  },
+  {
+   "name": "Aluminium EN AW-5052 H32",
+   "cat": "Aluminium",
+   "rho": 2.68,
+   "E": 70000,
+   "fy": 130,
+   "rm": 210,
+   "norm": "AlMg2,5",
+   "note": ""
+  },
+  {
+   "name": "Aluminium EN AW-5083 H111",
+   "cat": "Aluminium",
+   "rho": 2.66,
+   "E": 71000,
+   "fy": 125,
+   "rm": 275,
+   "norm": "AlMg4,5Mn0,7",
+   "note": "seewasserbeständig, gut schweißbar"
+  },
+  {
+   "name": "Aluminium EN AW-5086 H111",
+   "cat": "Aluminium",
+   "rho": 2.66,
+   "E": 71000,
+   "fy": 100,
+   "rm": 240,
+   "norm": "AlMg4",
+   "note": "seewasserbeständig"
+  },
+  {
+   "name": "Aluminium EN AW-5754 H111",
+   "cat": "Aluminium",
+   "rho": 2.67,
+   "E": 70000,
+   "fy": 80,
+   "rm": 190,
+   "norm": "AlMg3",
+   "note": "weich"
+  },
+  {
+   "name": "Aluminium EN AW-5754 H22",
+   "cat": "Aluminium",
+   "rho": 2.67,
+   "E": 70000,
+   "fy": 130,
+   "rm": 220,
+   "norm": "AlMg3",
+   "note": "Blech, Riffelblech"
+  },
+  {
+   "name": "Aluminium EN AW-6005A T6",
+   "cat": "Aluminium",
+   "rho": 2.7,
+   "E": 70000,
+   "fy": 215,
+   "rm": 255,
+   "norm": "AlSiMg(A)",
+   "note": "Strangpressprofile"
+  },
+  {
+   "name": "Aluminium EN AW-6060 T66",
+   "cat": "Aluminium",
+   "rho": 2.7,
+   "E": 70000,
+   "fy": 150,
+   "rm": 195,
+   "norm": "AlMgSi",
+   "note": "Strangpressprofile"
+  },
+  {
+   "name": "Aluminium EN AW-6061 T6",
+   "cat": "Aluminium",
+   "rho": 2.7,
+   "E": 70000,
+   "fy": 240,
+   "rm": 260,
+   "norm": "AlMg1SiCu",
+   "note": ""
+  },
+  {
+   "name": "Aluminium EN AW-6063 T6",
+   "cat": "Aluminium",
+   "rho": 2.7,
+   "E": 69500,
+   "fy": 170,
+   "rm": 215,
+   "norm": "AlMg0,7Si",
+   "note": "Strangpressprofile"
+  },
+  {
+   "name": "Aluminium EN AW-6082 T4",
+   "cat": "Aluminium",
+   "rho": 2.7,
+   "E": 70000,
+   "fy": 110,
+   "rm": 205,
+   "norm": "AlSi1MgMn",
+   "note": "kalt ausgelagert"
+  },
+  {
+   "name": "Aluminium EN AW-6082 T6",
+   "cat": "Aluminium",
+   "rho": 2.7,
+   "E": 70000,
+   "fy": 260,
+   "rm": 310,
+   "norm": "AlSi1MgMn",
+   "note": "Konstruktionslegierung"
+  },
+  {
+   "name": "Aluminium EN AW-7020 T6",
+   "cat": "Aluminium",
+   "rho": 2.77,
+   "E": 70000,
+   "fy": 280,
+   "rm": 350,
+   "norm": "AlZn4,5Mg1",
+   "note": "schweißbar, hochfest"
+  },
+  {
+   "name": "Aluminium EN AW-7022 T6",
+   "cat": "Aluminium",
+   "rho": 2.76,
+   "E": 72000,
+   "fy": 420,
+   "rm": 490,
+   "norm": "AlZn5Mg3Cu",
+   "note": "hochfest"
+  },
+  {
+   "name": "Aluminium EN AW-7075 T6",
+   "cat": "Aluminium",
+   "rho": 2.81,
+   "E": 72000,
+   "fy": 480,
+   "rm": 540,
+   "norm": "AlZn5,5MgCu",
+   "note": "hochfest, nicht schweißen"
+  },
+  {
+   "name": "Aluminiumguss EN AC-42100 T6",
+   "cat": "Aluminium",
+   "rho": 2.68,
+   "E": 73000,
+   "fy": 190,
+   "rm": 230,
+   "norm": "AlSi7Mg0,3",
+   "note": "Sand- und Kokillenguss"
+  },
+  {
+   "name": "Aluminiumguss EN AC-43400",
+   "cat": "Aluminium",
+   "rho": 2.65,
+   "E": 75000,
+   "fy": 140,
+   "rm": 240,
+   "norm": "AlSi10Mg(Fe)",
+   "note": "Druckguss"
+  },
+  {
+   "name": "Aluminiumguss EN AC-44200",
+   "cat": "Aluminium",
+   "rho": 2.65,
+   "E": 75000,
+   "fy": 70,
+   "rm": 150,
+   "norm": "AlSi12",
+   "note": ""
+  },
+  {
+   "name": "Aluminiumguss EN AC-46000",
+   "cat": "Aluminium",
+   "rho": 2.76,
+   "E": 75000,
+   "fy": 140,
+   "rm": 240,
+   "norm": "AlSi9Cu3(Fe)",
+   "note": "Druckguss"
+  },
+  {
+   "name": "Kupfer Cu-ETP (hart, R240)",
+   "cat": "Kupfer, Messing, Bronze",
+   "rho": 8.94,
+   "E": 127000,
+   "fy": 180,
+   "rm": 240,
+   "norm": "CW004A, E-Cu58",
+   "note": "Elektrokupfer"
+  },
+  {
+   "name": "Kupfer Cu-ETP (weich, R200)",
+   "cat": "Kupfer, Messing, Bronze",
+   "rho": 8.94,
+   "E": 127000,
+   "fy": 60,
+   "rm": 200,
+   "norm": "CW004A, E-Cu58",
+   "note": "Elektrokupfer"
+  },
+  {
+   "name": "Kupfer Cu-OF (R240)",
+   "cat": "Kupfer, Messing, Bronze",
+   "rho": 8.94,
+   "E": 127000,
+   "fy": 180,
+   "rm": 240,
+   "norm": "CW008A",
+   "note": "sauerstofffrei"
+  },
+  {
+   "name": "Kupfer Cu-DHP (R250)",
+   "cat": "Kupfer, Messing, Bronze",
+   "rho": 8.94,
+   "E": 132000,
+   "fy": 200,
+   "rm": 250,
+   "norm": "CW024A, SF-Cu",
+   "note": "Rohre, Dachblech"
+  },
+  {
+   "name": "Kupfer CuCr1Zr",
+   "cat": "Kupfer, Messing, Bronze",
+   "rho": 8.91,
+   "E": 130000,
+   "fy": 350,
+   "rm": 440,
+   "norm": "CW106C",
+   "note": "Elektroden, hochleitfähig"
+  },
+  {
+   "name": "Kupfer CuBe2 (ausgehärtet)",
+   "cat": "Kupfer, Messing, Bronze",
+   "rho": 8.26,
+   "E": 131000,
+   "fy": 1000,
+   "rm": 1200,
+   "norm": "CW101C",
+   "note": "Federwerkstoff"
+  },
+  {
+   "name": "Messing CuZn30 (R350)",
+   "cat": "Kupfer, Messing, Bronze",
+   "rho": 8.53,
+   "E": 115000,
+   "fy": 170,
+   "rm": 350,
+   "norm": "CW505L, Ms70",
+   "note": ""
+  },
+  {
+   "name": "Messing CuZn37 (R300)",
+   "cat": "Kupfer, Messing, Bronze",
+   "rho": 8.44,
+   "E": 110000,
+   "fy": 180,
+   "rm": 300,
+   "norm": "CW508L, Ms63",
+   "note": "Blech"
+  },
+  {
+   "name": "Messing CuZn39Pb3",
+   "cat": "Kupfer, Messing, Bronze",
+   "rho": 8.47,
+   "E": 96000,
+   "fy": 250,
+   "rm": 430,
+   "norm": "CW614N, Ms58",
+   "note": "Automatenmessing"
+  },
+  {
+   "name": "Messing CuZn40Pb2",
+   "cat": "Kupfer, Messing, Bronze",
+   "rho": 8.43,
+   "E": 96000,
+   "fy": 220,
+   "rm": 430,
+   "norm": "CW617N",
+   "note": "Schmiedemessing"
+  },
+  {
+   "name": "Bronze CuSn6 (R420)",
+   "cat": "Kupfer, Messing, Bronze",
+   "rho": 8.82,
+   "E": 118000,
+   "fy": 260,
+   "rm": 420,
+   "norm": "CW452K",
+   "note": "Zinnbronze"
+  },
+  {
+   "name": "Bronze CuSn8 (R450)",
+   "cat": "Kupfer, Messing, Bronze",
+   "rho": 8.8,
+   "E": 115000,
+   "fy": 280,
+   "rm": 450,
+   "norm": "CW453K",
+   "note": "Zinnbronze, Gleitlager"
+  },
+  {
+   "name": "Bronze CuSn12-C (Guss)",
+   "cat": "Kupfer, Messing, Bronze",
+   "rho": 8.7,
+   "E": 100000,
+   "fy": 140,
+   "rm": 260,
+   "norm": "CC483K",
+   "note": "Gleitlager"
+  },
+  {
+   "name": "Rotguss CuSn5Zn5Pb5-C",
+   "cat": "Kupfer, Messing, Bronze",
+   "rho": 8.7,
+   "E": 95000,
+   "fy": 90,
+   "rm": 200,
+   "norm": "CC491K, Rg5",
+   "note": "Armaturen"
+  },
+  {
+   "name": "Rotguss CuSn7Zn4Pb7-C",
+   "cat": "Kupfer, Messing, Bronze",
+   "rho": 8.8,
+   "E": 100000,
+   "fy": 120,
+   "rm": 230,
+   "norm": "CC493K, Rg7",
+   "note": "Gleitlager"
+  },
+  {
+   "name": "Aluminiumbronze CuAl10Ni5Fe4",
+   "cat": "Kupfer, Messing, Bronze",
+   "rho": 7.6,
+   "E": 120000,
+   "fy": 330,
+   "rm": 680,
+   "norm": "CW307G",
+   "note": "seewasserbeständig"
+  },
+  {
+   "name": "Kupfer-Nickel CuNi10Fe1Mn",
+   "cat": "Kupfer, Messing, Bronze",
+   "rho": 8.9,
+   "E": 135000,
+   "fy": 100,
+   "rm": 290,
+   "norm": "CW352H",
+   "note": "Seewasserleitungen"
+  },
+  {
+   "name": "Neusilber CuNi18Zn20 (R450)",
+   "cat": "Kupfer, Messing, Bronze",
+   "rho": 8.72,
+   "E": 135000,
+   "fy": 250,
+   "rm": 450,
+   "norm": "CW409J",
+   "note": ""
+  },
+  {
+   "name": "Titan Grade 2",
+   "cat": "Sonstige Metalle",
+   "rho": 4.51,
+   "E": 105000,
+   "fy": 275,
+   "rm": 345,
+   "norm": "3.7035",
+   "note": "Reintitan"
+  },
+  {
+   "name": "Titan Grade 5 (Ti6Al4V)",
+   "cat": "Sonstige Metalle",
+   "rho": 4.43,
+   "E": 114000,
+   "fy": 830,
+   "rm": 900,
+   "norm": "3.7165",
+   "note": ""
+  },
+  {
+   "name": "Magnesium AZ31B",
+   "cat": "Sonstige Metalle",
+   "rho": 1.77,
+   "E": 45000,
+   "fy": 150,
+   "rm": 240,
+   "norm": "MgAl3Zn1",
+   "note": "Blech, Profile"
+  },
+  {
+   "name": "Magnesium AZ91 (Druckguss)",
+   "cat": "Sonstige Metalle",
+   "rho": 1.81,
+   "E": 45000,
+   "fy": 150,
+   "rm": 230,
+   "norm": "MgAl9Zn1",
+   "note": ""
+  },
+  {
+   "name": "Zink Druckguss ZP0410",
+   "cat": "Sonstige Metalle",
+   "rho": 6.7,
+   "E": 85000,
+   "fy": 250,
+   "rm": 330,
+   "norm": "ZnAl4Cu1, Zamak 5",
+   "note": ""
+  },
+  {
+   "name": "Zink Titanzink (Blech)",
+   "cat": "Sonstige Metalle",
+   "rho": 7.18,
+   "E": 80000,
+   "fy": 100,
+   "rm": 150,
+   "norm": "EN 988",
+   "note": "Dach und Fassade"
+  },
+  {
+   "name": "Blei",
+   "cat": "Sonstige Metalle",
+   "rho": 11.34,
+   "E": 16000,
+   "fy": 8,
+   "rm": 15,
+   "norm": "Pb 99,9",
+   "note": "kriecht unter Last"
+  },
+  {
+   "name": "Zinn",
+   "cat": "Sonstige Metalle",
+   "rho": 7.29,
+   "E": 47000,
+   "fy": 9,
+   "rm": 15,
+   "norm": "Sn 99,9",
+   "note": ""
+  },
+  {
+   "name": "Nickel 99,2 (geglüht)",
+   "cat": "Sonstige Metalle",
+   "rho": 8.9,
+   "E": 205000,
+   "fy": 100,
+   "rm": 380,
+   "norm": "2.4068, Ni 201",
+   "note": ""
+  },
+  {
+   "name": "Nickellegierung 2.4360 (Monel 400)",
+   "cat": "Sonstige Metalle",
+   "rho": 8.8,
+   "E": 180000,
+   "fy": 175,
+   "rm": 450,
+   "norm": "NiCu30Fe",
+   "note": ""
+  },
+  {
+   "name": "Nickellegierung 2.4819 (C-276)",
+   "cat": "Sonstige Metalle",
+   "rho": 8.89,
+   "E": 205000,
+   "fy": 280,
+   "rm": 700,
+   "norm": "NiMo16Cr15W",
+   "note": ""
+  },
+  {
+   "name": "Nickellegierung 2.4856 (Alloy 625)",
+   "cat": "Sonstige Metalle",
+   "rho": 8.44,
+   "E": 205000,
+   "fy": 415,
+   "rm": 830,
+   "norm": "NiCr22Mo9Nb",
+   "note": ""
+  },
+  {
+   "name": "Nickellegierung 2.4668 (Alloy 718)",
+   "cat": "Sonstige Metalle",
+   "rho": 8.19,
+   "E": 200000,
+   "fy": 1030,
+   "rm": 1240,
+   "norm": "NiCr19Fe19Nb5Mo3",
+   "note": "ausgehärtet"
+  },
+  {
+   "name": "Molybdän",
+   "cat": "Sonstige Metalle",
+   "rho": 10.22,
+   "E": 329000,
+   "fy": 550,
+   "rm": 650,
+   "norm": "Mo 99,95",
+   "note": ""
+  },
+  {
+   "name": "Wolfram",
+   "cat": "Sonstige Metalle",
+   "rho": 19.25,
+   "E": 405000,
+   "fy": 750,
+   "rm": 980,
+   "norm": "W 99,95",
+   "note": "spröde"
+  },
+  {
+   "name": "Holz Nadelholz C16",
+   "cat": "Holz",
+   "rho": 0.37,
+   "E": 8000,
+   "fy": 16,
+   "rm": 0.0,
+   "norm": "EN 338",
+   "note": "Bauholz; fy = Biegefestigkeit"
+  },
+  {
+   "name": "Holz Nadelholz C24",
+   "cat": "Holz",
+   "rho": 0.42,
+   "E": 11000,
+   "fy": 24,
+   "rm": 0.0,
+   "norm": "EN 338",
+   "note": "Bauholz (Fichte / Tanne); fy = Biegefestigkeit"
+  },
+  {
+   "name": "Holz Nadelholz C30",
+   "cat": "Holz",
+   "rho": 0.46,
+   "E": 12000,
+   "fy": 30,
+   "rm": 0.0,
+   "norm": "EN 338",
+   "note": "Bauholz; fy = Biegefestigkeit"
+  },
+  {
+   "name": "Holz Laubholz D30",
+   "cat": "Holz",
+   "rho": 0.64,
+   "E": 11000,
+   "fy": 30,
+   "rm": 0.0,
+   "norm": "EN 338",
+   "note": "z. B. Eiche; fy = Biegefestigkeit"
+  },
+  {
+   "name": "Holz Laubholz D40",
+   "cat": "Holz",
+   "rho": 0.66,
+   "E": 13000,
+   "fy": 40,
+   "rm": 0.0,
+   "norm": "EN 338",
+   "note": "z. B. Buche; fy = Biegefestigkeit"
+  },
+  {
+   "name": "Holz Brettschichtholz GL24h",
+   "cat": "Holz",
+   "rho": 0.42,
+   "E": 11500,
+   "fy": 24,
+   "rm": 0.0,
+   "norm": "EN 14080",
+   "note": "Leimbinder"
+  },
+  {
+   "name": "Holz Brettschichtholz GL28h",
+   "cat": "Holz",
+   "rho": 0.46,
+   "E": 12600,
+   "fy": 28,
+   "rm": 0.0,
+   "norm": "EN 14080",
+   "note": "Leimbinder"
+  },
+  {
+   "name": "Holz Brettschichtholz GL32h",
+   "cat": "Holz",
+   "rho": 0.49,
+   "E": 14200,
+   "fy": 32,
+   "rm": 0.0,
+   "norm": "EN 14080",
+   "note": "Leimbinder"
+  },
+  {
+   "name": "Holz Fichte",
+   "cat": "Holz",
+   "rho": 0.47,
+   "E": 11000,
+   "fy": 24,
+   "rm": 78,
+   "norm": "Picea abies",
+   "note": "rm = Biegefestigkeit fehlerfreier Proben"
+  },
+  {
+   "name": "Holz Tanne",
+   "cat": "Holz",
+   "rho": 0.45,
+   "E": 11000,
+   "fy": 24,
+   "rm": 73,
+   "norm": "Abies alba",
+   "note": ""
+  },
+  {
+   "name": "Holz Kiefer",
+   "cat": "Holz",
+   "rho": 0.52,
+   "E": 12000,
+   "fy": 24,
+   "rm": 87,
+   "norm": "Pinus sylvestris",
+   "note": ""
+  },
+  {
+   "name": "Holz Lärche",
+   "cat": "Holz",
+   "rho": 0.59,
+   "E": 13800,
+   "fy": 30,
+   "rm": 99,
+   "norm": "Larix decidua",
+   "note": "witterungsfest"
+  },
+  {
+   "name": "Holz Douglasie",
+   "cat": "Holz",
+   "rho": 0.51,
+   "E": 12000,
+   "fy": 24,
+   "rm": 85,
+   "norm": "Pseudotsuga menziesii",
+   "note": ""
+  },
+  {
+   "name": "Holz Eiche",
+   "cat": "Holz",
+   "rho": 0.69,
+   "E": 13000,
+   "fy": 30,
+   "rm": 95,
+   "norm": "Quercus robur",
+   "note": ""
+  },
+  {
+   "name": "Holz Buche",
+   "cat": "Holz",
+   "rho": 0.72,
+   "E": 16000,
+   "fy": 40,
+   "rm": 123,
+   "norm": "Fagus sylvatica",
+   "note": ""
+  },
+  {
+   "name": "Holz Esche",
+   "cat": "Holz",
+   "rho": 0.69,
+   "E": 13400,
+   "fy": 35,
+   "rm": 120,
+   "norm": "Fraxinus excelsior",
+   "note": "zäh"
+  },
+  {
+   "name": "Holz Ahorn",
+   "cat": "Holz",
+   "rho": 0.63,
+   "E": 11400,
+   "fy": 30,
+   "rm": 112,
+   "norm": "Acer pseudoplatanus",
+   "note": ""
+  },
+  {
+   "name": "Holz Birke",
+   "cat": "Holz",
+   "rho": 0.65,
+   "E": 14500,
+   "fy": 30,
+   "rm": 125,
+   "norm": "Betula pendula",
+   "note": ""
+  },
+  {
+   "name": "Holz Nussbaum",
+   "cat": "Holz",
+   "rho": 0.68,
+   "E": 12500,
+   "fy": 30,
+   "rm": 119,
+   "norm": "Juglans regia",
+   "note": ""
+  },
+  {
+   "name": "Holz Kirschbaum",
+   "cat": "Holz",
+   "rho": 0.6,
+   "E": 10500,
+   "fy": 30,
+   "rm": 98,
+   "norm": "Prunus avium",
+   "note": ""
+  },
+  {
+   "name": "Holz Erle",
+   "cat": "Holz",
+   "rho": 0.55,
+   "E": 9700,
+   "fy": 24,
+   "rm": 85,
+   "norm": "Alnus glutinosa",
+   "note": ""
+  },
+  {
+   "name": "Holz Linde",
+   "cat": "Holz",
+   "rho": 0.53,
+   "E": 7400,
+   "fy": 18,
+   "rm": 90,
+   "norm": "Tilia",
+   "note": ""
+  },
+  {
+   "name": "Holz Pappel",
+   "cat": "Holz",
+   "rho": 0.45,
+   "E": 8800,
+   "fy": 18,
+   "rm": 60,
+   "norm": "Populus",
+   "note": ""
+  },
+  {
+   "name": "Holz Robinie",
+   "cat": "Holz",
+   "rho": 0.77,
+   "E": 13600,
+   "fy": 40,
+   "rm": 136,
+   "norm": "Robinia pseudoacacia",
+   "note": "sehr dauerhaft"
+  },
+  {
+   "name": "Holz Teak",
+   "cat": "Holz",
+   "rho": 0.68,
+   "E": 13000,
+   "fy": 35,
+   "rm": 100,
+   "norm": "Tectona grandis",
+   "note": ""
+  },
+  {
+   "name": "Holz Sipo-Mahagoni",
+   "cat": "Holz",
+   "rho": 0.59,
+   "E": 11000,
+   "fy": 30,
+   "rm": 100,
+   "norm": "Entandrophragma utile",
+   "note": ""
+  },
+  {
+   "name": "Holz Meranti",
+   "cat": "Holz",
+   "rho": 0.55,
+   "E": 12000,
+   "fy": 30,
+   "rm": 85,
+   "norm": "Shorea",
+   "note": ""
+  },
+  {
+   "name": "Holz Bangkirai",
+   "cat": "Holz",
+   "rho": 0.95,
+   "E": 17000,
+   "fy": 50,
+   "rm": 140,
+   "norm": "Shorea laevis",
+   "note": "Terrassenholz"
+  },
+  {
+   "name": "Holz Bongossi (Azobé)",
+   "cat": "Holz",
+   "rho": 1.06,
+   "E": 17000,
+   "fy": 60,
+   "rm": 180,
+   "norm": "Lophira alata",
+   "note": "Wasserbau"
+  },
+  {
+   "name": "Holz Balsa",
+   "cat": "Holz",
+   "rho": 0.15,
+   "E": 2600,
+   "fy": 5,
+   "rm": 19,
+   "norm": "Ochroma pyramidale",
+   "note": "Modellbau, Kernwerkstoff"
+  },
+  {
+   "name": "Windows-Teststoff",
+   "cat": "Holz",
+   "rho": 0.8,
+   "E": 12000,
+   "fy": 30,
+   "rm": 0.0,
+   "norm": "",
+   "note": "Umlaute äöü"
+  },
+  {
+   "name": "Spanplatte P2",
+   "cat": "Holzwerkstoffe",
+   "rho": 0.65,
+   "E": 1800,
+   "fy": 11,
+   "rm": 0.0,
+   "norm": "EN 312",
+   "note": "Möbelbau, trocken"
+  },
+  {
+   "name": "Spanplatte P5",
+   "cat": "Holzwerkstoffe",
+   "rho": 0.68,
+   "E": 2400,
+   "fy": 16,
+   "rm": 0.0,
+   "norm": "EN 312",
+   "note": "tragend, feucht"
+  },
+  {
+   "name": "MDF",
+   "cat": "Holzwerkstoffe",
+   "rho": 0.75,
+   "E": 2700,
+   "fy": 22,
+   "rm": 0.0,
+   "norm": "EN 622-5",
+   "note": "mitteldichte Faserplatte"
+  },
+  {
+   "name": "HDF",
+   "cat": "Holzwerkstoffe",
+   "rho": 0.9,
+   "E": 4000,
+   "fy": 35,
+   "rm": 0.0,
+   "norm": "EN 622-5",
+   "note": "hochdichte Faserplatte"
+  },
+  {
+   "name": "OSB/3",
+   "cat": "Holzwerkstoffe",
+   "rho": 0.62,
+   "E": 3500,
+   "fy": 20,
+   "rm": 0.0,
+   "norm": "EN 300",
+   "note": "Werte in Hauptachse"
+  },
+  {
+   "name": "Sperrholz Birke (Multiplex)",
+   "cat": "Holzwerkstoffe",
+   "rho": 0.68,
+   "E": 9000,
+   "fy": 40,
+   "rm": 0.0,
+   "norm": "EN 636",
+   "note": "Werte in Faserrichtung der Decklage"
+  },
+  {
+   "name": "Sperrholz Buche",
+   "cat": "Holzwerkstoffe",
+   "rho": 0.76,
+   "E": 10000,
+   "fy": 50,
+   "rm": 0.0,
+   "norm": "EN 636",
+   "note": ""
+  },
+  {
+   "name": "Sperrholz Pappel",
+   "cat": "Holzwerkstoffe",
+   "rho": 0.45,
+   "E": 5000,
+   "fy": 25,
+   "rm": 0.0,
+   "norm": "EN 636",
+   "note": "leicht"
+  },
+  {
+   "name": "Siebdruckplatte Birke",
+   "cat": "Holzwerkstoffe",
+   "rho": 0.7,
+   "E": 9000,
+   "fy": 40,
+   "rm": 0.0,
+   "norm": "EN 636, phenolharzbeschichtet",
+   "note": "Fahrzeugbau, Böden"
+  },
+  {
+   "name": "Tischlerplatte (Stabsperrholz)",
+   "cat": "Holzwerkstoffe",
+   "rho": 0.48,
+   "E": 5000,
+   "fy": 20,
+   "rm": 0.0,
+   "norm": "DIN 68705-2",
+   "note": ""
+  },
+  {
+   "name": "Furnierschichtholz LVL",
+   "cat": "Holzwerkstoffe",
+   "rho": 0.51,
+   "E": 13800,
+   "fy": 44,
+   "rm": 0.0,
+   "norm": "EN 14374",
+   "note": "z. B. Kerto-S"
+  },
+  {
+   "name": "Brettsperrholz CLT (Fichte)",
+   "cat": "Holzwerkstoffe",
+   "rho": 0.47,
+   "E": 11000,
+   "fy": 24,
+   "rm": 0.0,
+   "norm": "EN 16351",
+   "note": "Wert der Längslagen"
+  },
+  {
+   "name": "Kunststoff PE-LD",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 0.92,
+   "E": 200,
+   "fy": 9,
+   "rm": 10,
+   "norm": "Polyethylen niedriger Dichte",
+   "note": ""
+  },
+  {
+   "name": "Kunststoff PE-HD",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 0.95,
+   "E": 1000,
+   "fy": 20,
+   "rm": 25,
+   "norm": "Polyethylen hoher Dichte, PE 300",
+   "note": ""
+  },
+  {
+   "name": "Kunststoff PE-HMW (PE 500)",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 0.95,
+   "E": 1200,
+   "fy": 25,
+   "rm": 28,
+   "norm": "hochmolekulares Polyethylen",
+   "note": ""
+  },
+  {
+   "name": "Kunststoff PE-UHMW (PE 1000)",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 0.93,
+   "E": 700,
+   "fy": 20,
+   "rm": 40,
+   "norm": "ultrahochmolekulares Polyethylen",
+   "note": "Gleitleisten"
+  },
+  {
+   "name": "Kunststoff PP-H",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 0.91,
+   "E": 1400,
+   "fy": 32,
+   "rm": 35,
+   "norm": "Polypropylen Homopolymer",
+   "note": ""
+  },
+  {
+   "name": "Kunststoff PP-C",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 0.9,
+   "E": 1100,
+   "fy": 25,
+   "rm": 30,
+   "norm": "Polypropylen Copolymer",
+   "note": "schlagzäh"
+  },
+  {
+   "name": "Kunststoff PVC-U (hart)",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.42,
+   "E": 3000,
+   "fy": 55,
+   "rm": 55,
+   "norm": "Polyvinylchlorid ohne Weichmacher",
+   "note": ""
+  },
+  {
+   "name": "Kunststoff PVC-C",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.55,
+   "E": 3400,
+   "fy": 60,
+   "rm": 60,
+   "norm": "nachchloriertes PVC",
+   "note": "bis 90 °C"
+  },
+  {
+   "name": "Kunststoff PVC-P (weich)",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.25,
+   "E": 50,
+   "fy": 15,
+   "rm": 18,
+   "norm": "PVC mit Weichmacher",
+   "note": "Schläuche, Folien"
+  },
+  {
+   "name": "Kunststoff PS",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.05,
+   "E": 3200,
+   "fy": 45,
+   "rm": 45,
+   "norm": "Polystyrol",
+   "note": "spröde"
+  },
+  {
+   "name": "Kunststoff PS schlagfest (HIPS)",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.04,
+   "E": 1800,
+   "fy": 25,
+   "rm": 28,
+   "norm": "SB",
+   "note": ""
+  },
+  {
+   "name": "Kunststoff ABS",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.05,
+   "E": 2300,
+   "fy": 45,
+   "rm": 45,
+   "norm": "Acrylnitril-Butadien-Styrol",
+   "note": ""
+  },
+  {
+   "name": "Kunststoff ASA",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.07,
+   "E": 2500,
+   "fy": 50,
+   "rm": 50,
+   "norm": "Acrylnitril-Styrol-Acrylat",
+   "note": "witterungsfest"
+  },
+  {
+   "name": "Kunststoff SAN",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.08,
+   "E": 3600,
+   "fy": 70,
+   "rm": 70,
+   "norm": "Styrol-Acrylnitril",
+   "note": ""
+  },
+  {
+   "name": "Kunststoff PMMA (Acrylglas)",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.19,
+   "E": 3300,
+   "fy": 70,
+   "rm": 72,
+   "norm": "Polymethylmethacrylat, Plexiglas",
+   "note": ""
+  },
+  {
+   "name": "Kunststoff PC",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.2,
+   "E": 2400,
+   "fy": 60,
+   "rm": 65,
+   "norm": "Polycarbonat, Makrolon",
+   "note": ""
+  },
+  {
+   "name": "Kunststoff PET",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.38,
+   "E": 3100,
+   "fy": 85,
+   "rm": 85,
+   "norm": "Polyethylenterephthalat, PET-C",
+   "note": ""
+  },
+  {
+   "name": "Kunststoff PET-G",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.27,
+   "E": 2100,
+   "fy": 50,
+   "rm": 50,
+   "norm": "glykolmodifiziertes PET",
+   "note": ""
+  },
+  {
+   "name": "Kunststoff PBT",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.31,
+   "E": 2600,
+   "fy": 55,
+   "rm": 55,
+   "norm": "Polybutylenterephthalat",
+   "note": ""
+  },
+  {
+   "name": "Kunststoff PA 6 (trocken)",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.14,
+   "E": 3000,
+   "fy": 80,
+   "rm": 80,
+   "norm": "Polyamid 6",
+   "note": ""
+  },
+  {
+   "name": "Kunststoff PA 6 (konditioniert)",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.14,
+   "E": 1000,
+   "fy": 45,
+   "rm": 50,
+   "norm": "Polyamid 6, luftfeucht",
+   "note": "übliche Einbaufeuchte"
+  },
+  {
+   "name": "Kunststoff PA 66 (trocken)",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.14,
+   "E": 3100,
+   "fy": 85,
+   "rm": 85,
+   "norm": "Polyamid 66",
+   "note": ""
+  },
+  {
+   "name": "Kunststoff PA 66 (konditioniert)",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.14,
+   "E": 1100,
+   "fy": 50,
+   "rm": 55,
+   "norm": "Polyamid 66, luftfeucht",
+   "note": ""
+  },
+  {
+   "name": "Kunststoff PA 6 GF30 (trocken)",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.36,
+   "E": 9500,
+   "fy": 180,
+   "rm": 180,
+   "norm": "Polyamid 6, 30 % Glasfaser",
+   "note": "kein Fließen: fy = Bruch"
+  },
+  {
+   "name": "Kunststoff PA 12",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.02,
+   "E": 1400,
+   "fy": 45,
+   "rm": 50,
+   "norm": "Polyamid 12",
+   "note": ""
+  },
+  {
+   "name": "Kunststoff POM-C",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.41,
+   "E": 2800,
+   "fy": 65,
+   "rm": 65,
+   "norm": "Polyoxymethylen Copolymer",
+   "note": "Zerspanteile"
+  },
+  {
+   "name": "Kunststoff POM-H",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.42,
+   "E": 3100,
+   "fy": 70,
+   "rm": 70,
+   "norm": "Polyoxymethylen Homopolymer, Delrin",
+   "note": ""
+  },
+  {
+   "name": "Kunststoff PTFE",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 2.16,
+   "E": 500,
+   "fy": 10,
+   "rm": 25,
+   "norm": "Polytetrafluorethylen, Teflon",
+   "note": "kriecht unter Last"
+  },
+  {
+   "name": "Kunststoff PVDF",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.78,
+   "E": 2100,
+   "fy": 50,
+   "rm": 50,
+   "norm": "Polyvinylidenfluorid",
+   "note": ""
+  },
+  {
+   "name": "Kunststoff PEEK",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.31,
+   "E": 3800,
+   "fy": 100,
+   "rm": 100,
+   "norm": "Polyetheretherketon",
+   "note": "bis 250 °C"
+  },
+  {
+   "name": "Kunststoff PPS",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.35,
+   "E": 3500,
+   "fy": 85,
+   "rm": 85,
+   "norm": "Polyphenylensulfid",
+   "note": "kein Fließen: fy = Bruch"
+  },
+  {
+   "name": "Kunststoff PSU",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.24,
+   "E": 2500,
+   "fy": 75,
+   "rm": 75,
+   "norm": "Polysulfon",
+   "note": ""
+  },
+  {
+   "name": "Kunststoff PPSU",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.29,
+   "E": 2350,
+   "fy": 70,
+   "rm": 70,
+   "norm": "Polyphenylsulfon",
+   "note": ""
+  },
+  {
+   "name": "Kunststoff PEI",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.27,
+   "E": 3200,
+   "fy": 105,
+   "rm": 105,
+   "norm": "Polyetherimid, Ultem",
+   "note": ""
+  },
+  {
+   "name": "Kunststoff PLA (3D-Druck)",
+   "cat": "Kunststoff (Thermoplast)",
+   "rho": 1.24,
+   "E": 3300,
+   "fy": 50,
+   "rm": 55,
+   "norm": "Polylactid",
+   "note": "gedruckt je nach Füllung weniger"
+  },
+  {
+   "name": "Hartpapier HP 2061",
+   "cat": "Duroplast und Faserverbund",
+   "rho": 1.4,
+   "E": 7000,
+   "fy": 100,
+   "rm": 100,
+   "norm": "PF CP 201, Pertinax",
+   "note": "kein Fließen: fy = Bruch"
+  },
+  {
+   "name": "Hartgewebe HGW 2082",
+   "cat": "Duroplast und Faserverbund",
+   "rho": 1.4,
+   "E": 7000,
+   "fy": 80,
+   "rm": 80,
+   "norm": "PF CC 201",
+   "note": "kein Fließen: fy = Bruch"
+  },
+  {
+   "name": "Glashartgewebe EP GC 202 (FR4)",
+   "cat": "Duroplast und Faserverbund",
+   "rho": 1.9,
+   "E": 22000,
+   "fy": 300,
+   "rm": 300,
+   "norm": "EN 60893",
+   "note": "kein Fließen: fy = Bruch"
+  },
+  {
+   "name": "Epoxidharz (unverstärkt)",
+   "cat": "Duroplast und Faserverbund",
+   "rho": 1.2,
+   "E": 3200,
+   "fy": 70,
+   "rm": 70,
+   "norm": "EP",
+   "note": ""
+  },
+  {
+   "name": "Polyesterharz (unverstärkt)",
+   "cat": "Duroplast und Faserverbund",
+   "rho": 1.2,
+   "E": 3500,
+   "fy": 55,
+   "rm": 55,
+   "norm": "UP",
+   "note": ""
+  },
+  {
+   "name": "Phenolharz-Formmasse",
+   "cat": "Duroplast und Faserverbund",
+   "rho": 1.4,
+   "E": 7500,
+   "fy": 50,
+   "rm": 50,
+   "norm": "PF, Bakelit",
+   "note": "spröde"
+  },
+  {
+   "name": "GFK Matte / Polyester (Handlaminat)",
+   "cat": "Duroplast und Faserverbund",
+   "rho": 1.5,
+   "E": 8000,
+   "fy": 100,
+   "rm": 100,
+   "norm": "Glasfaser etwa 30 %",
+   "note": "kein Fließen: fy = Bruch"
+  },
+  {
+   "name": "GFK Gewebe / Epoxid",
+   "cat": "Duroplast und Faserverbund",
+   "rho": 1.9,
+   "E": 22000,
+   "fy": 300,
+   "rm": 300,
+   "norm": "Glasfaser etwa 50 %",
+   "note": "kein Fließen: fy = Bruch"
+  },
+  {
+   "name": "GFK pultrudiert (Profile)",
+   "cat": "Duroplast und Faserverbund",
+   "rho": 1.9,
+   "E": 23000,
+   "fy": 240,
+   "rm": 240,
+   "norm": "EN 13706 E23",
+   "note": "Werte in Längsrichtung"
+  },
+  {
+   "name": "CFK Gewebe / Epoxid (quasiisotrop)",
+   "cat": "Duroplast und Faserverbund",
+   "rho": 1.55,
+   "E": 50000,
+   "fy": 500,
+   "rm": 500,
+   "norm": "Kohlefaser etwa 55 %",
+   "note": "kein Fließen: fy = Bruch"
+  },
+  {
+   "name": "CFK unidirektional / Epoxid",
+   "cat": "Duroplast und Faserverbund",
+   "rho": 1.55,
+   "E": 130000,
+   "fy": 1500,
+   "rm": 1500,
+   "norm": "Kohlefaser etwa 60 %",
+   "note": "nur in Faserrichtung"
+  },
+  {
+   "name": "HPL-Kompaktplatte",
+   "cat": "Duroplast und Faserverbund",
+   "rho": 1.4,
+   "E": 9000,
+   "fy": 70,
+   "rm": 70,
+   "norm": "EN 438",
+   "note": "Schichtstoff"
+  },
+  {
+   "name": "Mineralwerkstoff (Acrylstein)",
+   "cat": "Duroplast und Faserverbund",
+   "rho": 1.7,
+   "E": 9000,
+   "fy": 40,
+   "rm": 40,
+   "norm": "z. B. Corian",
+   "note": ""
+  },
+  {
+   "name": "Schaum EPS (Styropor, 20 kg/m³)",
+   "cat": "Schaumstoff",
+   "rho": 0.02,
+   "E": 6,
+   "fy": 0.1,
+   "rm": 0.2,
+   "norm": "expandiertes Polystyrol",
+   "note": "fy = Druckspannung bei 10 % Stauchung"
+  },
+  {
+   "name": "Schaum XPS (35 kg/m³)",
+   "cat": "Schaumstoff",
+   "rho": 0.035,
+   "E": 20,
+   "fy": 0.3,
+   "rm": 0.4,
+   "norm": "extrudiertes Polystyrol",
+   "note": "fy = Druckspannung bei 10 % Stauchung"
+  },
+  {
+   "name": "Schaum PUR hart (40 kg/m³)",
+   "cat": "Schaumstoff",
+   "rho": 0.04,
+   "E": 6,
+   "fy": 0.2,
+   "rm": 0.3,
+   "norm": "Polyurethan-Hartschaum",
+   "note": ""
+  },
+  {
+   "name": "Schaum PUR weich (30 kg/m³)",
+   "cat": "Schaumstoff",
+   "rho": 0.03,
+   "E": 0.05,
+   "fy": 0.01,
+   "rm": 0.1,
+   "norm": "Polyurethan-Weichschaum",
+   "note": "Polster"
+  },
+  {
+   "name": "Schaum PE (30 kg/m³)",
+   "cat": "Schaumstoff",
+   "rho": 0.03,
+   "E": 0.5,
+   "fy": 0.03,
+   "rm": 0.3,
+   "norm": "Polyethylen-Schaum",
+   "note": "Verpackung"
+  },
+  {
+   "name": "Schaum PVC hart (Platte)",
+   "cat": "Schaumstoff",
+   "rho": 0.55,
+   "E": 900,
+   "fy": 15,
+   "rm": 15,
+   "norm": "z. B. Forex",
+   "note": "Schilder, Messebau"
+  },
+  {
+   "name": "Zellkautschuk EPDM",
+   "cat": "Schaumstoff",
+   "rho": 0.15,
+   "E": 0.3,
+   "fy": 0.05,
+   "rm": 0.5,
+   "norm": "Moosgummi",
+   "note": "Dichtungen"
+  },
+  {
+   "name": "Gummi NR 65 Shore A",
+   "cat": "Gummi und Elastomere",
+   "rho": 1.15,
+   "E": 4,
+   "fy": 18,
+   "rm": 18,
+   "norm": "Naturkautschuk",
+   "note": "fy = Reißfestigkeit"
+  },
+  {
+   "name": "Gummi SBR 65 Shore A",
+   "cat": "Gummi und Elastomere",
+   "rho": 1.35,
+   "E": 5,
+   "fy": 5,
+   "rm": 5,
+   "norm": "Styrol-Butadien-Kautschuk",
+   "note": "Plattenware"
+  },
+  {
+   "name": "Gummi NBR 70 Shore A",
+   "cat": "Gummi und Elastomere",
+   "rho": 1.3,
+   "E": 6,
+   "fy": 12,
+   "rm": 12,
+   "norm": "Nitrilkautschuk",
+   "note": "ölbeständig"
+  },
+  {
+   "name": "Gummi HNBR 70 Shore A",
+   "cat": "Gummi und Elastomere",
+   "rho": 1.25,
+   "E": 7,
+   "fy": 20,
+   "rm": 20,
+   "norm": "hydrierter Nitrilkautschuk",
+   "note": ""
+  },
+  {
+   "name": "Gummi EPDM 70 Shore A",
+   "cat": "Gummi und Elastomere",
+   "rho": 1.15,
+   "E": 6,
+   "fy": 10,
+   "rm": 10,
+   "norm": "Ethylen-Propylen-Dien",
+   "note": "witterungsfest"
+  },
+  {
+   "name": "Gummi CR 65 Shore A",
+   "cat": "Gummi und Elastomere",
+   "rho": 1.4,
+   "E": 5,
+   "fy": 10,
+   "rm": 10,
+   "norm": "Chloropren, Neopren",
+   "note": ""
+  },
+  {
+   "name": "Gummi IIR 60 Shore A",
+   "cat": "Gummi und Elastomere",
+   "rho": 1.2,
+   "E": 4,
+   "fy": 8,
+   "rm": 8,
+   "norm": "Butylkautschuk",
+   "note": "gasdicht"
+  },
+  {
+   "name": "Gummi FKM 75 Shore A",
+   "cat": "Gummi und Elastomere",
+   "rho": 1.85,
+   "E": 8,
+   "fy": 10,
+   "rm": 10,
+   "norm": "Fluorkautschuk, Viton",
+   "note": "bis 200 °C"
+  },
+  {
+   "name": "Gummi Silikon VMQ 60 Shore A",
+   "cat": "Gummi und Elastomere",
+   "rho": 1.2,
+   "E": 3,
+   "fy": 7,
+   "rm": 7,
+   "norm": "Silikonkautschuk",
+   "note": "bis 200 °C"
+  },
+  {
+   "name": "Polyurethan-Elastomer 90 Shore A",
+   "cat": "Gummi und Elastomere",
+   "rho": 1.25,
+   "E": 50,
+   "fy": 40,
+   "rm": 40,
+   "norm": "PUR, z. B. Vulkollan",
+   "note": "Rollen, Abstreifer"
+  },
+  {
+   "name": "Elastomer TPU 95 Shore A",
+   "cat": "Gummi und Elastomere",
+   "rho": 1.22,
+   "E": 100,
+   "fy": 45,
+   "rm": 45,
+   "norm": "thermoplastisches Polyurethan",
+   "note": ""
+  },
+  {
+   "name": "Elastomer TPE-S 60 Shore A",
+   "cat": "Gummi und Elastomere",
+   "rho": 1.05,
+   "E": 3,
+   "fy": 6,
+   "rm": 6,
+   "norm": "thermoplastisches Elastomer",
+   "note": ""
+  },
+  {
+   "name": "Glas Floatglas",
+   "cat": "Glas und Keramik",
+   "rho": 2.5,
+   "E": 70000,
+   "fy": 45,
+   "rm": 45,
+   "norm": "Kalk-Natron-Glas, EN 572",
+   "note": "fy = Biegezugfestigkeit, spröde"
+  },
+  {
+   "name": "Glas ESG",
+   "cat": "Glas und Keramik",
+   "rho": 2.5,
+   "E": 70000,
+   "fy": 120,
+   "rm": 120,
+   "norm": "Einscheiben-Sicherheitsglas, EN 12150",
+   "note": "fy = Biegezugfestigkeit"
+  },
+  {
+   "name": "Glas VSG aus Float",
+   "cat": "Glas und Keramik",
+   "rho": 2.5,
+   "E": 70000,
+   "fy": 45,
+   "rm": 45,
+   "norm": "Verbund-Sicherheitsglas",
+   "note": "ohne Verbundwirkung gerechnet"
+  },
+  {
+   "name": "Glas Borosilikat",
+   "cat": "Glas und Keramik",
+   "rho": 2.23,
+   "E": 63000,
+   "fy": 25,
+   "rm": 25,
+   "norm": "z. B. Duran",
+   "note": ""
+  },
+  {
+   "name": "Glas Quarzglas",
+   "cat": "Glas und Keramik",
+   "rho": 2.2,
+   "E": 72000,
+   "fy": 50,
+   "rm": 50,
+   "norm": "SiO2",
+   "note": ""
+  },
+  {
+   "name": "Keramik Aluminiumoxid 99 %",
+   "cat": "Glas und Keramik",
+   "rho": 3.9,
+   "E": 370000,
+   "fy": 300,
+   "rm": 300,
+   "norm": "Al2O3",
+   "note": "fy = Biegefestigkeit, spröde"
+  },
+  {
+   "name": "Keramik Zirkonoxid",
+   "cat": "Glas und Keramik",
+   "rho": 6.05,
+   "E": 205000,
+   "fy": 800,
+   "rm": 800,
+   "norm": "ZrO2 (Y-TZP)",
+   "note": ""
+  },
+  {
+   "name": "Keramik Siliziumkarbid",
+   "cat": "Glas und Keramik",
+   "rho": 3.15,
+   "E": 410000,
+   "fy": 400,
+   "rm": 400,
+   "norm": "SSiC",
+   "note": ""
+  },
+  {
+   "name": "Keramik Siliziumnitrid",
+   "cat": "Glas und Keramik",
+   "rho": 3.25,
+   "E": 300000,
+   "fy": 700,
+   "rm": 700,
+   "norm": "Si3N4",
+   "note": ""
+  },
+  {
+   "name": "Keramik Hartporzellan",
+   "cat": "Glas und Keramik",
+   "rho": 2.4,
+   "E": 70000,
+   "fy": 60,
+   "rm": 60,
+   "norm": "C 110",
+   "note": ""
+  },
+  {
+   "name": "Beton C25/30",
+   "cat": "Stein, Beton, Baustoffe",
+   "rho": 2.4,
+   "E": 31000,
+   "fy": 2.6,
+   "rm": 25,
+   "norm": "EN 206",
+   "note": "fy = Zugfestigkeit, rm = Druckfestigkeit"
+  },
+  {
+   "name": "Beton C30/37",
+   "cat": "Stein, Beton, Baustoffe",
+   "rho": 2.4,
+   "E": 33000,
+   "fy": 2.9,
+   "rm": 30,
+   "norm": "EN 206",
+   "note": "fy = Zugfestigkeit, rm = Druckfestigkeit"
+  },
+  {
+   "name": "Stahlbeton",
+   "cat": "Stein, Beton, Baustoffe",
+   "rho": 2.5,
+   "E": 31000,
+   "fy": 2.6,
+   "rm": 25,
+   "norm": "C25/30 mit Bewehrung",
+   "note": "nur für die Masse; Bemessung getrennt"
+  },
+  {
+   "name": "Porenbeton",
+   "cat": "Stein, Beton, Baustoffe",
+   "rho": 0.5,
+   "E": 1750,
+   "fy": 0.4,
+   "rm": 3.5,
+   "norm": "PP4-0,50",
+   "note": "rm = Druckfestigkeit"
+  },
+  {
+   "name": "Kalksandstein",
+   "cat": "Stein, Beton, Baustoffe",
+   "rho": 1.8,
+   "E": 9000,
+   "fy": 1,
+   "rm": 20,
+   "norm": "KS 20-1,8",
+   "note": "streut stark"
+  },
+  {
+   "name": "Mauerziegel",
+   "cat": "Stein, Beton, Baustoffe",
+   "rho": 1.8,
+   "E": 9000,
+   "fy": 1,
+   "rm": 12,
+   "norm": "Mz 12-1,8",
+   "note": "streut stark"
+  },
+  {
+   "name": "Gipskartonplatte",
+   "cat": "Stein, Beton, Baustoffe",
+   "rho": 0.8,
+   "E": 2500,
+   "fy": 6,
+   "rm": 0.0,
+   "norm": "EN 520",
+   "note": "fy = Biegefestigkeit längs"
+  },
+  {
+   "name": "Gipsfaserplatte",
+   "cat": "Stein, Beton, Baustoffe",
+   "rho": 1.15,
+   "E": 3800,
+   "fy": 5.8,
+   "rm": 0.0,
+   "norm": "EN 15283-2",
+   "note": ""
+  },
+  {
+   "name": "Naturstein Granit",
+   "cat": "Stein, Beton, Baustoffe",
+   "rho": 2.7,
+   "E": 50000,
+   "fy": 12,
+   "rm": 160,
+   "norm": "",
+   "note": "fy = Biegefestigkeit, rm = Druckfestigkeit; streut"
+  },
+  {
+   "name": "Naturstein Marmor",
+   "cat": "Stein, Beton, Baustoffe",
+   "rho": 2.7,
+   "E": 60000,
+   "fy": 10,
+   "rm": 100,
+   "norm": "",
+   "note": "streut stark"
+  },
+  {
+   "name": "Naturstein Sandstein",
+   "cat": "Stein, Beton, Baustoffe",
+   "rho": 2.3,
+   "E": 15000,
+   "fy": 5,
+   "rm": 60,
+   "norm": "",
+   "note": "streut stark"
+  },
+  {
+   "name": "Naturstein Schiefer",
+   "cat": "Stein, Beton, Baustoffe",
+   "rho": 2.8,
+   "E": 70000,
+   "fy": 40,
+   "rm": 150,
+   "norm": "",
+   "note": "streut stark"
+  },
+  {
+   "name": "Kork (Presskork)",
+   "cat": "Sonstiges",
+   "rho": 0.25,
+   "E": 20,
+   "fy": 1,
+   "rm": 1,
+   "norm": "",
+   "note": "Dichtungen, Dämmung"
+  },
+  {
+   "name": "Leder",
+   "cat": "Sonstiges",
+   "rho": 0.9,
+   "E": 100,
+   "fy": 20,
+   "rm": 20,
+   "norm": "",
+   "note": ""
+  },
+  {
+   "name": "Vollpappe",
+   "cat": "Sonstiges",
+   "rho": 0.8,
+   "E": 3000,
+   "fy": 30,
+   "rm": 30,
+   "norm": "Karton",
+   "note": ""
+  },
+  {
+   "name": "Wollfilz",
+   "cat": "Sonstiges",
+   "rho": 0.3,
+   "E": 5,
+   "fy": 1,
+   "rm": 1,
+   "norm": "DIN 61200",
+   "note": ""
+  },
+  {
+   "name": "Wasser",
+   "cat": "Sonstiges",
+   "rho": 1.0,
+   "E": 0.0,
+   "fy": 0.0,
+   "rm": 0.0,
+   "norm": "20 °C",
+   "note": "nur für die Masse (Füllungen)"
+  },
+  {
+   "name": "Hydrauliköl",
+   "cat": "Sonstiges",
+   "rho": 0.88,
+   "E": 0.0,
+   "fy": 0.0,
+   "rm": 0.0,
+   "norm": "HLP 46",
+   "note": "nur für die Masse (Füllungen)"
+  }
+ ]
+}

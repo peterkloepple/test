@@ -1,0 +1,190 @@
+{
+ "format": "PA_CAD_Zeichnung",
+ "version": "7.1.0",
+ "meta": {
+  "benennung": "Platte",
+  "zeichnungsnr": "Z-0001",
+  "werkstoff": "",
+  "bemerkung": ""
+ },
+ "drawing": {
+  "fmt": "A3",
+  "scale": [
+   1,
+   2
+  ],
+  "hidden": true,
+  "center": true,
+  "want": [],
+  "auto_dims": false,
+  "views": [
+   {
+    "kind": "Vorderansicht",
+    "added": true,
+    "free": true,
+    "id": "M1",
+    "model": "D:\\a\\test\\test\\out\\zng\\Platte.step",
+    "s": [
+     1,
+     2
+    ],
+    "label": "Vorderansicht",
+    "ox": 110.4314575050762,
+    "oy": 185.09268804897505,
+    "model_rel": "Platte.step"
+   },
+   {
+    "kind": "Draufsicht",
+    "added": true,
+    "free": true,
+    "id": "M2",
+    "model": "D:\\a\\test\\test\\out\\zng\\Platte.step",
+    "s": [
+     1,
+     2
+    ],
+    "label": "Draufsicht",
+    "ox": 110.4314575050762,
+    "oy": 122.09268804897505,
+    "model_rel": "Platte.step"
+   },
+   {
+    "kind": "Seitenansicht von links",
+    "added": true,
+    "free": true,
+    "id": "M3",
+    "model": "D:\\a\\test\\test\\out\\zng\\Platte.step",
+    "s": [
+     1,
+     2
+    ],
+    "label": "Seitenansicht von links",
+    "ox": 208.4314575050762,
+    "oy": 185.09268804897505,
+    "model_rel": "Platte.step"
+   },
+   {
+    "kind": "Isometrie",
+    "added": true,
+    "free": true,
+    "id": "M4",
+    "model": "D:\\a\\test\\test\\out\\zng\\Platte.step",
+    "s": [
+     1,
+     2
+    ],
+    "label": "Isometrie",
+    "ox": 313.0,
+    "oy": 215.0,
+    "model_rel": "Platte.step"
+   }
+  ],
+  "annos": [
+   {
+    "t": "line",
+    "p1": [
+     100.0,
+     100.0
+    ],
+    "p2": [
+     200.0,
+     100.0
+    ],
+    "kind": "thick"
+   },
+   {
+    "t": "line",
+    "p1": [
+     200.0,
+     100.0
+    ],
+    "p2": [
+     200.0,
+     150.0
+    ],
+    "kind": "thick"
+   },
+   {
+    "t": "geo",
+    "g": "rect",
+    "p1": [
+     250.0,
+     100.0
+    ],
+    "p2": [
+     310.0,
+     140.0
+    ],
+    "kind": "thick"
+   },
+   {
+    "t": "geo",
+    "g": "circ",
+    "c": [
+     280.0,
+     120.0
+    ],
+    "r": 10.0,
+    "kind": "thick"
+   },
+   {
+    "t": "fdim",
+    "p1": [
+     250.0,
+     100.0
+    ],
+    "p2": [
+     310.0,
+     100.0
+    ],
+    "pos": [
+     280.0,
+     85.0
+    ],
+    "mode": "h",
+    "sc": 0.5
+   }
+  ],
+  "tb": {
+   "benennung": "Platte",
+   "zeichnungsnr": "Z-0001",
+   "werkstoff": "",
+   "toleranz": "ISO 2768-mK",
+   "oberflaeche": "ISO 1302",
+   "gezeichnet": "T. Pfeiffer",
+   "bemerkung": "",
+   "projekt": "Standard",
+   "masse": ""
+  },
+  "bom": false,
+  "section": {
+   "on": false,
+   "pct": 50.0,
+   "mode": "Y"
+  },
+  "tbl": {
+   "pos": "unten rechts",
+   "w": 180.0,
+   "bem_h": 25.0
+  },
+  "boml": {
+   "pos": "neben Schriftfeld bis Blattrand",
+   "w": 180.0
+  },
+  "manual": true,
+  "scale_used": [
+   1,
+   2
+  ],
+  "bom_n": 0,
+  "dimstyle": {
+   "prec": null,
+   "aprec": null,
+   "arrow": "pfeil",
+   "h": 3.5,
+   "gap": 8.0,
+   "bal_shape": "kreis",
+   "bal_r": 5.0
+  }
+ }
+}
