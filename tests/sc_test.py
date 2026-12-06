@@ -72,6 +72,24 @@ def go():
         w.open_any(sp); pump(30)
         check("3D-Datei oeffnet in der Konstruktion", w.mode == "cad" and len(w.cad.doc.features) >= 1, (w.mode, len(w.cad.doc.features)))
         w.grab().save(os.path.join(OUT, "04_konstruktion_teil.png"))
+        def shot3d(name):
+            from vtkmodules.vtkRenderingCore import vtkWindowToImageFilter
+            from vtkmodules.vtkIOImage import vtkPNGWriter
+            rw = w.cad.viewer.vtk.GetRenderWindow(); rw.Render(); f = vtkWindowToImageFilter(); f.SetInput(rw); f.ReadFrontBufferOff(); f.Update()
+            wr = vtkPNGWriter(); wr.SetFileName(os.path.join(OUT, name)); wr.SetInputConnection(f.GetOutputPort()); wr.Write()
+            im = QImage(os.path.join(OUT, name)); cols = set()
+            for yy in range(0, im.height(), max(1, im.height() // 40)):
+                for xx in range(0, im.width(), max(1, im.width() // 40)):
+                    cols.add(im.pixel(xx, yy))
+            return im.width(), len(cols)
+        try:
+            w.cad.viewer.view("Iso"); pump(10)
+            r1 = shot3d("05_3d_ansicht.png")
+            w.show_mode("sch"); pump(10); w.show_mode("cad"); pump(10)
+            r2 = shot3d("06_3d_nach_umschalten.png")
+            check("3D-Ansicht zeichnet im Fenster (auch nach dem Umschalten)", r1[0] > 300 and r1[1] > 20 and r2[1] > 20, (r1, r2))
+        except Exception as e_:
+            check("3D-Ansicht zeichnet im Fenster", False, repr(e_)[:300])
         png = os.path.join(D, "grundriss.png"); im = QImage(600, 400, QImage.Format_RGB32); im.fill(QColor("#dde3ee")); im.save(png)
         from PySide6.QtWidgets import QFileDialog
         gof = QFileDialog.getOpenFileName; QFileDialog.getOpenFileName = staticmethod(lambda *a, **k: (png, ""))
