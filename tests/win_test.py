@@ -515,7 +515,7 @@ def t_744():
     aw = w.asm_win; made = []
     ex = DRU.DrawingDialog.exec; DRU.DrawingDialog.exec = lambda self: (made.append(self), self.show(), QDialog.Accepted)[2]
     aw.drawing(); pump(40); d = made[-1]; d.resize(1500, 900); pump(); d.canvas.fit(); pump(); c = d.canvas
-    check("eine Werkzeugzeile mit fuenf Menues", list(d.menu_btns)[:5] == ["Maß", "Beschriften", "Zeichnen", "Ansichten", "DWG"] and len(d.acts) == 24, list(d.menu_btns))
+    check("eine Werkzeugzeile mit den Menues", list(d.menu_btns)[:7] == ["Maß", "Beschriften", "Symbole", "Mittellinien", "Skizze", "Ansichten", "DWG"] and len(d.acts) == 41, (list(d.menu_btns), len(d.acts)))
     d.acts["angle"].trigger(); pump(); b = d.menu_btns["Maß"]
     check("Menueknopf zeigt das aktive Werkzeug", b.isChecked() and "Winkel" in b.text() and c.tool == "angle", b.text().encode("ascii", "replace"))
     d.acts["select"].trigger(); pump(); check("zurueck auf Auswahl", not b.isChecked() and "Winkel" not in b.text())
@@ -693,5 +693,173 @@ def t_746():
     wheel(w.viewer.vtk, 120, Qt.ControlModifier); QTest.qWait(300); check("nach Loslassen wirkt das Rad wieder normal", abs(INV.ui_scale() - 0.7) < 1e-6)
     INV.ui_zoom(0); QTest.qWait(400); check("100 % setzt zurueck", abs(INV.ui_scale() - 1.0) < 1e-6 and abs(app.font().pointSizeF() - pt0) < 0.05, app.font().pointSizeF())
 step("7.4.6 Oberflaeche groesser / kleiner mit Strg + Tab + Mausrad", t_746)
+def t_750():
+    import cadquery as cq, json, math as _m
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QMouseEvent
+    from PySide6.QtWidgets import QDialog, QInputDialog
+    DRU = P.DRU; DR = P.DR; DX = DRU.DX; D = os.path.join(OUT, "zng750"); os.makedirs(D, exist_ok=True)
+    # synthetic test part (no customer files): plate with rounded corners, chamfer, counterbore and a bolt circle
+    pl = (cq.Workplane("XY").box(160, 100, 20).edges("|Z").fillet(10).faces(">Z").edges().chamfer(2)
+          .faces(">Z").workplane().cboreHole(20, 30, 5).faces(">Z").workplane().polarArray(25, 0, 360, 6).hole(6.6))
+    mp_ = os.path.join(D, "Testplatte.step"); cq.exporters.export(pl, mp_)
+    d = w.new_drawing(run=False); d.resize(1500, 900); d.show(); pump(); c = d.canvas
+    d.tb["projekt"].setText("Testprojekt 750") if "projekt" in d.tb else None
+    made = d.insert_model(mp_, ["Vorderansicht", "Draufsicht", "Seitenansicht von links"], None); pump()
+    check("Testplatte eingefuegt", made and len(c.sheet.views) == 3, len(c.sheet.views))
+    mb = list(d.menu_btns)
+    check("Menues nach Inventor: Mass, Beschriften, Symbole, Mittellinien, Skizze, Ansichten",
+          all(k in mb for k in ("Maß", "Beschriften", "Symbole", "Mittellinien", "Skizze", "Ansichten", "DWG")) and
+          all(k in d.acts for k in ("bdim", "cdim", "odim", "alen", "chamf", "hnote", "cmark", "cbis", "pcirc", "dtarget", "fid", "cater", "endfill", "sym", "gtab", "secview", "auxview")),
+          [x.encode("ascii", "replace") for x in mb])
+    vf = next(v["id"] for v in d.state["views"] if v["kind"] == "Vorderansicht")
+    vt = next(v["id"] for v in d.state["views"] if v["kind"] == "Draufsicht")
+    def VP(vid, x, y):
+        v, s, g = c.sheet.views[vid]; return (v["ox"] + x * s, v["oy"] + y * s)
+    def press(x, y):
+        sp = c.p2s(x, y)
+        c.mousePressEvent(QMouseEvent(QMouseEvent.MouseButtonPress, sp, c.mapToGlobal(sp.toPoint()), Qt.LeftButton, Qt.LeftButton, Qt.NoModifier))
+        c.mouseReleaseEvent(QMouseEvent(QMouseEvent.MouseButtonRelease, sp, c.mapToGlobal(sp.toPoint()), Qt.LeftButton, Qt.NoButton, Qt.NoModifier))
+        pump(2)
+    def vclick(vid, x, y): press(*VP(vid, x, y))
+    def tool(t): d.acts[t].trigger(); pump(); c.pick = []; c.pick_circle = None
+    def new(t): return [a for a in d.state["annos"] if a["t"] == t]
+    def txts(): return [t[2] for t in c.sheet.texts]
+    _v, st_, gt = c.sheet.views[vt]; x0, y0, x1, y1 = gt.bbox
+    # top view: bbox is the plate outline 160 x 100, centre 0/0
+    check("Draufsicht 160 x 100", abs((x1 - x0) - 160) < 0.5 and abs((y1 - y0) - 100) < 0.5, (x1 - x0, y1 - y0))
+    _v, sf, gf = c.sheet.views[vf]; fx0, fy0, fx1, fy1 = gf.bbox
+    qe, gtx, git, gdb = QDialog.exec, QInputDialog.getText, QInputDialog.getItem, QInputDialog.getDouble
+    shots = {"DimDialog": "31_massdialog.png", "StyleDialog": "32_massstil.png", "BalloonDialog": "33_posnr_dialog.png", "HoleNoteDialog": "34_bohrung.png",
+             "TableDialog": "35_tabelle.png"}
+    def snap_dlg(self):
+        nm = shots.pop(type(self).__name__, None)
+        if nm:
+            self.adjustSize(); self.show(); pump(); self.grab().save(os.path.join(OUT, nm)); self.hide()
+    def acc_all(self):
+        snap_dlg(self); return QDialog.Accepted
+    QDialog.exec = acc_all
+    QInputDialog.getText = staticmethod(lambda *a, **k: (k.get("text", "A1") or "A1", True))
+    QInputDialog.getItem = staticmethod(lambda *a, **k: (a[3][a[4] if len(a) > 4 else 0], True))
+    QInputDialog.getDouble = staticmethod(lambda *a, **k: (a[3], True))
+    try:
+        # Basismass / Kettenmass / Koordinatenmass in the front view (corners: 160 wide, 20 high)
+        tool("bdim"); vclick(vf, fx0, fy0); vclick(vf, fx0 + 2, fy1); vclick(vf, fx1, fy0); vclick(vf, (fx0 + fx1) / 2, fy0 - 15)
+        b = new("bdim"); check("Basismass gesetzt", len(b) == 1 and len(b[0]["pts"]) == 2 and "160" in txts(), b[:1])
+        tool("cdim"); vclick(vf, fx0, fy1 - 2); vclick(vf, fx0 + 2, fy1); vclick(vf, fx1, fy1 - 2); vclick(vf, (fx0 + fx1) / 2, fy1 + 15)
+        b = new("cdim"); check("Kettenmass gesetzt (2 + 158)", len(b) == 1 and "158" in txts(), b[:1])
+        tool("odim"); vclick(vf, fx0, fy0); vclick(vf, fx0, fy1 - 2); vclick(vf, fx0, fy1); vclick(vf, fx0 - 15, (fy0 + fy1) / 2)
+        b = new("odim"); check("Koordinatenmass gesetzt (0, 18, 20)", len(b) == 1 and "18" in txts() and "0" in txts(), b[:1])
+        # Bogenlaenge on a rounded corner of the top view
+        tool("alen"); k = _m.cos(_m.radians(45)) * 10
+        vclick(vt, x1 - 10 + k, y1 - 10 + k); vclick(vt, x1, y1 - 10); vclick(vt, x1 - 10, y1); vclick(vt, x1 + 10, y1 + 10)
+        b = new("alen"); check("Bogenlaenge R10 (15,71)", len(b) == 1 and any("15,71" in t for t in txts()), [t.encode("ascii", "replace") for t in txts()][-4:])
+        # Fase in the front view: chamfer 2 x 45 at the top right
+        tool("chamf"); vclick(vf, fx1 - 2, fy1); vclick(vf, fx1, fy1 - 2); vclick(vf, fx1 + 12, fy1 + 10)
+        b = new("chamf"); check("Fasenbemassung 2 x 45", len(b) == 1 and any("2 x 45" in t.replace("×", "x") for t in txts()), [t.encode("ascii", "replace") for t in txts()][-3:])
+        # Bohrungsbeschriftung on one hole of the bolt circle: 6x, counterbore suggestion off (different centre)
+        tool("hnote"); vclick(vt, 25 + 3.3, 0); vclick(vt, 60, 30)
+        b = new("hnote"); check("Bohrungsbeschriftung 6x Durchmesser 6,6", len(b) == 1 and b[0]["cfg"]["kind"] == "Bohrung" and b[0]["cfg"]["n"] == 6 and abs(b[0]["cfg"]["d"] - 6.6) < 0.01, b[:1] and b[0].get("cfg"))
+        tool("hnote"); vclick(vt, 10, 0); vclick(vt, -40, 40)
+        b = new("hnote"); check("Senkung erkannt (Ansenkung 30 an 20)", len(b) == 2 and abs(float(b[1]["cfg"].get("cb_d") or 0) - 30) < 0.01, b[1].get("cfg") if len(b) > 1 else None)
+        # Mittelpunktmarkierung, Lochkreis, automatische Mittellinien
+        tool("cmark"); vclick(vt, 15, 0)
+        check("Mittelpunktmarkierung", len(new("cmark")) == 1)
+        tool("pcirc"); vclick(vt, 0, 0); vclick(vt, 25 + 3.3, 0)
+        b = new("pcirc"); check("Lochkreis mit 6 Bohrungen", len(b) == 1 and len(b[0]["holes"]) == 6 and abs(b[0]["R"] - 25) < 0.01, b[:1])
+        n0 = len(new("cmark")); c.sel = ("view", vt); d.auto_centerlines(); pump()
+        check("Automatische Mittellinien an allen Kreismitten", len(new("cmark")) >= n0 + 6, len(new("cmark")))
+        # Symmetrielinie in the front view
+        tool("cbis"); vclick(vf, fx0, fy0); vclick(vf, fx0 + 2, fy1); vclick(vf, fx1, fy0); vclick(vf, fx1 - 2, fy1)
+        check("Symmetrielinie", len(new("cbis")) == 1)
+        # Schweissraupe, Nahtende, Bezugsstelle, Kennzeichnung
+        tool("cater"); vclick(vf, fx0, fy0); vclick(vf, fx1, fy0); check("Schweissraupe", len(new("cater")) == 1)
+        tool("endfill"); vclick(vf, fx0, fy0); vclick(vf, fx0 + 2, fy1); vclick(vf, fx0, fy1 - 2); check("Nahtende", len(new("endfill")) == 1)
+        tool("dtarget"); vclick(vf, -60, fy0); vclick(vf, -50, fy0 - 12); check("Bezugsstelle A1", len(new("dtarget")) == 1 and "A1" in txts())
+        tool("fid"); vclick(vf, -30, fy1); vclick(vf, -40, fy1 + 20); check("Kennzeichnung", len(new("fid")) == 1)
+        # Symbol, allgemeine Tabelle
+        d.pick_symbol = lambda a=None: (DX.symbol_names()[0], 1.0, 0.0); DX.make_default_symbols()
+        tool("sym"); press(60, 60); check("Symbol aus der Bibliothek", len(new("sym")) == 1 and len(DX.symbol_names()) >= 4, DX.symbol_names())
+        tool("gtab"); press(40, 120); g_ = new("gtab"); check("allgemeine Tabelle", len(g_) == 1)
+        # Schnittansicht B-B from a line through the top view, Hilfsansicht from the chamfer edge
+        tool("secview"); vclick(vt, x0 - 10, 0); vclick(vt, x1 + 10, 0); press(300, 120); pump();
+        sv = [v for v in d.state["views"] if v["kind"] == DX.SECTION2]
+        hatch = sv and len([f for f in c.sheet.lines if f[2] == ("view", sv[0]["id"])]) > 10
+        check("Schnittansicht aus Schnittlinie", len(sv) == 1 and hatch and any("B-B" in t or "A-A" in t for t in txts()), [t.encode("ascii", "replace") for t in txts() if "-" in t][:4])
+        tool("auxview"); vclick(vf, fx1 - 2, fy1); vclick(vf, fx1, fy1 - 2); press(340, 175); pump()
+        av = [v for v in d.state["views"] if v.get("label") == "Hilfsansicht"]
+        check("Hilfsansicht senkrecht zur Fase", len(av) == 1 and av[0]["id"] in c.sheet.views, len(av))
+        tool("select")
+        # Masstoleranz per Bemassungsdialog: Passung H7 on the Basismass
+        i = d.state["annos"].index(new("bdim")[0])
+        def acc_dim(self):
+            if isinstance(self, DRU.DimDialog):
+                self.tolk.setCurrentIndex(self.tolk.findData("fit")); self.fit.setCurrentText("H7"); snap_dlg(self)
+            return QDialog.Accepted
+        QDialog.exec = acc_dim; d.edit_anno(i); pump(); QDialog.exec = acc_all
+        check("Passung H7 am Mass", any("H7" in t for t in txts()), d.state["annos"][i].get("tol"))
+        # Massstil: Punkt als Massbegrenzung, 2 Nachkommastellen
+        def acc_st(self):
+            if isinstance(self, DRU.StyleDialog):
+                self.arrow.setCurrentIndex(self.arrow.findData("punkt")); self.prec.setCurrentIndex(3); snap_dlg(self)
+            return QDialog.Accepted
+        QDialog.exec = acc_st; d.style_dialog(); pump(); QDialog.exec = acc_all
+        check("Massstil gespeichert, 160,00", d.state.get("dimstyle", {}).get("arrow") == "punkt" and any(t.startswith("160,00") for t in txts()), d.state.get("dimstyle"))
+        # Anordnen
+        d.arrange_dims(); pump(); check("Anordnen ohne Fehler", True)
+        # Positionsnummern: two balloons, shape, renumber, align
+        d.state["annos"] += [{"t": "balloon", "v": vf, "p": [fx1 - 5, fy1 - 5], "pos": [fx1 + 20, fy1 + 30], "n": "3"},
+                             {"t": "balloon", "v": vf, "p": [fx0 + 5, fy0 + 5], "pos": [fx0 - 20, fy1 + 20], "n": "7"}]
+        d.rebuild(); pump(); ib = len(d.state["annos"]) - 1
+        def acc_b(self):
+            if isinstance(self, DRU.BalloonDialog):
+                self.shape.setCurrentIndex(self.shape.findData("sechseck")); snap_dlg(self)
+            return QDialog.Accepted
+        QDialog.exec = acc_b; d.edit_anno(ib); pump(); QDialog.exec = acc_all
+        check("Positionsnummer Sechseck", d.state["annos"][ib].get("shape") == "sechseck", d.state["annos"][ib])
+        d.renumber_balloons(); pump(); ns = sorted(a["n"] for a in new("balloon"))
+        check("neu nummeriert 1, 2", ns == ["1", "2"] and d.state.get("pos_map"), (ns, d.state.get("pos_map")))
+        c.sel = ("view", vf); d.align_balloons("Waagerecht (gleiche Höhe)"); pump(); bb = new("balloon")
+        check("Positionsnummern waagerecht ausgerichtet", abs(bb[0]["pos"][1] - bb[1]["pos"][1]) < 1e-6)
+        # Skizze auf dem Blatt (with constraints): the sketch editor is replaced by a quick stand-in that draws a rectangle
+        import pacad_sketch as SK, pacad_sketch_ui as SKU
+        nref = {}
+        class FakeSk:
+            def __init__(self, parent, sk, host, title=""):
+                self.canvas = type("C", (), {})(); self.canvas.d = sk; nref["ref"] = sum(1 for e in sk["ents"] if e.get("ref"))
+                s_ = SK.Sk(sk); a_ = s_.add_point(20, 20); b_ = s_.add_point(80, 20); c_ = s_.add_point(80, 50)
+                s_.add_line(a_, b_); s_.add_line(b_, c_); s_.add_cons("perp", e=[sk["ents"][-2]["id"], sk["ents"][-1]["id"]])
+            def exec(self): return QDialog.Accepted
+        sd = SKU.SketchDialog; SKU.SketchDialog = FakeSk
+        try:
+            d.sketch_new(); pump()
+        finally:
+            SKU.SketchDialog = sd
+        sk = new("sk"); n_sk = len([l for l in c.sheet.lines if l[2] and l[2][0] == "anno" and d.state["annos"][l[2][1]]["t"] == "sk"])
+        check("Skizze auf dem Blatt mit Ansichtskanten als Bezug", len(sk) == 1 and nref.get("ref", 0) > 10 and n_sk >= 2, (len(sk), nref, n_sk))
+        isk = d.state["annos"].index(sk[0]); d.save_symbol_from(isk)
+        check("Skizze als Symbol gespeichert", "A1" in DX.symbol_names() or len(DX.symbol_names()) >= 6, DX.symbol_names())
+        # Verschieben eines Symbols
+        isy = d.state["annos"].index(new("sym")[0]); bk = json.loads(json.dumps(d.state)); x_ = d.state["annos"][isy]["x"]
+        c.move_owner(("anno", isy), bk, 10, 5); check("Symbol verschoben", abs(d.state["annos"][isy]["x"] - x_ - 10) < 1e-9)
+        im = d.state["annos"].index(new("cmark")[0]); bk = json.loads(json.dumps(d.state)); c.move_owner(("anno", im), bk, 10, 5)
+        check("Mittelpunktmarkierung bleibt an der Geometrie", d.state["annos"][im] == bk["annos"][im])
+    finally:
+        QDialog.exec, QInputDialog.getText, QInputDialog.getItem, QInputDialog.getDouble = qe, gtx, git, gdb
+    # Projekt im Schriftfeld
+    d.rebuild(); pump()
+    check("Projekt im Schriftfeld", any("Testprojekt 750" in t for t in txts()), [t.encode("ascii", "replace") for t in txts() if "rojekt" in t])
+    c.fit(); pump(); d.grab().save(os.path.join(OUT, "30_zeichnung_inventor.png"))
+    ok = True
+    for ext in ("pdf", "dxf"):
+        q = os.path.join(D, "z750." + ext); getattr(DR, "export_" + ext)(c.sheet, q); ok = ok and os.path.getsize(q) > 5000
+    pth = d.save_zng(path=os.path.join(D, "Z-0750.pacadzng"))
+    check("PDF / DXF / gespeichert", ok and pth and os.path.getsize(pth) > 1000)
+    d.reject(); pump(); zd = DRU.DrawingDoc.load(pth); d2 = DRU.DrawingDialog(w, None, zd, None, P.num, w.dsettings(), []); d2.show(); pump()
+    kinds = {a["t"] for a in d2.state["annos"]}
+    check("wieder geoeffnet mit allen neuen Elementen", {"bdim", "cdim", "odim", "alen", "chamf", "hnote", "cmark", "pcirc", "cbis", "cater", "endfill", "dtarget", "fid", "sym", "gtab", "sk"} <= kinds
+          and len(d2.canvas.sheet.views) == 5, (sorted(kinds), len(d2.canvas.sheet.views)))
+    d2.reject(); pump()
+step("7.5.0 Zeichnung wie Inventor", t_750)
 print("\nERGEBNIS:", "ALLES IN ORDNUNG" if not BAD else "FEHLER: %s" % BAD, "| Meldungen:", msgs[-3:], flush=True)
 os._exit(0)
