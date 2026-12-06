@@ -1,6 +1,6 @@
 @echo off
 rem Copyright (c) 2026 T. Pfeiffer. Alle Rechte vorbehalten. Nutzung nur mit Lizenz von T. Pfeiffer (LIZENZ.txt).
-rem PA SchemaCAD 1.0.0 - Produkt-Key fuer PY-SCHEMACAD in Update-Datei, Setup und Installation eintragen
+rem PA SchemaCAD 1.1.0 - Produkt-Key fuer PY-SCHEMACAD in Update-Datei, Setup und Installation eintragen
 rem Braucht weder PATH noch ein installiertes Python: zuerst Produktkey_eintragen.exe (liegt daneben),
 rem sonst ein Python an festen Orten (PA SchemaCAD, Python-Installationen, py-Starter).
 if exist "%SystemRoot%\System32\chcp.com" "%SystemRoot%\System32\chcp.com" 65001 >nul

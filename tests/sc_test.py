@@ -36,6 +36,32 @@ def go():
         check("ein Fenster mit Konstruktion und Schaltplan", w.stack.count() == 2 and w.mode == "cad" and w.kern_ver, (w.stack.count(), w.mode, w.kern_ver))
         check("Titel PA SchemaCAD", w.windowTitle().startswith("PA SchemaCAD 1."), w.windowTitle())
         w.grab().save(os.path.join(OUT, "01_konstruktion.png"))
+        from PySide6.QtCore import Qt as _Qt
+        check("Schaltplan-Teil ist PA Schematic 4.16.2 (Stardraw, JSON, Einstellungen)", w.kern_ver == "4.16.2" and hasattr(w.sch, "sd_import")
+              and hasattr(w.sch, "json_import") and any("Einstellungen" in a_.text() for a_ in w.sch.menuBar().actions()), w.kern_ver)
+        L = w.lib
+        check("Bibliothek in der Konstruktion: zwei Reiter, Schematic-Bibliothek darin", L is not None and L.tabs.count() == 2 and L.panel is not None
+              and L.panel.isAncestorOf(w.sch.tree) and w.sch.tree.topLevelItemCount() > 0, (L.tabs.count() if L else None))
+        tops = [L.cadlib.tree.topLevelItem(i).text(0) for i in range(L.cadlib.tree.topLevelItemCount())]
+        check("Bibliothek Konstruktion: Normprofile, Werkstoffe, AV-Stempel", any(t.startswith("Normprofile") for t in tops)
+              and any(t.startswith("Werkstoffe") for t in tops) and any(t.startswith("AV-Stempel") for t in tops), tops)
+        L.raise_(); L.tabs.setCurrentIndex(1); pump(5)
+        w.grab().save(os.path.join(OUT, "01b_bibliothek.png"))
+        C.MainWindow._run_dialog = lambda self_, d_: True
+        n0 = len(w.cad.doc.features)
+        L.cadlib.search.setText("HEA 200"); pump(5)
+        it = L.cadlib.tree.topLevelItem(0).child(0).child(0)
+        L.cadlib.use(it); pump(20)
+        f_ = w.cad.doc.features[-1] if w.cad.doc.features else {}
+        check("Normprofil aus der Bibliothek (HEA 200)", len(w.cad.doc.features) == n0 + 1 and f_.get("type") == "I-Profil" and f_["p"].get("h") == "190", f_.get("p"))
+        L.cadlib.search.setText("S355J2"); pump(5)
+        L.cadlib.use(L.cadlib.tree.topLevelItem(0).child(0).child(0)); pump(10)
+        check("Werkstoff aus der Bibliothek", w.cad.doc.meta.get("werkstoff", "").startswith("Stahl S355"), w.cad.doc.meta.get("werkstoff"))
+        L.cadlib.search.setText(""); pump(5)
+        w.show_mode("sch"); pump(10)
+        check("Schaltplan hat seine Bibliothek zurueck", w.sch.d_lib.widget().isAncestorOf(w.sch.tree), "")
+        w.show_mode("cad"); pump(10)
+        check("Konstruktion hat sie wieder", L.panel.isAncestorOf(w.sch.tree), "")
         qss_cad = app.styleSheet()
         w.show_mode("sch"); pump(20)
         check("Umschalten auf Schaltplan (eigene Farben, eigene Menues)", w.stack.currentWidget() is w.sch and app.styleSheet() != qss_cad and w.sch.menuBar().actions(), len(w.sch.menuBar().actions()))
