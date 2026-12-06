@@ -21,8 +21,8 @@
 #   four parts of 16 characters (A B C D), stored below in mixed order.
 #   As long as the parts are the placeholder zeros the check is NOT armed:
 #   PA CAD then starts without a key and says so (Hilfe > Lizenzschluessel).
-#   Entwicklung\Produktkey_eintragen.bat writes the parts, rebuilds the update file, builds a setup
-#   with the key (PA_CAD_Setup_v<version>_mit_Produktkey.exe) and patches an existing installation.
+#   Entwicklung\Produktkey_eintragen.bat writes the parts, rebuilds the update file, gives the setup in the
+#   delivery folder the key (PA_CAD_Setup_v<version>.exe) and patches an existing installation.
 # ==========================================================================
 import os
 import re
