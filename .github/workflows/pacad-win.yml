@@ -17,7 +17,19 @@ jobs:
         shell: cmd
         run: |
           copy /b setup\setup.part_aa + setup\setup.part_ab PA_CAD_Setup.exe
-          start /wait "" PA_CAD_Setup.exe /S
+          mkdir out kt\Entwicklung kt\Programm
+          copy tests\Produktkey_eintragen.py kt\Entwicklung\
+          copy tests\pacad_key_vorlage.py kt\Programm\pacad_key.py
+          copy PA_CAD_Setup.exe kt\PA_CAD_Setup_v7.5.1.exe
+          python kt\Entwicklung\Produktkey_eintragen.py 1111111111111111aaaaaaaaaaaaaaaa2222222222222222bbbbbbbbbbbbbbbb > out\key.txt 2>&1
+          start /wait "" kt\PA_CAD_Setup_v7.5.1_mit_Produktkey.exe /S /D=C:\kt_inst
+          python tests\key_check.py C:\kt_inst\pacad_key.py 1111111111111111aaaaaaaaaaaaaaaa2222222222222222bbbbbbbbbbbbbbbb >> out\key.txt 2>&1
+          python kt\Entwicklung\Produktkey_eintragen.py 3333333333333333cccccccccccccccc4444444444444444dddddddddddddddd >> out\key.txt 2>&1
+          python tests\key_check.py C:\kt_inst\pacad_key.py 3333333333333333cccccccccccccccc4444444444444444dddddddddddddddd >> out\key.txt 2>&1
+          start /wait "" kt\PA_CAD_Setup_v7.5.1_mit_Produktkey.exe /S /D=C:\kt_inst2
+          python tests\key_check.py C:\kt_inst2\pacad_key.py 3333333333333333cccccccccccccccc4444444444444444dddddddddddddddd >> out\key.txt 2>&1
+          type out\key.txt
+          start /wait "" PA_CAD_Setup.exe /S /D=%LOCALAPPDATA%\Programs\PA CAD
           dir "%LOCALAPPDATA%\Programs\PA CAD"
       - name: Software-OpenGL (der Testrechner hat keine Grafikkarte)
         shell: pwsh
@@ -44,6 +56,7 @@ jobs:
         run: |
           mkdir out
           set GALLIUM_DRIVER=llvmpipe
+          python tests\key_check.py "%LOCALAPPDATA%\Programs\PA CAD\pacad_key.py" 0000000000000000000000000000000000000000000000000000000000000000 >> out\key.txt 2>&1
           "%LOCALAPPDATA%\Programs\PA CAD\python\python.exe" -X faulthandler -u tests\win_test.py > out\log.txt 2>&1
           echo Rueckgabe %ERRORLEVEL% >> out\log.txt
           type out\log.txt
