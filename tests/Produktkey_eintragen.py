@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # PA CAD - Produktkey_eintragen.py
-# Version : 7.5.2
+# Version : 7.6.0
 # Author  : T. Pfeiffer
 # Copyright (c) 2026 T. Pfeiffer. Alle Rechte vorbehalten. Nutzung nur mit Lizenz von T. Pfeiffer (LIZENZ.txt).
 # Purpose : maker's tool - writes the product key for PY-PACAD into pacad_key.py (four swapped parts) and
@@ -24,7 +24,7 @@ import json
 import zipfile
 import hashlib
 
-VERSION = "7.5.2"
+VERSION = "7.6.0"
 MAGIC = b"PFAKEY01"
 
 
@@ -221,7 +221,7 @@ def main():
     return 0
 
 
-# pacad_key.py of PA CAD 7.5.2 (placeholder key), used when neither update file nor program folder is there
+# pacad_key.py of PA CAD 7.6.0 (placeholder key), used when neither update file nor program folder is there
 VORLAGE = (
     "eNq1Wut200qW/u+nqClWDtJpWzgB0mBwZkwSGhoSQpJzGDon4yVbJVsdWfLSJRcI/Sr9p5+h//RZa37wQPMK8+1dVbJkh4SePiPW"
     "wlGptOvbl9q30j3R+bEjxmkQJZOeKIuw84RGWvdE/ze7QOxgILYHO6Ij5v7YD4Zn6sqbX2H8Z5XlUZqInvi998hbx8igLKZpJjBy"

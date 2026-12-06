@@ -22,21 +22,21 @@ jobs:
           python -m PyInstaller --onefile --console --name Produktkey_eintragen --distpath out --workpath build_pk --specpath build_pk tests\Produktkey_eintragen.py > out\pyinstaller.txt 2>&1
           copy out\Produktkey_eintragen.exe kt\Entwicklung\
           copy tests\Produktkey_eintragen.bat kt\Entwicklung\
-          copy PA_CAD_Setup.exe kt\PA_CAD_Setup_v7.5.2.exe
+          copy PA_CAD_Setup.exe kt\PA_CAD_Setup_v7.6.0.exe
           rem wie beim Nutzer: Fenster ohne Windows-Suchpfad, Aufruf ueber die BAT
           cmd /c "set PATH=& echo.| kt\Entwicklung\Produktkey_eintragen.bat 1111111111111111aaaaaaaaaaaaaaaa2222222222222222bbbbbbbbbbbbbbbb" > out\key.txt 2>&1
-          start /wait "" kt\PA_CAD_Setup_v7.5.2.exe /S /D=C:\kt_inst
+          start /wait "" kt\PA_CAD_Setup_v7.6.0.exe /S /D=C:\kt_inst
           python tests\key_check.py C:\kt_inst\pacad_key.py 1111111111111111aaaaaaaaaaaaaaaa2222222222222222bbbbbbbbbbbbbbbb >> out\key.txt 2>&1
           kt\Entwicklung\Produktkey_eintragen.exe 3333333333333333cccccccccccccccc4444444444444444dddddddddddddddd --ohne-pause >> out\key.txt 2>&1
           python tests\key_check.py C:\kt_inst\pacad_key.py 3333333333333333cccccccccccccccc4444444444444444dddddddddddddddd >> out\key.txt 2>&1
-          start /wait "" kt\PA_CAD_Setup_v7.5.2.exe /S /D=C:\kt_inst2
+          start /wait "" kt\PA_CAD_Setup_v7.6.0.exe /S /D=C:\kt_inst2
           python tests\key_check.py C:\kt_inst2\pacad_key.py 3333333333333333cccccccccccccccc4444444444444444dddddddddddddddd >> out\key.txt 2>&1
           mkdir kt3
           copy out\Produktkey_eintragen.exe kt3\
           echo %CD%\kt> kt3\eingabe.txt
           echo 1111111111111111aaaaaaaaaaaaaaaa2222222222222222bbbbbbbbbbbbbbbb>> kt3\eingabe.txt
           kt3\Produktkey_eintragen.exe --ohne-pause < kt3\eingabe.txt >> out\key.txt 2>&1
-          start /wait "" kt\PA_CAD_Setup_v7.5.2.exe /S /D=C:\kt_inst3
+          start /wait "" kt\PA_CAD_Setup_v7.6.0.exe /S /D=C:\kt_inst3
           python tests\key_check.py C:\kt_inst3\pacad_key.py 1111111111111111aaaaaaaaaaaaaaaa2222222222222222bbbbbbbbbbbbbbbb >> out\key.txt 2>&1
           type out\key.txt
           start /wait "" PA_CAD_Setup.exe /S /D=%LOCALAPPDATA%\Programs\PA CAD

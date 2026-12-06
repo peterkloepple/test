@@ -640,7 +640,7 @@ def t_745():
             for k in range(2):
                 fig = plt.figure(figsize=(11.69, 8.27)); fig.text(0.4, 0.5, "Seite %d" % (k + 1), fontsize=40); pp.savefig(fig); plt.close(fig)
         try:
-            w.open_path(pdf); pump(20); d = made[-1]
+            w.PDF_MODE = "bild"; w.open_path(pdf); pump(20); d = made[-1]; w.PDF_MODE = None
             check("PDF oeffnet: jede Seite ein Blatt A4 mit Bild", len(d.sheets) == 2 and d.sheets[0]["fmt"] == "A4" and len(d.canvas.sheet.images) == 1, (len(d.sheets), d.sheets[0].get("fmt")))
             d.grab().save(os.path.join(OUT, "22_pdf_als_zeichnung.png")); d.reject()
         except Exception as e_:
@@ -861,5 +861,135 @@ def t_750():
           and len(d2.canvas.sheet.views) == 5, (sorted(kinds), len(d2.canvas.sheet.views)))
     d2.reject(); pump()
 step("7.5.0 Zeichnung wie Inventor", t_750)
+def t_760():
+    from PySide6.QtCore import Qt, QPointF, QRectF, QMarginsF
+    from PySide6.QtGui import QPdfWriter, QPainter, QPen, QBrush, QColor, QFont, QPageSize, QPageLayout, QPolygonF
+    from PySide6.QtWidgets import QDialog
+    import pacad_pdfvec as PV
+    DRU = P.DRU; DR = P.DR; D = os.path.join(OUT, "pdf760"); os.makedirs(D, exist_ok=True)
+    # synthetic test drawing (no customer files): A3 landscape, frame, lines, hole d20, arc R20, dashed, dash-dot, texts, arrow
+    pdf = os.path.join(D, "Testzeichnung.pdf")
+    wr = QPdfWriter(pdf); wr.setResolution(1200)
+    wr.setPageLayout(QPageLayout(QPageSize(QPageSize.A3), QPageLayout.Landscape, QMarginsF(0, 0, 0, 0), QPageLayout.Millimeter))
+    pa = QPainter(wr); k = 1200 / 25.4; H = 297.0
+    Q = lambda x, y: QPointF(x * k, (H - y) * k)
+    def pen(wmm, style=Qt.SolidLine):
+        p_ = QPen(QColor("black")); p_.setWidthF(wmm * k); p_.setStyle(style); return p_
+    pa.setPen(pen(0.7)); pa.drawRect(QRectF(Q(20, 287), Q(410, 10)))
+    pa.setPen(pen(0.5)); pa.drawLine(Q(50, 250), Q(210, 250))
+    pa.drawEllipse(Q(130, 150), 10 * k, 10 * k)
+    pa.drawArc(QRectF(Q(60, 120), Q(100, 80)), 0, 90 * 16)
+    pa.setPen(pen(0.25, Qt.DashLine)); pa.drawLine(Q(50, 60), Q(210, 60))
+    pa.setPen(pen(0.25, Qt.DashDotLine)); pa.drawLine(Q(130, 130), Q(130, 170))
+    pa.setPen(pen(0.25)); f = QFont("Arial"); f.setPointSizeF(10); pa.setFont(f)
+    pa.drawText(Q(300, 20), "Maßstab"); pa.drawText(Q(330, 20), "1:5")
+    pa.setPen(Qt.NoPen); pa.setBrush(QBrush(QColor("black")))
+    pa.drawPolygon(QPolygonF([Q(100, 200), Q(105, 202), Q(105, 198)]))
+    pa.end()
+    Pp = PV.read_page(pdf, 0)
+    kinds = {l_[1] for l_ in Pp.lines}
+    check("PDF-Vektoren gelesen: Kreis R10, Bogen R20, Linienarten, Flaeche, Text, Massstab 1:5",
+          any(abs(c[2] - 10) < 0.05 and abs(c[0] - 130) < 0.1 and abs(c[1] - 150) < 0.1 for c in Pp.circles) and any(abs(a[2] - 20) < 0.05 for a in Pp.arcs)
+          and {"thick", "hidden", "center"} <= kinds and len(Pp.fills) >= 1 and any(t[2] == "1:5" for t in Pp.texts) and Pp.scale == (1, 5)
+          and abs(Pp.w - 420) < 0.5 and abs(Pp.h - 297) < 0.5,
+          (Pp.circles, [a[2] for a in Pp.arcs], kinds, len(Pp.fills), [t[2] for t in Pp.texts], Pp.scale, Pp.w, Pp.h))
+    made = []; ex = DRU.DrawingDialog.exec; DRU.DrawingDialog.exec = lambda self: (made.append(self), self.show(), QDialog.Accepted)[2]
+    try:
+        w.PDF_MODE = "zeichnung"; w.open_path(pdf); pump(20); d = made[-1]; c = d.canvas
+        an = d.state["annos"]; geo = [a for a in an if a["t"] == "geo"]
+        check("PDF als Zeichnung: Einzelelemente, A3, eigenes Schriftfeld, Massstab 1:5",
+              len(an) >= 9 and d.state["fmt"] == "A3" and P.DR.tb_mode(d.state) == "none" and DR.scale_of(d.state) == 0.2
+              and any(a["g"] == "circ" for a in geo) and any(a["g"] == "arc" for a in geo), (len(an), d.state.get("fmt"), DR.scale_of(d.state), [a.get("g") for a in geo]))
+        # measure the hole: true diameter 20 mm on paper x 5 = 100 mm
+        d.acts["measure"].trigger(); pump()
+        cc = next(a for a in d.state['annos'] if a['t'] == 'geo' and a['g'] == 'circ'); c._measure_click(c.p2s(cc['c'][0] + 7.0711 * cc['r'] / 10, cc['c'][1] + 7.0711 * cc['r'] / 10)); pump()
+        txt = " ".join(c._meas.lines()) if hasattr(c, "_meas") else ""
+        check("Messen an der PDF-Zeichnung in wahrer Groesse (Bohrung 100 mm bei 1:5)", "100" in txt, txt[:300].encode("ascii", "replace"))
+        # change: diameter by double click, move a line, delete
+        ic = an.index(next(a for a in geo if a["g"] == "circ"))
+        from PySide6.QtWidgets import QInputDialog
+        gi, gd = QInputDialog.getItem, QInputDialog.getDouble
+        QInputDialog.getItem = staticmethod(lambda *a_, **k_: (a_[3][0], True)); QInputDialog.getDouble = staticmethod(lambda *a_, **k_: (60.0, True))
+        try:
+            d.edit_anno(ic); pump()
+        finally:
+            QInputDialog.getItem, QInputDialog.getDouble = gi, gd
+        check("Kreis aendern: Durchmesser 60 mm (wahre Groesse)", abs(d.state["annos"][ic]["r"] - 6.0) < 1e-6, d.state["annos"][ic]["r"])
+        il = next(i for i, a in enumerate(d.state["annos"]) if a["t"] == "line")
+        import json as _j
+        bk = _j.loads(_j.dumps(d.state)); p0 = list(d.state["annos"][il]["p1"]); c.move_owner(("anno", il), bk, 5.0, 0.0)
+        check("Linie verschieben", abs(d.state["annos"][il]["p1"][0] - p0[0] - 5.0) < 1e-6)
+        n0 = len(d.state["annos"]); c.sel = ("anno", il); d.delete(("anno", il)); pump()
+        check("Element loeschen", len(d.state["annos"]) == n0 - 1, (n0, len(d.state["annos"])))
+        d.select_tool(); c.fit(); pump(); d.grab().save(os.path.join(OUT, "31_pdf_als_zeichnung.png"))
+        q = os.path.join(D, "zurueck.pdf"); DR.export_pdf(c.sheet, q)
+        check("wieder als PDF ausgeben", os.path.getsize(q) > 3000)
+        d.reject(); pump()
+        # insert into an existing drawing from the menu
+        d = w.new_drawing(run=False); d.show(); pump(); n0 = len(d.state["annos"])
+        from PySide6.QtWidgets import QFileDialog
+        gof = QFileDialog.getOpenFileName; QFileDialog.getOpenFileName = staticmethod(lambda *a_, **k_: (pdf, ""))
+        try:
+            d.insert_pdf_vector(); pump()
+        finally:
+            QFileDialog.getOpenFileName = gof
+        check("PDF-Zeichnung in eine vorhandene Zeichnung einfuegen", len(d.state["annos"]) >= n0 + 9 and P.DR.tb_mode(d.state) != "none", len(d.state["annos"]))
+        d.reject(); pump()
+        # as a sketch in true size
+        w.PDF_MODE = "skizze"
+        gt = QInputDialog.getText; QInputDialog.getText = staticmethod(lambda *a_, **k_: (k_.get("text", "1:5"), True))
+        try:
+            w.open_path(pdf); pump(10)
+        finally:
+            QInputDialog.getText = gt
+        sk = w.doc.features[0]["sketch"] if w.doc and w.doc.features else None
+        ents = (sk or {}).get("ents", []); rs = sorted(e.get("r", 0) for e in ents if e.get("t") == "circle")
+        check("PDF als Skizze in wahrer Groesse (Kreis R50, Bogen, Linien)", sk is not None and any(abs(r - 50) < 0.3 for r in rs)
+              and any(e.get("t") == "arc" for e in ents) and sum(1 for e in ents if e.get("t") == "line") >= 6, (rs[:10], len(ents)))
+        # a picture still works
+        w.PDF_MODE = "bild"; w.open_path(pdf); pump(20); d = made[-1]
+        check("PDF als Bild wie bisher", len(d.canvas.sheet.images) == 1); d.reject()
+    finally:
+        DRU.DrawingDialog.exec = ex; w.PDF_MODE = None
+    # ---- plans of PA Schematic (synthetic plan, no customer files)
+    import pacad_schematic as SCH, json as _js
+    plan = {"app": "PA Schematic", "version": "4.16.0", "project": {"title": "Testraum", "number": "T-001", "format": "A3", "author": "T. Pfeiffer"},
+            "sheets": [{"name": "Blatt 1", "devices": [
+                {"id": "d1", "name": "Mischpult", "mfr": "Test", "model": "M1", "x": 0, "y": 0,
+                 "ports": [{"id": "o1", "name": "Out 1", "side": "R", "sig": "Audio"}, {"id": "o2", "name": "Out 2", "side": "R", "sig": "Audio"}]},
+                {"id": "d2", "name": "Endstufe", "mfr": "Test", "model": "E2", "x": 400, "y": 60,
+                 "ports": [{"id": "i1", "name": "In A", "side": "L", "sig": "Audio"}, {"id": "i2", "name": "In B", "side": "L", "sig": "Audio"}]}],
+                "wires": [{"a": ["d1", "o1"], "b": ["d2", "i1"], "sig": "Audio", "nr": "K001"}],
+                "rooms": [{"name": "Technik", "x": -40, "y": -60, "w": 640, "h": 260}], "texts": [{"text": "Hinweis", "x": 0, "y": 160}]}]}
+    pp = os.path.join(D, "Testplan.paschem"); _js.dump(plan, open(pp, "w", encoding="utf-8"))
+    ej = {"version": 44, "name": "Easy", "nodes": [
+        {"id": "device-n1", "type": "device", "position": {"x": 0, "y": 0}, "data": {"label": "Kamera", "deviceType": "camera", "ports": [
+            {"id": "h1", "label": "HDMI Out", "signalType": "hdmi", "direction": "output", "connectorType": "hdmi"}]}},
+        {"id": "device-n2", "type": "device", "position": {"x": 300, "y": 0}, "data": {"label": "Display", "deviceType": "display", "ports": [
+            {"id": "h2", "label": "HDMI In", "signalType": "hdmi", "direction": "input", "connectorType": "hdmi"}]}}],
+          "edges": [{"id": "e1", "source": "device-n1", "sourceHandle": "h1", "target": "device-n2", "targetHandle": "h2", "data": {"signalType": "hdmi"}}]}
+    ep = os.path.join(D, "Easy.json"); _js.dump(ej, open(ep, "w", encoding="utf-8"))
+    made = []; ex = DRU.DrawingDialog.exec; DRU.DrawingDialog.exec = lambda self: (made.append(self), self.show(), QDialog.Accepted)[2]
+    try:
+        w.open_path(pp); pump(20); d = made[-1]
+        tx = [t[2] for t in d.canvas.sheet.texts]
+        check("Plan aus PA Schematic als Zeichnung (Geraete, Anschluesse, Leitung, Raum, Text)",
+              all(any(s_ in t for t in tx) for s_ in ("Mischpult", "Endstufe", "Out 1", "In A", "Technik", "Hinweis")) and len(d.state["annos"]) > 20,
+              ([t.encode("ascii", "replace") for t in tx][:20], len(d.state["annos"])))
+        d.grab().save(os.path.join(OUT, "32_schematic_als_zeichnung.png")); d.reject()
+        w.open_path(ep); pump(20); d = made[-1]
+        tx = [t[2] for t in d.canvas.sheet.texts]
+        check("EasySchematic-JSON als Zeichnung", any("Kamera" in t for t in tx) and any("Display" in t for t in tx), [t.encode("ascii", "replace") for t in tx][:12]); d.reject()
+        d = w.new_drawing(run=False); d.show(); pump(); n0 = len(d.state["annos"])
+        from PySide6.QtWidgets import QFileDialog
+        gof = QFileDialog.getOpenFileName; QFileDialog.getOpenFileName = staticmethod(lambda *a_, **k_: (pp, ""))
+        try:
+            d.insert_schematic(); pump()
+        finally:
+            QFileDialog.getOpenFileName = gof
+        check("Plan aus PA Schematic in eine Zeichnung einfuegen", len(d.state["annos"]) > n0 + 20, len(d.state["annos"])); d.reject()
+    finally:
+        DRU.DrawingDialog.exec = ex
+step("7.6.0 PDF-Zeichnungen und Plaene aus PA Schematic", t_760)
 print("\nERGEBNIS:", "ALLES IN ORDNUNG" if not BAD else "FEHLER: %s" % BAD, "| Meldungen:", msgs[-3:], flush=True)
 os._exit(0)
