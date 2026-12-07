@@ -13,21 +13,26 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Werkzeug - Pakete aus der bisherigen Fassung (Qt, VTK, OpenCascade ...) und PyInstaller
         shell: cmd
         run: |
           mkdir out
           copy /b setup\setup.part_a* alt_setup.exe
           start /wait "" alt_setup.exe /S /D=C:\sc_src
-          C:\sc_src\python\python.exe -m pip install -q pyinstaller > out\pip.txt 2>&1
-          C:\sc_src\python\python.exe -m PyInstaller --version >> out\pip.txt
+          python -m pip install -q pyinstaller > out\pip.txt 2>&1
+          python -m PyInstaller --version >> out\pip.txt
+          python --version >> out\pip.txt
           type out\pip.txt
           reg delete "HKCU\Software\PA SchemaCAD Setup" /f
           reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\PA SchemaCAD" /f
       - name: PA_SchemaCAD.exe bauen
         shell: cmd
         run: |
-          C:\sc_src\python\python.exe build\build_exe.py app dist > out\build.txt 2>&1
+          set PYTHONPATH=C:\sc_src\python\Lib\site-packages
+          python build\build_exe.py app dist > out\build.txt 2>&1
           set E=%ERRORLEVEL%
           powershell -c "Get-Content out\build.txt -Tail 60"
           exit /b %E%
