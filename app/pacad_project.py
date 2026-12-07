@@ -560,7 +560,7 @@ class StartProjectDialog(QDialog):
         self.lst.setHeaderLabels(["", "Projekt", "Dateien", "Zuletzt geändert", "Ordner"])
         self.lst.setRootIsDecorated(True)
         self.lst.setIndentation(14)
-        self.lst.setColumnWidth(0, 28)
+        self.lst.setColumnWidth(0, 44)
         self.lst.setColumnWidth(1, 210)
         self.lst.setColumnWidth(2, 70)
         self.lst.setColumnWidth(3, 130)
@@ -679,7 +679,7 @@ class StartProjectDialog(QDialog):
         if self.g_mf is not None:
             self._local_mf = local_mf
             mf_fill(self.lst, self.g_mf, lambda e: ["", ("%s  %s" % (e.get("nr", ""), e.get("name", ""))).strip(),
-                                                    str(e.get("n") or ""), "", e.get("info", "")], local_mf, self, mf_force)
+                                                    ("%d Pos." % e["n"]) if e.get("n") else "", "", e.get("info", "")], local_mf, self, mf_force)
             if not mf_force:
                 self.g_mf.setText(1, "%s  (%d)" % (MF_TITLE, len(local_mf)) if local_mf else MF_TITLE)
             self.g_mf.setExpanded(open_mf or mf_force or bool(sel is not None and sel.parent() is self.g_mf))
@@ -793,7 +793,7 @@ class ProjectsDialog(QDialog):
         self.lst.setRootIsDecorated(True)
         self.lst.setIndentation(14)
         self.lst.header().setSectionResizeMode(2, QHeaderView.Stretch)
-        self.lst.setColumnWidth(0, 28)
+        self.lst.setColumnWidth(0, 44)
         self.lst.setColumnWidth(1, 200)
         self.lst.itemDoubleClicked.connect(lambda *_: self.activate())
         self.lst.currentItemChanged.connect(lambda *_: self.show_props())
