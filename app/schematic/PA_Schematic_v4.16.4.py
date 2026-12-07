@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 # ============================================================================
 # PA Schematic - Blockschaltbild-Editor fuer AV-Signalfluss
-# Version : 4.16.2
+# Version : 4.16.4
 # Autor   : T. Pfeiffer
 # Plattform: Windows 10/11 und Linux (x86_64), Python 3.10+, PySide6
-# Datei   : PA_Schematic_v4.16.2.py
+# Datei   : PA_Schematic_v4.16.4.py
 # 4.5.0   : Reiter "Pruefung" links unten (Meldungen, Pegel, Ausgang auf Ausgang, Strom und Leistung je Verteiler),
 #           Leitungen am verschobenen Geraet werden neu gefuehrt, Bibliothek pflegen (Datenblaetter, Bilder, Anschlussbilder)
 # 4.5.1   : Handy-App nachgezogen: Pruefung, Strom und Leistung, neue Geraetefelder, Anschlussbild, Datenblatt suchen
@@ -26,6 +26,10 @@
 #           Lizenzvertrag (Fassung 1.1.0) liegt bei: LIZENZ.txt und PDF, Hilfe > Lizenzvertrag, Seite im Setup
 # 4.9.3   : Ein Projekt kann mehrere Plaene enthalten: 'Neuer Plan in diesem Projekt' legt eine weitere Planung im
 #           selben Projektordner an; die Projektliste zeigt die Plaene je Projekt
+# 4.16.4  : Projekte: Gruppen "Eigene Projekte" und "Media Flow-Projekte" - Projekt aus Media Flow doppelklicken =
+#           eigenes Projekt (Projekte/Media Flow/<Nr Name>) mit reserviertem Material als Plan, darin arbeiten
+# 4.16.3  : Windows-Setup installiert eine echte EXE (PA_Schematic.exe + _internal) - kein Python mehr im
+#           Programmordner; Setup_bauen 2.0.0 baut EXE (PyInstaller) und Setup; Starter 1.0.8 mit EXE-Selbsttest
 # 4.16.2  : Setup.exe selbst bauen: PA_Schematic_Setup_bauen.bat/.py (NSIS, Python aus Setup_bauen\py, Installation oder
 #           Internet); Produktkey_eintragen 1.0.1 baut nach dem Key automatisch Update-Datei und Setup neu
 # 4.16.1  : Fehler behoben: Inbetriebnahme-Protokoll ohne leere erste Seite, Schreibfehler bei neuen Exporten als Meldung,
@@ -115,7 +119,7 @@ import xml.etree.ElementTree as _ET
 from PySide6.QtPrintSupport import QPrinter, QPrintDialog
 
 APP = "PA Schematic"
-VERSION = "4.16.2"
+VERSION = "4.16.4"
 EXT = "paschem"
 HAUS = "#3C4860"
 ACCENT = "#0A84FF"
@@ -13066,16 +13070,17 @@ def prj_info(reg, path):
     except OSError:
         return None
     old = reg["info"].get(key)
-    if isinstance(old, dict) and old.get("mt") == int(st.st_mtime) and old.get("size") == st.st_size:
+    if isinstance(old, dict) and old.get("mt") == int(st.st_mtime) and old.get("size") == st.st_size and "mf" in old:
         return old
-    inf = {"mt": int(st.st_mtime), "size": st.st_size, "title": "", "customer": "", "number": "", "sheets": 0, "devs": 0}
+    inf = {"mt": int(st.st_mtime), "size": st.st_size, "title": "", "customer": "", "number": "", "sheets": 0, "devs": 0, "mf": ""}
     try:
         with open(path, encoding="utf-8") as f:
             doc = json.load(f)
         pr = doc.get("project") or {}
         sh = doc.get("sheets") or []
         inf.update(title=str(pr.get("title") or ""), customer=str(pr.get("customer") or ""), number=str(pr.get("number") or ""),
-                   sheets=len(sh), devs=sum(len(x.get("devices") or []) for x in sh if isinstance(x, dict)))
+                   sheets=len(sh), devs=sum(len(x.get("devices") or []) for x in sh if isinstance(x, dict)),
+                   mf=str(pr.get("mf_id") or ""))
     except Exception:
         inf["title"] = "(nicht lesbar)"
     reg["info"][key] = inf
@@ -13494,7 +13499,7 @@ def plan_kinds():
 class ProjectsDialog(QDialog):
     # Projektauswahl: beim Programmstart (start=True), bei Datei > Neu (new=True) und unter Datei > Projekte.
     # Ein Projekt ist ein Projektordner; er kann mehrere Plaene (*.paschem) enthalten (4.9.3).
-    R_PATH, R_OK, R_DIR = Qt.UserRole, Qt.UserRole + 1, Qt.UserRole + 2
+    R_PATH, R_OK, R_DIR, R_MF = Qt.UserRole, Qt.UserRole + 1, Qt.UserRole + 2, Qt.UserRole + 3   # R_MF 4.16.4: Media Flow
 
     def __init__(self, win, start=False, new=False):
         super().__init__(win)
@@ -13528,6 +13533,8 @@ class ProjectsDialog(QDialog):
         self.tree.setAlternatingRowColors(True)
         self.tree.setHeaderLabels(["Projekt / Plan", "Kunde", "Nummer", "Blätter", "Geräte", "Geändert", "Projektordner"])
         self.tree.itemDoubleClicked.connect(lambda *_: self.choose())
+        self.tree.itemExpanded.connect(self.mf_expanded)
+        self._filling, self.g_mf, self.mf_open = False, None, False
         self.tree.currentItemChanged.connect(lambda *_: self.sel_changed())
         self.tree.setContextMenuPolicy(Qt.CustomContextMenu)
         self.tree.customContextMenuRequested.connect(self.menu)
@@ -13611,9 +13618,36 @@ class ProjectsDialog(QDialog):
                 g["name"] = os.path.splitext(os.path.basename(g["plans"][0]))[0]
         return [gr[k] for k in order]
 
-    def fill(self, select=None):
+    def fill(self, select=None, mf_load=False):
+        self._filling = True
+        try:
+            self._fill(select, mf_load)
+        finally:
+            self._filling = False
+
+    def _group(self, title, color=None):
+        g = QTreeWidgetItem([title, "", "", "", "", "", ""])
+        f = QFont(self.font())
+        f.setBold(True)
+        g.setFont(0, f)
+        if color:
+            g.setForeground(0, QColor(color))
+        g.setData(0, self.R_OK, False)
+        g.setFirstColumnSpanned(True)
+        self.tree.addTopLevelItem(g)
+        return g
+
+    def _fill(self, select=None, mf_load=False):
         select = select or self.sel_path()
+        if self.g_mf is not None:
+            try:
+                self.mf_open = self.mf_open or self.g_mf.isExpanded()
+            except RuntimeError:
+                pass
         self.tree.clear()
+        g_own = self._group("Eigene Projekte")
+        self.g_mf = self._group("Media Flow-Projekte", "#FF9F0A")
+        local_mf = set()
         last = prj_norm(self.reg["last"]) if self.reg.get("last") else ""
         q = self.e_find.text().strip().lower()
         bold = QFont(self.font())
@@ -13651,7 +13685,12 @@ class ProjectsDialog(QDialog):
                 it.setFont(0, bold)
             for c in (3, 4):
                 it.setTextAlignment(c, Qt.AlignRight | Qt.AlignVCenter)
-            self.tree.addTopLevelItem(it)
+            mid = next((i.get("mf", "") for _, i in good if i.get("mf")), "")
+            if mid:
+                local_mf.add(mid)
+                self.g_mf.addChild(it)
+            else:
+                g_own.addChild(it)
             if select and prj_norm(open_p) == prj_norm(select):
                 sel_item = it
             if g["folder"] and len(infs) > 1:                   # mehrere Plaene: je Plan eine Zeile darunter
@@ -13674,10 +13713,14 @@ class ProjectsDialog(QDialog):
                     if select and prj_norm(p) == prj_norm(select):
                         sel_item = ch
                 it.setExpanded(True)
+        g_own.setText(0, "Eigene Projekte  (%d)" % g_own.childCount())
+        g_own.setExpanded(True)
+        self.mf_entries(local_mf, q, mf_load)
+        self.g_mf.setExpanded(self.mf_open or mf_load or (sel_item is not None and sel_item.parent() is self.g_mf))
         if sel_item is not None:
             self.tree.setCurrentItem(sel_item)
-        elif self.tree.topLevelItemCount():
-            self.tree.setCurrentItem(self.tree.topLevelItem(0))
+        elif g_own.childCount():
+            self.tree.setCurrentItem(g_own.child(0))
         for c, w in enumerate((300, 150, 90, 60, 60, 125)):
             self.tree.setColumnWidth(c, w)
         if not self.reg["list"]:
@@ -13685,6 +13728,52 @@ class ProjectsDialog(QDialog):
                              "eine vorhandene Planung (*.%s) aufnehmen." % EXT)
         self.sel_changed()
         prj_reg_save(self.reg)
+
+    # ---- Media Flow-Projekte (4.16.4) ----
+    def _mf_item(self, text, data, color, cust="", num="", n=0, tip=""):
+        it = QTreeWidgetItem([text, cust, num, "", ("%d Pos." % n) if n else "", "", ""])
+        it.setData(0, self.R_MF, data)
+        it.setData(0, self.R_OK, False)
+        it.setForeground(0, QColor(color))
+        it.setTextAlignment(4, Qt.AlignRight | Qt.AlignVCenter)
+        if tip:
+            it.setToolTip(0, tip)
+        self.g_mf.addChild(it)
+        return it
+
+    def mf_entries(self, local_mf, q, load):
+        win = self.win
+        n_loc = self.g_mf.childCount()
+        if not win.mf_logged_in():
+            self._mf_item("Bei Media Flow anmelden ... (Doppelklick)", ("login",), "#0A84FF",
+                          tip="Anmelden wie unter Bibliothek > Media Flow; danach stehen hier alle Projekte aus Media Flow.")
+        elif win._mf_prj is None and not load:
+            self._mf_item("Media Flow-Projekte laden ... (Doppelklick)", ("load",), "#0A84FF",
+                          tip="Holt die Projektliste aus Media Flow (geschieht auch beim Aufklappen der Gruppe).")
+        else:
+            try:
+                lst = win.mf_projects_list(self)
+            except Exception as ex:
+                self._mf_item("Media Flow nicht erreichbar - Doppelklick: neu laden", ("load",), "#FF453A", tip=str(ex))
+                lst = []
+            for e in lst:
+                if e["id"] in local_mf:
+                    continue
+                txt = ("%s  %s" % (e["nr"], e["name"])).strip()
+                if q and not all(w in (txt + " " + e["kunde"] + " " + e["ort"]).lower() for w in q.split()):
+                    continue
+                self._mf_item(txt, ("mf", e), "#FF9F0A", e["kunde"], e["nr"], e["n"],
+                              "Media Flow-Projekt %s\nDoppelklick: als Projekt anlegen und darin arbeiten - das reservierte "
+                              "Material kommt als Plan hinein." % txt)
+        self.g_mf.setText(0, "Media Flow-Projekte  (%d angelegt%s)" % (n_loc, (", %d in Media Flow" % (self.g_mf.childCount() - n_loc))
+                                                                    if win._mf_prj is not None else ""))
+
+    def mf_expanded(self, it):
+        if self._filling or it is not self.g_mf:
+            return
+        self.mf_open = True
+        if self.win.mf_logged_in() and self.win._mf_prj is None:
+            QTimer.singleShot(0, lambda: self.fill(None, True))
 
     def sel_path(self):
         it = self.tree.currentItem()
@@ -13697,10 +13786,21 @@ class ProjectsDialog(QDialog):
     def sel_changed(self):
         it = self.tree.currentItem()
         ok = bool(it and it.data(0, self.R_OK))
-        self.b_ok.setEnabled(ok)
-        self.b_dir.setEnabled(bool(it))
-        self.b_rem.setEnabled(bool(it))
-        self.b_plan.setEnabled(bool(it))
+        mfd = it.data(0, self.R_MF) if it else None
+        isp = bool(it and it.data(0, self.R_PATH))
+        self.b_ok.setEnabled(ok or bool(mfd))
+        self.b_dir.setEnabled(isp)
+        self.b_rem.setEnabled(isp)
+        self.b_plan.setEnabled(isp)
+        if mfd:
+            self.lab.setText({"login": "Bei Media Flow anmelden (wie Bibliothek > Media Flow).",
+                              "load": "Projektliste aus Media Flow holen."}.get(mfd[0], "Media Flow-Projekt - wird beim Öffnen als "
+                              "Projekt angelegt (Projekte/Media Flow), das reservierte Material kommt als Plan hinein."))
+            return
+        if it and not isp:
+            self.lab.setText("Gruppe Media Flow-Projekte aufklappen: Projekte aus Mertens Media Flow öffnen und darin arbeiten."
+                             if it is self.g_mf else "")
+            return
         if it:
             p = it.data(0, self.R_PATH)
             inf = prj_info(self.reg, p) if ok else None
@@ -13727,6 +13827,20 @@ class ProjectsDialog(QDialog):
             self.remove()
 
     def choose(self):
+        it = self.tree.currentItem()
+        mfd = it.data(0, self.R_MF) if it else None
+        if mfd:
+            if mfd[0] == "login":
+                self.win.mf_dialog()
+                self.win._mf_prj = None
+                self.fill(None, self.win.mf_logged_in())
+            elif mfd[0] == "load":
+                self.win._mf_prj = None
+                self.fill(None, True)
+            else:
+                self.choice = ("mf", mfd[1])
+                self.accept()
+            return
         p = self.sel_path()
         if not p or not self.b_ok.isEnabled():
             return
@@ -21923,6 +22037,9 @@ class Main(FeatMixin, QMainWindow):
             if new or art != "block":                           # auch ohne Projekt: der gewaehlte Plan entsteht sofort
                 self.plan_kind_apply(art)
             return
+        if kind == "mf":                                        # 4.16.4: Media Flow-Projekt
+            self.mf_project_open(val)
+            return
         if kind == "file":
             if self.path and prj_norm(self.path) == prj_norm(val):
                 return
@@ -29272,8 +29389,88 @@ class Main(FeatMixin, QMainWindow):
             self.commit()
         return n
 
-    def mf_project(self, parent=None):
-        """Projekt aus Media Flow waehlen: reserviertes Material als Geraete auf das Blatt legen"""
+    # ---- Media Flow-Projekte in der Projektliste (4.16.4) ----
+    _mf_prj = None                                              # (Eintraege, Reservierungen, Schluessel) dieser Sitzung
+
+    def mf_logged_in(self):
+        try:
+            return bool(self.mf_client().refresh)
+        except Exception:
+            return False
+
+    def mf_projects_list(self, parent=None):
+        if self._mf_prj is not None:
+            return self._mf_prj[0]
+        mf = self.mf_client()
+
+        def job():
+            if not mf.key:
+                mf.find_key()
+            mf.renew()
+            pr = mf.rows("projects", "select=*")
+            try:
+                rs = mf.rows("project_material_reservations", "select=*&status=eq.active")
+            except MFError as ex:
+                if ex.status not in (400, 404):
+                    raise
+                rs = mf.rows("project_material_reservations", "select=*")
+            return pr, rs
+        pr, rs = self.bg_call(job, "Media Flow: Projekte werden geladen ...", parent)
+        self.set.setValue("mf/key", mf.key)
+        self.set.setValue("mf/rt", mf.refresh)
+        pr = [p for p in pr if isinstance(p, dict) and p.get("id")]
+        pids = {str(p["id"]) for p in pr}
+        keys = sorted({k for r in rs[:300] for k in r})
+        pk = next((k for k in ["project_id"] + keys if k not in ("id", "material_id") and
+                   any(str(r.get(k)) in pids for r in rs)), "")
+        cnt = {}
+        for r in rs:
+            cnt[str(r.get(pk))] = cnt.get(str(r.get(pk)), 0) + 1
+        out = []
+        for p in pr:
+            num, nk = mf_label(p, ("projectnumber", "projektnummer", "number", "nummer", "ordernumber", "wwsnumber", "code"))
+            name, k2 = mf_label(p, ("name", "title", "projectname", "bezeichnung", "titel", "description"), (nk,))
+            cust, _k = mf_label(p, ("customer", "kunde", "customername", "client", "company", "firma"), (nk, k2))
+            ort, _k = mf_label(p, ("city", "ort", "location", "standort", "address", "adresse"), (nk, k2))
+            out.append({"id": str(p["id"]), "nr": num, "name": name or str(p["id"]), "kunde": cust, "ort": ort,
+                        "n": cnt.get(str(p["id"]), 0)})
+        out.sort(key=lambda e: (e["n"] == 0, ("%s %s" % (e["nr"], e["name"])).lower()))
+        self._mf_prj = (out, rs, pk)
+        return out
+
+    def mf_project_open(self, e):
+        """Media Flow-Projekt als eigenes Projekt anlegen (einmal) und oeffnen; reserviertes Material als Plan"""
+        reg = self.prj_reg()
+        for p in reg["list"]:                                   # schon angelegt (auch verschoben): gleiche Media Flow-Id
+            inf = prj_info(reg, p) if os.path.exists(p) else None
+            if inf and inf.get("mf") == e["id"]:
+                prj_reg_save(reg)
+                if not (self.path and prj_norm(self.path) == prj_norm(p)):
+                    self.file_open(p)
+                return True
+        title = prj_safe_name(("%s %s" % (e.get("nr", ""), e.get("name", ""))).strip()) or "Media Flow %s" % e["id"]
+        path = os.path.join(prj_root(), "Media Flow", title, title + "." + EXT)
+        if os.path.exists(path):
+            self.file_open(path)
+            return True
+        data = {"path": path, "title": e.get("name") or title, "number": e.get("nr", ""), "customer": e.get("kunde", ""), "tpl": None}
+        if self.project_new(data) is False:
+            return False
+        self.prj["mf_id"] = e["id"]
+        if e.get("ort"):
+            self.prj.setdefault("place", e["ort"])
+        if e.get("n") and QMessageBox.question(self, "Media Flow", "Projekt %s ist angelegt.\n\nDas in Media Flow reservierte "
+                                               "Material (%d Positionen) jetzt als Geräte in den Plan übernehmen?" % (title, e["n"]),
+                                               QMessageBox.Yes | QMessageBox.No) == QMessageBox.Yes:
+            self.mf_project(self, pid=e["id"])
+        self.commit()
+        self.file_save()
+        self.statusBar().showMessage("Media Flow-Projekt %s: %s" % (title, os.path.dirname(path)), 10000)
+        return True
+
+    def mf_project(self, parent=None, pid=None):
+        """Projekt aus Media Flow waehlen: reserviertes Material als Geraete auf das Blatt legen
+        (4.16.4: pid = Projekt schon gewaehlt, z. B. aus der Projektliste)"""
         mf = self.mf_client()
         if not mf.refresh:
             QMessageBox.information(parent or self, "Media Flow", "Bitte zuerst unter Bibliothek > Media Flow anmelden.")
@@ -29320,9 +29517,11 @@ class Main(FeatMixin, QMainWindow):
         if not items:
             QMessageBox.information(parent or self, "Media Flow", "Media Flow hat keine Projekte geliefert.")
             return 0
-        dlg = MFProjectDialog(parent or self, items)
-        pid = dlg.pid() if dlg.exec() == QDialog.Accepted else None
-        dlg.deleteLater()
+        if pid is None:
+            dlg = MFProjectDialog(parent or self, items)
+            pid = dlg.pid() if dlg.exec() == QDialog.Accepted else None
+            dlg.deleteLater()
+        pid = str(pid) if pid else None
         if not pid:
             return 0
         mine = [r for r in rs if str(r.get(pk)) == pid]
@@ -30074,12 +30273,12 @@ def splash_pixmap(title, sub, version, dpr=1.0):
 # ============================================================================
 LIC_PRODUKT = "PY-PASCHEMATIC"
 LIC_KEY_PARTS = [
-    "771b72dc4a05ed00",   # Teil A
-    "6e01852536495748",   # Teil C
-    "8c264f1d61ae0d44",   # Teil B
-    "c7214eba3482ea94",   # Teil D
+    "0000000000000000",   # Teil C
+    "0000000000000000",   # Teil A
+    "0000000000000000",   # Teil D
+    "0000000000000000",   # Teil B
 ]
-LIC_KEY_ORDER = [1, 3, 2, 4]  # Plaetze von A, B, C, D (ab 1)
+LIC_KEY_ORDER = [2, 4, 1, 3]  # Plaetze von A, B, C, D (ab 1)
 LIC_UNLIMITED = "9999-12-31"
 LIC_WARN_DAYS = 30
 _lic_state = {"ok": False, "text": "nicht geprüft", "info": {}}

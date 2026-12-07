@@ -46,7 +46,7 @@ def go():
         check("Titel PA SchemaCAD", w.windowTitle().startswith("PA SchemaCAD 2."), w.windowTitle())
         w.grab().save(os.path.join(OUT, "01_konstruktion.png"))
         from PySide6.QtCore import Qt as _Qt
-        check("Schaltplan-Teil ist PA Schematic 4.16.2 (Stardraw, JSON, Einstellungen)", w.kern_ver == "4.16.2" and hasattr(w.sch, "sd_import")
+        check("Schaltplan-Teil ist PA Schematic 4.16.4 (Stardraw, JSON, Einstellungen, Media Flow-Projekte)", w.kern_ver == "4.16.4" and hasattr(w.sch, "sd_import")
               and hasattr(w.sch, "json_import") and any("Einstellungen" in a_.text() for a_ in w.sch.menuBar().actions()), w.kern_ver)
         L = w.lib
         check("Bibliothek in der Konstruktion: zwei Reiter, Schematic-Bibliothek darin", L is not None and L.tabs.count() == 2 and L.panel is not None
@@ -72,6 +72,10 @@ def go():
         check("Projekte: Gruppen Eigene Projekte und Media Flow-Projekte", C.PJ.MEDIAFLOW is not None and tops_[0].startswith("Eigene Projekte")
               and tops_[1].startswith("Media Flow-Projekte"), tops_)
         d_.deleteLater()
+        sd_ = w.S.ProjectsDialog(w.sch, False)
+        check("Schaltplan-Teil: Projekte mit Gruppe Media Flow-Projekte", sd_.g_mf is not None and sd_.tree.topLevelItem(1).text(0).startswith("Media Flow-Projekte"),
+              [sd_.tree.topLevelItem(i).text(0) for i in range(sd_.tree.topLevelItemCount())])
+        sd_.deleteLater()
         w.show_mode("sch"); pump(10)
         check("Schaltplan hat seine Bibliothek zurueck", w.sch.d_lib.widget().isAncestorOf(w.sch.tree), "")
         w.show_mode("cad"); pump(10)

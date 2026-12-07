@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# PA SchemaCAD - Media Flow-Projekte als Projekte (ab 2.0.0)
+# PA SchemaCAD - Media Flow-Projekte als Projekte (ab 2.0.0) - in Konstruktion und Schaltplan
 # Autor: T. Pfeiffer
 #
 # In the project lists (start dialog, Datei > Neu, Datei > Projekte) there is a group "Media Flow-Projekte":
@@ -55,6 +55,9 @@ class MediaFlowProjects(object):
     def projects(self, parent=None):
         if self.cache is not None:
             return self.cache
+        if hasattr(self.sch, "mf_projects_list"):        # Schaltplan part 4.16.4+: one list for both parts
+            self.cache = [dict(e, info=", ".join(x for x in (e.get("kunde"), e.get("ort")) if x)) for e in self.sch.mf_projects_list(parent)]
+            return self.cache
         S, sch = self.shell.S, self.sch
         mf = sch.mf_client()
 
@@ -98,101 +101,65 @@ class MediaFlowProjects(object):
         self.cache = out
         return out
 
-    # ---- open = create the local project (once), then the plan with the reserved material
-    def open(self, e, parent=None):
+    # ---- one folder per Media Flow project, shared by both parts:
+    #      Projekte\Media Flow\<Nr Name>\<Nr Name>.pacadprj (Konstruktion) and <Nr Name>.paschem (Schaltplan)
+    def folder_for(self, e):
+        S, P = self.shell.S, self.shell.C.PJ
+        title = S.prj_safe_name(("%s %s" % (e.get("nr", ""), e.get("name", ""))).strip()) or "Media Flow %s" % e["id"]
+        return os.path.join(P.docs_root(), "Media Flow", title), title
+
+    def cad_project(self, e, plan=None, activate=True):
+        """project file of the Konstruktion for this Media Flow project (created once), plan assigned, activated"""
         P = self.shell.C.PJ
-        title = ("%s %s" % (e.get("nr", ""), e.get("name", ""))).strip()
-        folder = os.path.join(P.docs_root(), "Media Flow", _safe(title))
-        path = os.path.join(folder, _safe(title) + P.EXT)
-        for p in P.PRJ.paths():                       # created earlier (maybe moved): same Media Flow id
-            if P.mf_of(p) == e["id"] and os.path.isfile(p):
-                return p
-        if os.path.isfile(path) and P.mf_of(path) == e["id"]:
-            return path
-        pr = P.Project(path, title)
-        pr.meta["beschreibung"] = "Media Flow-Projekt %s%s" % (title, (" - " + e["info"]) if e.get("info") else "")
-        pr.meta["mediaflow_id"] = e["id"]
-        pr.meta["mediaflow_nr"] = e.get("nr", "")
-        pr.meta["mediaflow_name"] = e.get("name", "")
-        if e.get("kunde"):
-            pr.meta["kunde"] = e["kunde"]
-        if "Schaltpläne" not in pr.subdirs:
-            pr.subdirs.append("Schaltpläne")
+        path = next((p for p in P.PRJ.paths() if P.mf_of(p) == e["id"] and os.path.isfile(p)), None)
+        if path is None:
+            folder, title = self.folder_for(e)
+            if plan:
+                folder = os.path.dirname(plan)
+            path = os.path.join(folder, title + P.EXT)
+            if not (os.path.isfile(path) and P.mf_of(path) == e["id"]):
+                pr = P.Project(path, title)
+                pr.meta["beschreibung"] = "Media Flow-Projekt %s%s" % (title, (" - " + ", ".join(x for x in (e.get("kunde"), e.get("ort")) if x))
+                                                                       if (e.get("kunde") or e.get("ort")) else "")
+                pr.meta["mediaflow_id"] = e["id"]
+                pr.meta["mediaflow_nr"] = e.get("nr", "")
+                pr.meta["mediaflow_name"] = e.get("name", "")
+                if e.get("kunde"):
+                    pr.meta["kunde"] = e["kunde"]
+                pr.save()
+            P.PRJ.register(path)
         try:
-            pr.save()
+            pr = P.Project.load(path)
+            if plan and not any(os.path.normcase(pr.abs(f["path"])) == os.path.normcase(os.path.abspath(plan)) for f in pr.files):
+                pr.add_file(plan, "plan")
+                pr.save()
+            act = P.PRJ.active()
+            if activate and not (act.path and os.path.normcase(os.path.abspath(act.path)) == os.path.normcase(os.path.abspath(path))):
+                P.PRJ.activate(path)
+            else:
+                P.PRJ.reload()
+            P.PRJ.notify()
+        except Exception:
+            pass
+        return path
+
+    def open(self, e, parent=None):
+        """Konstruktion: project list -> project of this Media Flow project; the plan comes from the Schaltplan part"""
+        try:
+            path = self.cad_project(e, activate=False)
         except Exception as ex:
             QMessageBox.warning(parent, "Media Flow", "Das Projekt ließ sich nicht anlegen:\n%s" % ex)
             return None
-        QTimer.singleShot(300, lambda: self.first_plan(e, path))
+        folder = os.path.dirname(path)
+        has_plan = any(f.lower().endswith(".paschem") for f in os.listdir(folder)) if os.path.isdir(folder) else False
+        if not has_plan:
+            QTimer.singleShot(300, lambda: self.first_plan(e))
         return path
 
-    def first_plan(self, e, prj_path):
-        """first opening: material reserved in Media Flow as a plan in the project"""
-        shell, sch = self.shell, self.sch
-        if not e.get("n"):
-            shell.cad.statusBar().showMessage("Media Flow-Projekt angelegt - in Media Flow ist dafür kein Material reserviert.", 8000)
-            return
-        if QMessageBox.question(shell, "Media Flow", "Projekt %s %s ist angelegt.\n\nDas in Media Flow reservierte Material "
-                                "(%d Positionen) jetzt als Schaltplan in das Projekt übernehmen?" % (e.get("nr", ""), e.get("name", ""), e["n"]),
-                                QMessageBox.Yes | QMessageBox.No) != QMessageBox.Yes:
-            return
-        self.make_plan(e, prj_path)
-
-    def make_plan(self, e, prj_path, ask=True):
-        shell, sch, S = self.shell, self.sch, self.shell.S
-        shell.show_mode("sch")
-        if not sch.ask_save():
-            return None
-        keep = sch.ask_save
-        sch.ask_save = lambda: True
-        try:
-            sch.file_new()
-        finally:
-            sch.ask_save = keep
-        sch.prj["title"] = e.get("name") or sch.prj.get("title", "")
-        sch.prj["number"] = e.get("nr", "")
-        if e.get("kunde"):
-            sch.prj["customer"] = e["kunde"]
-        old = S.MFProjectDialog
-
-        class _Pick(object):                           # project is already chosen: no list
-            def __init__(self, *_a, **_k):
-                pass
-
-            def exec(self):
-                return QDialog.Accepted
-
-            def pid(self):
-                return e["id"]
-
-            def deleteLater(self):
-                pass
-        S.MFProjectDialog = _Pick
-        try:
-            n = sch.mf_project(shell)
-        finally:
-            S.MFProjectDialog = old
-        P = shell.C.PJ
-        title = _safe(("%s %s" % (e.get("nr", ""), e.get("name", ""))).strip())
-        d = os.path.join(os.path.dirname(prj_path), "Schaltpläne")
-        os.makedirs(d, exist_ok=True)
-        path = os.path.join(d, title + "." + S.EXT)
-        k = 2
-        while os.path.exists(path):
-            path = os.path.join(d, "%s (%d).%s" % (title, k, S.EXT))
-            k += 1
-        sch.path = path
-        sch.file_save()
-        try:
-            pr = P.PRJ.active()
-            if pr.path and os.path.normcase(os.path.abspath(pr.path)) == os.path.normcase(os.path.abspath(prj_path)):
-                pr.add_file(path, "plan")
-                pr.save()
-                P.PRJ.notify()
-        except Exception:
-            pass
-        shell._title()
-        return n
+    def first_plan(self, e):
+        """first opening: the Schaltplan part creates the plan (asks for the reserved material)"""
+        self.shell.show_mode("sch")
+        self.sch.mf_project_open(e)
 
 
 def install(shell):
@@ -209,4 +176,22 @@ def install(shell):
             return shell.open_any(path)
         return orig(path, *a, **k)
     cad.open_project_file = open_project_file
+    # Schaltplan part: its project folder = Projekte of PA SchemaCAD; opening a Media Flow project there also creates /
+    # activates the project of the Konstruktion in the same folder
+    S, sch = shell.S, shell.sch
+    if hasattr(S, "prj_root"):
+        S.prj_root = lambda: P.docs_root()
+    if hasattr(sch, "mf_project_open"):
+        orig_open = sch.mf_project_open
+
+        def mf_project_open(e):
+            ok = orig_open(e)
+            if ok and sch.path:
+                try:
+                    prov.cad_project(e, sch.path)
+                except Exception:
+                    pass
+                shell._title()
+            return ok
+        sch.mf_project_open = mf_project_open
     return prov
