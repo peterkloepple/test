@@ -13,7 +13,7 @@ os.makedirs(PROG)
 for pat in ("PA_SchemaCAD_v*.py", "pacad_*.py", "schemacad_*.py", "PA_SchemaCAD.ico", "LIZENZ.txt"):
     for f in glob.glob(os.path.join(APP, pat)):
         shutil.copy2(f, PROG)
-for d in ("dwg", "ivl", "stempel", "schematic"):
+for d in ("dwg", "ivl", "stempel", "schematic", "pylib"):
     if os.path.isdir(os.path.join(APP, d)):
         shutil.copytree(os.path.join(APP, d), os.path.join(PROG, d), ignore=shutil.ignore_patterns("__pycache__"))
 ver = re.search(r"PA_SchemaCAD_v(\d+\.\d+\.\d+)\.py", " ".join(os.listdir(PROG))).group(1)
@@ -39,13 +39,17 @@ for name in sorted(sys.stdlib_module_names):
             hidden.add(info.name)
 for q in ("QtCore", "QtGui", "QtWidgets", "QtPdf", "QtPdfWidgets", "QtPrintSupport", "QtSvg", "QtSvgWidgets", "QtNetwork",
           "QtOpenGL", "QtOpenGLWidgets", "QtXml", "QtConcurrent"):
-    hidden.add("PySide6." + q)
+    try:
+        importlib.import_module("PySide6." + q)
+        hidden.add("PySide6." + q)
+    except Exception:
+        print("Qt-Modul nicht vorhanden:", q)
 for f in glob.glob(os.path.join(PROG, "*.py")):
     n = os.path.splitext(os.path.basename(f))[0]
     if not n.startswith("PA_SchemaCAD_v"):
         hidden.add(n)
 for extra in ("numpy", "matplotlib.backends.backend_qtagg", "matplotlib.backends.backend_agg", "matplotlib.backends.backend_pdf",
-              "matplotlib.backends.backend_svg", "PIL.Image", "openpyxl", "pypdf", "pypdfium2", "qrcode", "ezdxf", "cadquery", "OCP"):
+              "matplotlib.backends.backend_svg", "PIL.Image", "qrcode", "ezdxf", "cadquery", "OCP"):
     hidden.add(extra)
 print(len(hidden), "Module fest eingebaut")
 
@@ -61,10 +65,9 @@ VarFileInfo([VarStruct(u'Translation', [1031, 1200])])])''' % (vt, vt, ver, ver)
 
 args = ["--noconfirm", "--clean", "--windowed", "--name", "PA_SchemaCAD", "--icon", os.path.join(APP, "PA_SchemaCAD.ico"),
         "--version-file", vfile, "--distpath", OUT, "--workpath", os.path.join(WORK, "build"), "--specpath", WORK,
-        "--paths", APP, "--paths", os.path.join(APP, "pylib"), "--add-data", PROG + os.pathsep + "programm",
+        "--paths", APP, "--add-data", PROG + os.pathsep + "programm",
         "--log-level", "WARN"]
-for p in ("OCP", "cadquery", "vtkmodules", "casadi", "ezdxf", "qrcode", "pypdfium2", "pypdfium2_raw", "openpyxl", "pypdf",
-          "et_xmlfile", "nlopt", "multimethod", "runtype", "PIL"):
+for p in ("OCP", "cadquery", "vtkmodules", "casadi", "ezdxf", "qrcode", "nlopt", "multimethod", "runtype", "PIL"):
     args += ["--collect-all", p]
 args += ["--collect-submodules", "matplotlib.backends"]
 for x in ("tkinter", "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets", "PySide6.QtQuick", "PySide6.QtQml",

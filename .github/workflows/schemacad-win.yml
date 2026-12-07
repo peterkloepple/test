@@ -10,7 +10,7 @@ permissions:
 jobs:
   exe:
     runs-on: windows-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -88,16 +88,26 @@ jobs:
           $env:GALLIUM_DRIVER = "llvmpipe"
           $exe = "$env:LOCALAPPDATA\Programs\PA SchemaCAD\PA_SchemaCAD.exe"
           python tests\key_check.py "$env:LOCALAPPDATA\Programs\PA SchemaCAD\pacad_key.py" 0000000000000000000000000000000000000000000000000000000000000000 >> out\key.txt 2>&1
-          # 1. normaler Start wie per Doppelklick, beendet sich nach 20 s selbst
-          $env:PA_CAD_AUTOQUIT = "20000"
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          function Shot($name) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save("out\$name.png"); $g.Dispose(); $bmp.Dispose()
+          }
+          # 1. normaler Start wie per Doppelklick, beendet sich nach 25 s selbst
+          $env:PA_CAD_AUTOQUIT = "25000"
           $t0 = Get-Date
-          $p = Start-Process -FilePath $exe -Wait -PassThru
-          "Start per Doppelklick: Rueckgabe $($p.ExitCode), Dauer $([int]((Get-Date) - $t0).TotalSeconds) s" | Out-File out\start.txt
+          $p = Start-Process -FilePath $exe -PassThru
+          Start-Sleep 20; Shot "s1_start"
+          if (-not $p.WaitForExit(150000)) { Shot "s1_haengt"; "Start: HAENGT nach 170 s" | Out-File out\start.txt; Stop-Process -Id $p.Id -Force }
+          else { "Start per Doppelklick: Rueckgabe $($p.ExitCode), Dauer $([int]((Get-Date) - $t0).TotalSeconds) s" | Out-File out\start.txt }
           Remove-Item Env:PA_CAD_AUTOQUIT
           Get-ChildItem "$env:USERPROFILE\Documents\PA SchemaCAD" -Recurse -Filter start_fehler.log -ErrorAction SilentlyContinue | ForEach-Object { "start_fehler.log:"; Get-Content $_.FullName } | Out-File -Append out\start.txt
           Get-Content out\start.txt
           # 2. Programmtest in der EXE
-          $p = Start-Process -FilePath $exe -ArgumentList "tests\sc_test.py" -Wait -PassThru -NoNewWindow -RedirectStandardOutput out\log.txt -RedirectStandardError out\err.txt
+          $p = Start-Process -FilePath $exe -ArgumentList "tests\sc_test.py" -PassThru -NoNewWindow -RedirectStandardOutput out\log.txt -RedirectStandardError out\err.txt
+          if (-not $p.WaitForExit(1500000)) { Shot "s2_haengt"; "HAENGT" | Out-File -Append out\log.txt; Stop-Process -Id $p.Id -Force }
           "Rueckgabe $($p.ExitCode)" | Out-File -Append out\log.txt
           Get-Content out\log.txt
           Get-Content out\err.txt -Tail 30
