@@ -1,0 +1,56 @@
+# PA Schematic 4.16.4 - Setup mit echter EXE auf Windows bauen (PA_Schematic_Setup_bauen.py) und pruefen. Autor: T. Pfeiffer
+name: PA SchemaCAD Windows-Test
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ps:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Setup bauen
+        shell: cmd
+        run: |
+          mkdir out
+          choco install nsis -y --no-progress > out\nsis.txt 2>&1
+          set PATH=%PATH%;C:\Program Files (x86)\NSIS
+          cd ps
+          echo.| python PA_Schematic_Setup_bauen.py --python-hier > ..\out\bau.txt 2>&1
+          cd ..
+          powershell -c "Get-Content out\bau.txt -Tail 50"
+          dir ps\Setup_bauen\out
+          exit /b 0
+      - name: Installieren und starten
+        shell: pwsh
+        run: |
+          $s = Get-ChildItem ps\Setup_bauen\out\PA_Schematic_Setup_v*.exe | Select-Object -First 1
+          if (-not $s) { "kein Setup" | Out-File out\inst.txt; exit 0 }
+          Start-Process $s.FullName -ArgumentList "/S" -Wait
+          $d = (Get-ChildItem "$env:LOCALAPPDATA\Programs" -Directory | Where-Object Name -like "PA Schematic*" | Select-Object -First 1).FullName
+          "Ordner: $d" | Out-File out\inst.txt
+          Get-ChildItem $d | Select-Object Name, Length | Out-File -Append out\inst.txt
+          $py = @(Get-ChildItem $d -Recurse -Include python.exe, pythonw.exe -ErrorAction SilentlyContinue)
+          "python.exe gefunden: $($py.Count)" | Out-File -Append out\inst.txt
+          $exe = Join-Path $d "PA_Schematic.exe"
+          $env:PA_SCHEMATIC_AUTOQUIT = "15000"
+          $p = Start-Process $exe -PassThru
+          if (-not $p.WaitForExit(120000)) { "Start: HAENGT" | Out-File -Append out\inst.txt; Stop-Process -Id $p.Id -Force }
+          else { "Start: Rueckgabe $($p.ExitCode)" | Out-File -Append out\inst.txt }
+          (Get-Item $exe).VersionInfo.FileVersion | Out-File -Append out\inst.txt
+          Get-ChildItem "$env:APPDATA" -Recurse -Filter "*fehler*.log" -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName; Get-Content $_.FullName -Tail 20 } | Out-File -Append out\inst.txt
+          Get-Content out\inst.txt
+      - name: Ergebnis ablegen
+        if: always()
+        shell: bash
+        run: |
+          URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          mkdir res && cd res && git init -q -b ps-exe-results && git remote add origin "$URL"
+          cp -r ../out/* . 2>/dev/null || echo "kein out" > bau.txt
+          mkdir -p setup && f=$(ls ../ps/Setup_bauen/out/PA_Schematic_Setup_v*.exe 2>/dev/null | head -1) && [ -n "$f" ] && split -b 90m "$f" setup/setup.part_ || true
+          git config user.name "T. Pfeiffer"; git config user.email "noreply@github.com"
+          git add -A && git commit -q -m "PS-Bau ${GITHUB_SHA::7}" && git push -q -f origin ps-exe-results
