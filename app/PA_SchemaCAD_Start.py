@@ -274,7 +274,17 @@ def main():
     if rest and rest[0] == "-X" and len(rest) > 2:
         rest = rest[2:]
     if rest and rest[0].lower().endswith(".py") and os.path.isfile(rest[0]):
-        run_script(sys.argv[1:])
+        try:
+            run_script(sys.argv[1:])
+        except SystemExit:
+            raise
+        except BaseException:                    # helper process: report on stderr and end - never a dialog
+            try:
+                traceback.print_exc()
+            except Exception:
+                pass
+            log("Hilfsskript %s:\n%s" % (rest[0], traceback.format_exc()))
+            os._exit(1)
         return
     ver, folder, origin, note = choose()
     try:

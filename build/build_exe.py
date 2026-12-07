@@ -67,6 +67,14 @@ args = ["--noconfirm", "--clean", "--windowed", "--name", "PA_SchemaCAD", "--ico
         "--version-file", vfile, "--distpath", OUT, "--workpath", os.path.join(WORK, "build"), "--specpath", WORK,
         "--paths", APP, "--add-data", PROG + os.pathsep + "programm",
         "--log-level", "WARN"]
+# DLL folders of the wheels (vtk.libs, cadquery_ocp.libs, numpy.libs ...): OCP calls os.add_dll_directory on them
+import site
+for sp in [p for p in sys.path if p.lower().endswith("site-packages")] + site.getsitepackages():
+    if os.path.isdir(sp):
+        for n in os.listdir(sp):
+            if n.endswith(".libs") and os.path.isdir(os.path.join(sp, n)):
+                args += ["--add-binary", os.path.join(sp, n) + os.pathsep + n]
+                print("DLL-Ordner:", n)
 for p in ("OCP", "cadquery", "vtkmodules", "casadi", "ezdxf", "qrcode", "nlopt", "multimethod", "runtype", "PIL"):
     args += ["--collect-all", p]
 args += ["--collect-submodules", "matplotlib.backends"]
