@@ -1,0 +1,15 @@
+Ordner: C:\Users\runneradmin\AppData\Local\Programs\PA Schematic
+
+Name                                Length
+----                                ------
+_internal                           
+vorlagen_qsys                       
+Deinstallieren.exe                  79759
+installation.json                   226
+LIZENZ.txt                          8107
+Lizenzvertrag_T_Pfeiffer_v1.1.0.pdf 54337
+PA_Schematic_Handbuch.pdf           20433945
+PA_Schematic.exe                    3939561
+
+python.exe gefunden: 0
+Start: Rueckgabe 0

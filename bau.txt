@@ -1,0 +1,135 @@
+[INIT] PA_Schematic_Setup_bauen v2.0.1
+Programm:  PA_Schematic_v4.16.4.py
+Lizenz:    noch KEIN Produkt-Key eingetragen (zuerst PA_Schematic_Produktkey_eintragen.bat)
+NSIS:      C:\Program Files (x86)\NSIS\makensis.EXE
+Pakete fuer den Bau: PySide6-Essentials, PySide6-Pdf, openpyxl, pypdf, pyinstaller
+  > C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -m pip install --disable-pip-version-check --quiet ...
+  > C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -m pip install --disable-pip-version-check --quiet ...
+Module des Programms: 86, in der Bau-Umgebung vorhanden: 86
+EXE wird gebaut (dauert 2-5 Minuten) ...
+  > C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe -m PyInstaller --noconfirm --clean --onedir ...
+    288 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.10
+    288 INFO: Python: 3.12.10
+    310 INFO: Platform: Windows-2025Server-10.0.26100-SP0
+    310 INFO: Python environment: C:\hostedtoolcache\windows\Python\3.12.10\x64
+    310 INFO: wrote D:\a\test\test\ps\Setup_bauen\_pyi\PA_Schematic.spec
+    318 INFO: Removing temporary files and cleaning cache in C:\Users\runneradmin\AppData\Local\pyinstaller
+    909 INFO: Module search paths (PYTHONPATH):
+    ['D:\\a\\test\\test\\ps',
+     'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python312.zip',
+     'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\DLLs',
+     'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib',
+     'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64',
+     'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages',
+     'D:\\a\\test\\test\\ps']
+    1118 INFO: Appending 'datas' from .spec
+    1118 INFO: checking Analysis
+    1118 INFO: Building Analysis because Analysis-00.toc is non existent
+    1118 INFO: Looking for Python shared library...
+    1118 INFO: Using Python shared library: C:\hostedtoolcache\windows\Python\3.12.10\x64\python312.dll
+    1118 INFO: Running Analysis Analysis-00.toc
+    1118 INFO: Target bytecode optimization level: 0
+    1118 INFO: Initializing module dependency graph...
+    1118 INFO: Initializing module graph hook caches...
+    1130 INFO: Analyzing modules for base_library.zip ...
+    2203 INFO: Processing standard module hook 'hook-encodings.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+    2548 INFO: Processing standard module hook 'hook-math.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+    3666 INFO: Processing standard module hook 'hook-pickle.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+    4901 INFO: Processing standard module hook 'hook-heapq.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+    5481 INFO: Caching module dependency graph...
+    5514 INFO: Analyzing D:\a\test\test\ps\PA_Schematic_Start.py
+    5650 INFO: Processing standard module hook 'hook-platform.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+    5663 INFO: Processing standard module hook 'hook-sqlite3.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+    5980 INFO: Processing standard module hook 'hook-webbrowser.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+    6420 INFO: Processing standard module hook 'hook-xml.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+    6434 INFO: Processing standard module hook 'hook-xml.etree.cElementTree.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+    6521 INFO: Processing standard module hook 'hook-difflib.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+    6527 INFO: Processing standard module hook 'hook-PySide6.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+    6665 INFO: Processing standard module hook 'hook-shiboken6.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+    6820 INFO: Processing standard module hook 'hook-PySide6.QtNetwork.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+    11118 INFO: Processing standard module hook 'hook-PySide6.QtCore.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+    17084 INFO: Processing standard module hook 'hook-PySide6.QtGui.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+    48608 INFO: Processing standard module hook 'hook-PySide6.QtWidgets.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+    54323 INFO: Processing standard module hook 'hook-PySide6.QtSvg.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+    54856 INFO: Processing standard module hook 'hook-PySide6.QtPrintSupport.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+    55416 INFO: Processing standard module hook 'hook-openpyxl.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+    56263 INFO: Processing standard module hook 'hook-_ctypes.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+    56280 INFO: Processing standard module hook 'hook-PySide6.QtPdf.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+    57087 INFO: Analyzing hidden import 'concurrent.futures'
+    57181 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+    57509 INFO: Analyzing hidden import 'ctypes.wintypes'
+    57515 INFO: Analyzing hidden import 'pypdf'
+    57615 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+    57616 INFO: SetuptoolsInfo: initializing cached setuptools info...
+    58793 INFO: Processing standard module hook 'hook-xml.dom.domreg.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+    59450 INFO: Analyzing hidden import 'site'
+    59584 INFO: Processing standard module hook 'hook-sysconfig.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+    59602 INFO: Analyzing hidden import 'openpyxl.compat.abc'
+    59602 INFO: Analyzing hidden import 'openpyxl.compat.product'
+    59604 INFO: Analyzing hidden import 'openpyxl.compat.singleton'
+    59604 INFO: Analyzing hidden import 'openpyxl.descriptors.slots'
+    59606 INFO: Analyzing hidden import 'openpyxl.packaging.interface'
+    59606 INFO: Analyzing hidden import 'openpyxl.utils.dataframe'
+    59609 INFO: Analyzing hidden import 'openpyxl.utils.inference'
+    59610 INFO: Analyzing hidden import 'openpyxl.worksheet.cell_watch'
+    59611 INFO: Analyzing hidden import 'openpyxl.worksheet.controls'
+    59616 INFO: Analyzing hidden import 'openpyxl.worksheet.custom'
+    59618 INFO: Analyzing hidden import 'openpyxl.worksheet.errors'
+    59620 INFO: Analyzing hidden import 'openpyxl.worksheet.picture'
+    59620 INFO: Analyzing hidden import 'openpyxl.worksheet.smart_tag'
+    59622 INFO: Analyzing hidden import 'pypdf.annotations'
+    59635 INFO: Processing module hooks (post-graph stage)...
+    59668 INFO: Performing binary vs. data reclassification (129 entries)
+    59688 INFO: Looking for ctypes DLLs
+    59697 INFO: Analyzing run-time hooks ...
+    59700 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+    59702 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+    59704 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+    59706 INFO: Including run-time hook 'pyi_rth_pyside6.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+    59707 INFO: Processing pre-find-module-path hook 'hook-_pyi_rth_utils.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_find_module_path'
+    59709 INFO: Processing standard module hook 'hook-_pyi_rth_utils.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+    59721 INFO: Creating base_library.zip...
+    59739 INFO: Looking for dynamic libraries
+    60187 INFO: Extra DLL search directories (AddDllDirectory): ['C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\shiboken6']
+    60187 INFO: Extra DLL search directories (PATH): ['C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PySide6']
+    61477 INFO: Warnings written to D:\a\test\test\ps\Setup_bauen\_pyi\PA_Schematic\warn-PA_Schematic.txt
+    61513 INFO: Graph cross-reference written to D:\a\test\test\ps\Setup_bauen\_pyi\PA_Schematic\xref-PA_Schematic.html
+    61535 INFO: checking PYZ
+    61535 INFO: Building PYZ because PYZ-00.toc is non existent
+    61535 INFO: Building PYZ (ZlibArchive) D:\a\test\test\ps\Setup_bauen\_pyi\PA_Schematic\PYZ-00.pyz
+    61899 INFO: Building PYZ (ZlibArchive) D:\a\test\test\ps\Setup_bauen\_pyi\PA_Schematic\PYZ-00.pyz completed successfully.
+    61907 INFO: checking PKG
+    61907 INFO: Building PKG because PKG-00.toc is non existent
+    61907 INFO: Building PKG (CArchive) PA_Schematic.pkg
+    61932 INFO: Building PKG (CArchive) PA_Schematic.pkg completed successfully.
+    61933 INFO: Bootloader C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\runw.exe
+    61933 INFO: checking EXE
+    61933 INFO: Building EXE because EXE-00.toc is non existent
+    61933 INFO: Building EXE from EXE-00.toc
+    61933 INFO: Copying bootloader EXE to D:\a\test\test\ps\Setup_bauen\_pyi\PA_Schematic\PA_Schematic.exe
+    61935 INFO: Copying icon to EXE
+    61936 INFO: Copying 0 resources to EXE
+    61936 INFO: Embedding manifest in EXE
+    61938 INFO: Appending PKG archive to EXE
+    61940 INFO: Fixing EXE headers
+    62022 INFO: Building EXE from EXE-00.toc completed successfully.
+    62024 INFO: checking COLLECT
+    62024 INFO: Building COLLECT because COLLECT-00.toc is non existent
+    62024 INFO: Building COLLECT COLLECT-00.toc
+    62281 INFO: Building COLLECT COLLECT-00.toc completed successfully.
+    62285 INFO: Build complete! The results are available in: D:\a\test\test\ps\Setup_bauen\exe
+Selbsttest der EXE ...
+  Starter 1.0.8, Python 3.12.10, EXE
+  Programm: D:\a\test\test\ps\Setup_bauen\exe\PA_Schematic\_internal\PA_Schematic_v4.16.4.py
+  52 Module geprueft
+  Qt-Fenster: ok (offscreen)
+  Qt-PDF: ok
+  ERGEBNIS: OK
+EXE:       D:\a\test\test\ps\Setup_bauen\exe\PA_Schematic\PA_Schematic.exe
+Setup wird gebaut (dauert 1-3 Minuten) ...
+  > "C:\Program Files (x86)\NSIS\makensis.EXE" -V2 _bau.nsi
+
+Fertig:
+  D:\a\test\test\ps\PA_Schematic_Setup_v4.16.4.exe  (74 MB)
+  D:\a\test\test\ps\PA_Schematic_Setup_v4.16.4.zip
+ENDE Code 0
