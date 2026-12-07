@@ -17,6 +17,7 @@ import datetime
 
 from PySide6.QtCore import Qt, QSettings, QUrl
 from PySide6.QtGui import QDesktopServices, QColor, QBrush, QFont
+from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QTreeWidget, QTreeWidgetItem,
                                QPushButton, QLabel, QLineEdit, QFileDialog, QMessageBox, QFormLayout,
                                QDialogButtonBox, QWidget, QMenu, QInputDialog, QComboBox, QHeaderView,
@@ -26,10 +27,96 @@ EXT = ".pacadprj"
 FORMAT = "PA-CAD-Projekt"
 
 # categories like the Inventor project/file view
-CATS = [("teil", "Bauteile"), ("bg", "Baugruppen"), ("zng", "Zeichnungen"), ("skz", "Skizzen"), ("sonst", "Sonstige")]
+CATS = [("teil", "Bauteile"), ("bg", "Baugruppen"), ("zng", "Zeichnungen"), ("skz", "Skizzen"), ("plan", "Schaltpläne"),
+        ("sonst", "Sonstige")]
 CAT_NAME = dict(CATS)
 SUBDIRS_DEFAULT = ["Bauteile", "Baugruppen", "Zeichnungen", "Skizzen"]
-KIND_DIR = {"teil": "Bauteile", "bg": "Baugruppen", "zng": "Zeichnungen", "skz": "Skizzen"}
+KIND_DIR = {"teil": "Bauteile", "bg": "Baugruppen", "zng": "Zeichnungen", "skz": "Skizzen", "plan": "Schaltpläne"}
+
+# PA SchemaCAD 2.0.0: Media Flow projects in the project lists. The program sets MEDIAFLOW to an object with
+#   logged_in() -> bool, login(parent) -> bool, projects(parent) -> [{"id","nr","name","n","info"}] (raises on errors),
+#   open(entry, parent) -> path of the local project file (created on first use) or None
+MEDIAFLOW = None
+MF_TITLE = "Media Flow-Projekte"
+
+
+def mf_of(path):
+    """Media Flow id of a local project file (or '')"""
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            return str((json.load(fh).get("meta") or {}).get("mediaflow_id") or "")
+    except Exception:
+        return ""
+
+
+def _group(tree, title, color=None):
+    g = QTreeWidgetItem([""] * tree.columnCount())
+    g.setText(1, title)
+    f = g.font(1)
+    f.setBold(True)
+    g.setFont(1, f)
+    if color:
+        g.setForeground(1, QBrush(QColor(color)))
+    g.setFlags(g.flags() & ~Qt.ItemIsSelectable | Qt.ItemIsEnabled)
+    g.setFirstColumnSpanned(False)
+    g.setData(0, Qt.UserRole + 3, "group")
+    tree.addTopLevelItem(g)
+    return g
+
+
+def mf_fill(tree, group, cols, local_ids, parent, force=False):
+    """Media Flow projects below 'group' (those already opened as local project are listed by the caller).
+    cols(entry) -> list of column texts. Not logged in -> an entry that logs in."""
+    for i in reversed(range(group.childCount())):
+        if group.child(i).data(0, Qt.UserRole + 2) is not None:
+            group.removeChild(group.child(i))
+    if MEDIAFLOW is None:
+        return
+    if not MEDIAFLOW.logged_in():
+        it = QTreeWidgetItem(group, cols({"name": "Bei Media Flow anmelden ... (Doppelklick)", "nr": "", "n": 0, "info": ""}))
+        it.setData(0, Qt.UserRole + 2, ("login",))
+        it.setForeground(1, QBrush(QColor("#0a84ff")))
+        return
+    if not force and not getattr(MEDIAFLOW, "cache", None):
+        it = QTreeWidgetItem(group, cols({"name": "Media Flow-Projekte laden ... (Doppelklick)", "nr": "", "n": 0, "info": ""}))
+        it.setData(0, Qt.UserRole + 2, ("load",))
+        it.setForeground(1, QBrush(QColor("#0a84ff")))
+        return
+    try:
+        lst = MEDIAFLOW.projects(parent)
+    except Exception as e:
+        it = QTreeWidgetItem(group, cols({"name": "Media Flow nicht erreichbar - Doppelklick: neu laden", "nr": "", "n": 0, "info": str(e)}))
+        it.setData(0, Qt.UserRole + 2, ("load",))
+        it.setForeground(1, QBrush(QColor("#ff453a")))
+        it.setToolTip(1, str(e))
+        return
+    for e in lst:
+        if str(e.get("id")) in local_ids:
+            continue
+        it = QTreeWidgetItem(group, cols(e))
+        it.setData(0, Qt.UserRole + 2, ("mf", e))
+        it.setForeground(1, QBrush(QColor("#ff9f0a")))
+        it.setToolTip(1, "Media Flow %s %s\n%s\nDoppelklick: als Projekt anlegen und darin arbeiten" % (e.get("nr", ""), e.get("name", ""),
+                                                                                                    e.get("info", "")))
+    group.setText(1, "%s  (%d)" % (MF_TITLE, group.childCount()))
+
+
+def mf_item_action(tree, it, parent, refill):
+    """double click / OK on a Media Flow entry: log in, load or open -> local project path (or None)"""
+    d = it.data(0, Qt.UserRole + 2) if it is not None else None
+    if not d:
+        return None
+    if d[0] == "login":
+        if MEDIAFLOW.login(parent):
+            refill(True)
+        return None
+    if d[0] == "load":
+        refill(True)
+        return None
+    path = MEDIAFLOW.open(d[1], parent)
+    if path:
+        PRJ.register(path)
+    return path
 
 
 def docs_root():
@@ -72,10 +159,13 @@ def classify(path):
         return "bg"
     if e == ".idw":
         return "zng"
+    if e in (".paschem", ".s07"):
+        return "plan"
     return "sonst"
 
 
-SCAN_EXT = (".pacad", ".pacadasm", ".dwg", ".dxf", ".pdf", ".step", ".stp", ".iges", ".igs", ".stl", ".ipt", ".iam", ".idw", ".ipn")
+SCAN_EXT = (".pacad", ".pacadasm", ".dwg", ".dxf", ".pdf", ".step", ".stp", ".iges", ".igs", ".stl", ".ipt", ".iam", ".idw", ".ipn",
+            ".paschem")
 
 
 class Project:
@@ -468,7 +558,8 @@ class StartProjectDialog(QDialog):
         v.addWidget(hint)
         self.lst = QTreeWidget()
         self.lst.setHeaderLabels(["", "Projekt", "Dateien", "Zuletzt geändert", "Ordner"])
-        self.lst.setRootIsDecorated(False)
+        self.lst.setRootIsDecorated(True)
+        self.lst.setIndentation(14)
         self.lst.setColumnWidth(0, 28)
         self.lst.setColumnWidth(1, 210)
         self.lst.setColumnWidth(2, 70)
@@ -476,6 +567,7 @@ class StartProjectDialog(QDialog):
         self.lst.header().setSectionResizeMode(4, QHeaderView.Stretch)
         self.lst.itemDoubleClicked.connect(lambda *_: self.choose())
         self.lst.currentItemChanged.connect(lambda *_: self._upd())
+        self.lst.itemExpanded.connect(self._expanded)
         v.addWidget(self.lst, 1)
         self.info = QLabel("")
         self.info.setStyleSheet("color:#8e8e93;")
@@ -532,14 +624,30 @@ class StartProjectDialog(QDialog):
         self.chosen = None
         self.fill()
 
-    def fill(self, select=None):
+    def fill(self, select=None, mf_force=False):
+        self._filling = True
+        try:
+            self._fill(select, mf_force)
+        finally:
+            self._filling = False
+        g = getattr(self, "g_mf", None)
+        if g is not None and g.isExpanded() and not mf_force:
+            QTimer.singleShot(0, lambda: self._expanded(self.g_mf) if getattr(self, "g_mf", None) is not None else None)
+
+    def _fill(self, select=None, mf_force=False):
+        open_mf = getattr(self, "g_mf", None) is not None and self.g_mf.isExpanded()
         self.lst.clear()
         act = PRJ.active()                       # creates the standard project if there is none yet
         sel = None
         is_last = lambda p: bool(act.path and _norm(p) == _norm(act.path))
+        self.g_own = _group(self.lst, "Eigene Projekte")
+        self.g_mf = _group(self.lst, MF_TITLE, "#ff9f0a") if MEDIAFLOW is not None else None
+        local_mf = set()
+        n_own = 0
         # last used project on top, then by name
         for p in sorted(PRJ.paths(), key=lambda p: (not is_last(p), os.path.basename(p).lower())):
             last = is_last(p)
+            mid = mf_of(p)
             try:
                 pr = Project.load(p)
                 n = sum(1 for x in pr.scan() if x["kind"] != "exp")
@@ -558,15 +666,37 @@ class StartProjectDialog(QDialog):
                 it.setFont(1, f)
                 it.setForeground(0, QBrush(QColor("#0a84ff")))
                 it.setToolTip(0, "zuletzt benutzt")
-            self.lst.addTopLevelItem(it)
+            if mid and self.g_mf is not None:
+                local_mf.add(mid)
+                self.g_mf.addChild(it)
+            else:
+                self.g_own.addChild(it)
+                n_own += 1
             if (select and _norm(p) == _norm(select)) or (not select and last):
                 sel = it
-        if sel is None and self.lst.topLevelItemCount():
-            sel = self.lst.topLevelItem(0)
+        self.g_own.setText(1, "Eigene Projekte  (%d)" % n_own)
+        self.g_own.setExpanded(True)
+        if self.g_mf is not None:
+            self._local_mf = local_mf
+            mf_fill(self.lst, self.g_mf, lambda e: ["", ("%s  %s" % (e.get("nr", ""), e.get("name", ""))).strip(),
+                                                    str(e.get("n") or ""), "", e.get("info", "")], local_mf, self, mf_force)
+            if not mf_force:
+                self.g_mf.setText(1, "%s  (%d)" % (MF_TITLE, len(local_mf)) if local_mf else MF_TITLE)
+            self.g_mf.setExpanded(open_mf or mf_force or bool(sel is not None and sel.parent() is self.g_mf))
+        if sel is None and self.g_own.childCount():
+            sel = self.g_own.child(0)
         if sel is not None:
             self.lst.setCurrentItem(sel)
         self.lst.setFocus()
         self._upd()
+
+    def _expanded(self, it):
+        if getattr(self, "_filling", False):
+            return
+        if it is getattr(self, "g_mf", None) and MEDIAFLOW is not None and MEDIAFLOW.logged_in() and getattr(MEDIAFLOW, "cache", None) is None \
+                and getattr(self, "_auto_mf", True):
+            self._auto_mf = False                # load once when the group is opened
+            self.fill(self.sel_path(), True)
 
     def sel_path(self):
         it = self.lst.currentItem()
@@ -575,11 +705,18 @@ class StartProjectDialog(QDialog):
     def _upd(self):
         it = self.lst.currentItem()
         missing = bool(it and it.data(0, Qt.UserRole + 1))
-        self.b_ok.setEnabled(bool(it) and not missing)
+        mfe = it.data(0, Qt.UserRole + 2) if it is not None else None
+        ok = bool(it) and not missing and (bool(it.data(0, Qt.UserRole)) or mfe is not None)
+        self.b_ok.setEnabled(ok)
         for b_ in getattr(self, "kind_btns", {}).values():
-            b_.setEnabled(bool(it) and not missing)
-        if not it:
-            self.info.setText("")
+            b_.setEnabled(ok and mfe is None or bool(mfe and mfe[0] == "mf"))
+        if not it or it.data(0, Qt.UserRole + 3) == "group":
+            self.info.setText("Media Flow-Projekte: Gruppe aufklappen, Projekt doppelklicken - es wird als Projekt angelegt, "
+                              "das reservierte Material kommt als Plan hinein." if it is not None and it is getattr(self, "g_mf", None) else "")
+        elif mfe is not None:
+            self.info.setText({"login": "Anmelden bei Media Flow (wie Schaltplan > Bibliothek > Media Flow).",
+                               "load": "Projektliste aus Media Flow holen."}.get(mfe[0], "Media Flow-Projekt: wird beim Öffnen als "
+                               "Projekt angelegt (Ordner Projekte\\Media Flow), das reservierte Material kommt als Plan hinein."))
         elif missing:
             self.info.setText("Die Projektdatei ist nicht mehr da (verschoben, gelöscht oder Laufwerk nicht verbunden): %s"
                               % it.data(0, Qt.UserRole))
@@ -615,6 +752,12 @@ class StartProjectDialog(QDialog):
         self.fill(p)
 
     def choose(self, kind=None):
+        it = self.lst.currentItem()
+        if it is not None and it.data(0, Qt.UserRole + 2) is not None:      # Media Flow entry
+            p = mf_item_action(self.lst, it, self, lambda force: self.fill(None, force))
+            if not p:
+                return
+            self.fill(p)
         p = self.sel_path()
         if not p or not self.b_ok.isEnabled():
             return
@@ -647,12 +790,15 @@ class ProjectsDialog(QDialog):
         v = QVBoxLayout(self)
         self.lst = QTreeWidget()
         self.lst.setHeaderLabels(["", "Projektname", "Projektpfad"])
-        self.lst.setRootIsDecorated(False)
+        self.lst.setRootIsDecorated(True)
+        self.lst.setIndentation(14)
         self.lst.header().setSectionResizeMode(2, QHeaderView.Stretch)
         self.lst.setColumnWidth(0, 28)
         self.lst.setColumnWidth(1, 200)
         self.lst.itemDoubleClicked.connect(lambda *_: self.activate())
         self.lst.currentItemChanged.connect(lambda *_: self.show_props())
+        self.g_mf = None
+        self.lst.itemExpanded.connect(self._mf_expand)
         self.lst.setContextMenuPolicy(Qt.CustomContextMenu)
         self.lst.customContextMenuRequested.connect(self._lst_menu)
         v.addWidget(QLabel("Doppelklick = Projekt aktivieren (Häkchen = aktives Projekt)"))
@@ -688,11 +834,21 @@ class ProjectsDialog(QDialog):
         self.cur = None
         self.fill()
 
-    # ---- list
-    def fill(self, select=None):
+    # ---- list (2.0.0: groups Eigene Projekte / Media Flow-Projekte)
+    def fill(self, select=None, mf_force=False):
+        self._filling = True
+        try:
+            self._fill(select, mf_force)
+        finally:
+            self._filling = False
+
+    def _fill(self, select=None, mf_force=False):
         self.lst.clear()
         act = PRJ.active()
         sel_item = None
+        g_own = _group(self.lst, "Eigene Projekte")
+        g_mf = _group(self.lst, MF_TITLE, "#ff9f0a") if MEDIAFLOW is not None else None
+        local_mf = set()
         for p in PRJ.paths():
             try:
                 pr = Project.load(p)
@@ -706,12 +862,32 @@ class ProjectsDialog(QDialog):
                 f.setBold(True)
                 it.setFont(1, f)
                 it.setForeground(0, QBrush(QColor("#30d158")))
-            self.lst.addTopLevelItem(it)
+            mid = mf_of(p)
+            if mid and g_mf is not None:
+                local_mf.add(mid)
+                g_mf.addChild(it)
+            else:
+                g_own.addChild(it)
             if (select and _norm(p) == _norm(select)) or (not select and act.path and _norm(p) == _norm(act.path)):
                 sel_item = it
+        g_own.setText(1, "Eigene Projekte  (%d)" % g_own.childCount())
+        g_own.setExpanded(True)
+        if g_mf is not None:
+            mf_fill(self.lst, g_mf, lambda e: ["", ("%s  %s" % (e.get("nr", ""), e.get("name", ""))).strip(), e.get("info", "")],
+                    local_mf, self, mf_force)
+            if not mf_force:
+                g_mf.setText(1, "%s  (%d)" % (MF_TITLE, len(local_mf)) if local_mf else MF_TITLE)
+            g_mf.setExpanded(mf_force or bool(sel_item is not None and sel_item.parent() is g_mf))
+        self.g_mf = g_mf
         if sel_item:
             self.lst.setCurrentItem(sel_item)
         self.show_props()
+
+    def _mf_expand(self, it):
+        if getattr(self, "_filling", False):
+            return
+        if it is self.g_mf and MEDIAFLOW is not None and MEDIAFLOW.logged_in() and getattr(MEDIAFLOW, "cache", None) is None:
+            self.fill(self.sel_path(), True)
 
     def sel_path(self):
         it = self.lst.currentItem()
@@ -878,6 +1054,20 @@ class ProjectsDialog(QDialog):
             self.fill(p)
 
     def activate(self):
+        it = self.lst.currentItem()
+        if it is not None and it.data(0, Qt.UserRole + 2) is not None:      # Media Flow entry
+            p = mf_item_action(self.lst, it, self, lambda force: self.fill(None, force))
+            if not p:
+                return
+            if not self.can_switch():
+                self.fill(p)
+                return
+            try:
+                PRJ.activate(p)
+            except Exception as e:
+                QMessageBox.warning(self, "Projekt", str(e))
+            self.fill(p)
+            return
         p = self.sel_path()
         if not p:
             return

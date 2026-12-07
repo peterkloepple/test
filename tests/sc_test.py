@@ -67,6 +67,11 @@ def go():
         L.cadlib.use(L.cadlib.tree.topLevelItem(0).child(0).child(0)); pump(10)
         check("Werkstoff aus der Bibliothek", w.cad.doc.meta.get("werkstoff", "").startswith("Stahl S355"), w.cad.doc.meta.get("werkstoff"))
         L.cadlib.search.setText(""); pump(5)
+        d_ = C.PJ.StartProjectDialog(w.cad); pump(3)
+        tops_ = [d_.lst.topLevelItem(i).text(1) for i in range(d_.lst.topLevelItemCount())]
+        check("Projekte: Gruppen Eigene Projekte und Media Flow-Projekte", C.PJ.MEDIAFLOW is not None and tops_[0].startswith("Eigene Projekte")
+              and tops_[1].startswith("Media Flow-Projekte"), tops_)
+        d_.deleteLater()
         w.show_mode("sch"); pump(10)
         check("Schaltplan hat seine Bibliothek zurueck", w.sch.d_lib.widget().isAncestorOf(w.sch.tree), "")
         w.show_mode("cad"); pump(10)

@@ -46,12 +46,6 @@ jobs:
           powershell -c "Get-Content out\nsis.txt -Tail 15"
           dir setup_sc\out
           exit /b %E%
-      - uses: actions/upload-artifact@v4
-        with:
-          name: setup
-          path: setup_sc/out/PA_SchemaCAD_Setup_v2.0.0.exe
-          compression-level: 0
-          retention-days: 5
       - name: Produkt-Key - Werkzeug und Setup mit Schluessel
         shell: cmd
         run: |
@@ -113,5 +107,6 @@ jobs:
           mkdir res && cd res && git init -q -b schemacad-exe-results && git remote add origin "$URL"
           cp -r ../out/* . 2>/dev/null || echo "kein out" > log.txt
           rm -rf daten
+          mkdir -p setup && [ -f ../setup_sc/out/PA_SchemaCAD_Setup_v2.0.0.exe ] && split -b 90m ../setup_sc/out/PA_SchemaCAD_Setup_v2.0.0.exe setup/setup.part_ || true
           git config user.name "T. Pfeiffer"; git config user.email "noreply@github.com"
           git add -A && git commit -q -m "EXE-Test ${GITHUB_SHA::7}" && git push -q -f origin schemacad-exe-results

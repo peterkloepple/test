@@ -20,7 +20,8 @@
 #                   favourites follow renamed/deleted parts, AV-Stempel from the library sets the tool correctly,
 #                   DWG import: layer of old POLYLINE without layer, licence hint names the right menu
 #           v2.0.0: real Windows program - the setup installs PA_SchemaCAD.exe with everything inside,
-#                   no Python and no other software needed on the PC
+#                   no Python and no other software needed on the PC; project lists with the group
+#                   "Media Flow-Projekte" (schemacad_mf.py): open a Media Flow project and work in it
 # Start   : PA_SchemaCAD.exe [file]   (development: python PA_SchemaCAD_Start.py [file])
 import os
 import re
@@ -309,6 +310,8 @@ class SchemaCAD(QMainWindow):
         import schemacad_lib as LIB                   # v1.1.0: library like in PA Schematic
         self.lib = LIB.install(self)
         self.lib.take_panel()
+        import schemacad_mf as MFP                    # v2.0.0: Media Flow-Projekte in the project lists
+        self.mfp = MFP.install(self)
         self.resize(1500, 950)
 
     # ---- workspaces
