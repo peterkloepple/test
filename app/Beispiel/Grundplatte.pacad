@@ -1,0 +1,48 @@
+{
+  "format": "PA_CAD",
+  "version": "3.0.0",
+  "params": [],
+  "features": [
+    {
+      "type": "Quader",
+      "name": "Platte",
+      "op": "Vereinigen",
+      "suppressed": false,
+      "p": {
+        "L": "200",
+        "B": "100",
+        "H": "20",
+        "x": "0",
+        "y": "0",
+        "z": "0"
+      }
+    },
+    {
+      "type": "Bohrung",
+      "name": "Loch",
+      "op": "Abziehen",
+      "suppressed": false,
+      "p": {
+        "D": "20",
+        "T": "0",
+        "Ds": "0",
+        "dir": "-Z",
+        "nx": "1",
+        "dx": "50",
+        "ny": "1",
+        "dy": "50",
+        "x": "50",
+        "y": "50",
+        "z": "20"
+      }
+    }
+  ],
+  "meta": {
+    "benennung": "Grundplatte",
+    "zeichnungsnr": "PC-0001",
+    "werkstoff": "Stahl S235JR",
+    "bemerkung": ""
+  },
+  "drawing": null,
+  "pa_rechnung": null
+}

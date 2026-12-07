@@ -1,0 +1,27 @@
+PA CAD - Ordner ivl: Leser fuer Autodesk-Inventor-Dateien
+==========================================================
+
+loader\   InventorLoader von Jens M. Plonka
+          https://github.com/jmplonka/InventorLoader
+          Lizenz: GNU General Public License Version 2 (siehe loader\LICENSE)
+          Der Quelltext liegt vollstaendig in diesem Ordner.
+
+          Aenderungen gegenueber dem Original (T. Pfeiffer, November 2026):
+          - importerReader.py : Funktion _inflate() - Segmente aus Inventor 2027
+                                sind mit Zstandard statt zlib gepackt
+          - importerSegment.py: Fehler beim Lesen eines Blocks werden mit
+                                Herkunft protokolliert
+          - Acis2Step.py      : rationale Kurven mit Knoten und Vielfachheiten,
+                                Listen-Elemente werden nur einmal ausgegeben
+          - Acis.py           : Spline-Flaechen bevorzugt aus den gespeicherten
+                                Stuetzpunkten statt aus der Erzeugungsvorschrift
+
+shim\     Ersatz fuer die FreeCAD-Module, die der Leser erwartet (FreeCAD,
+          FreeCADGui, Part, PySide, ImportGui, xlrd, xlutils), geschrieben fuer
+          PA CAD. Dazu olefile von Philippe Lagadec (BSD-Lizenz, shim\olefile).
+
+win_cp312\ zstandard 0.25.0 fuer das mitgelieferte Python 3.12 unter Windows
+          (BSD-Lizenz, siehe zstandard-0.25.0.dist-info).
+
+Der Leser wird von PA CAD als eigenstaendiges Hilfsprogramm gestartet
+(pacad_ipt.py --batch) und liefert die Koerper als Datei zurueck.

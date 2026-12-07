@@ -1,0 +1,117 @@
+# PA SchemaCAD 2.0.0 - echtes Windows-Programm bauen und pruefen: PA_SchemaCAD.exe (PyInstaller) + Setup (NSIS),
+# dann wie beim Nutzer installieren und testen - ohne Python auf dem Zielrechner. Autor: T. Pfeiffer
+name: PA SchemaCAD EXE bauen und testen
+on:
+  push:
+    branches: [schemacad-exe]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  exe:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Werkzeug - Pakete aus der bisherigen Fassung (Qt, VTK, OpenCascade ...) und PyInstaller
+        shell: cmd
+        run: |
+          mkdir out
+          copy /b setup\setup.part_a* alt_setup.exe
+          start /wait "" alt_setup.exe /S /D=C:\sc_src
+          C:\sc_src\python\python.exe -m pip install -q pyinstaller > out\pip.txt 2>&1
+          C:\sc_src\python\python.exe -m PyInstaller --version >> out\pip.txt
+          type out\pip.txt
+          reg delete "HKCU\Software\PA SchemaCAD Setup" /f
+          reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\PA SchemaCAD" /f
+      - name: PA_SchemaCAD.exe bauen
+        shell: cmd
+        run: |
+          C:\sc_src\python\python.exe build\build_exe.py app dist > out\build.txt 2>&1
+          set E=%ERRORLEVEL%
+          powershell -c "Get-Content out\build.txt -Tail 60"
+          exit /b %E%
+      - name: Setup bauen (NSIS)
+        shell: cmd
+        run: |
+          choco install nsis -y --no-progress > out\nsis.txt 2>&1
+          mkdir setup_sc\out
+          xcopy /e /i /y /q app\Beispiel setup_sc\payload\app\Beispiel >nul
+          copy /y app\PA_SchemaCAD.ico setup_sc\payload\app\ >nul
+          copy /y app\LIZENZ.txt setup_sc\payload\app\ >nul
+          copy /y app\Lizenzvertrag_T_Pfeiffer_v1.1.0.pdf setup_sc\payload\app\ >nul
+          copy /y app\PA_SchemaCAD_v*_Handbuch.pdf setup_sc\payload\app\PA_SchemaCAD_Handbuch.pdf >nul
+          "C:\Program Files (x86)\NSIS\makensis.exe" -V2 /DDIST=%CD%\dist\PA_SchemaCAD setup_sc\PA_SchemaCAD_Setup_exe.nsi >> out\nsis.txt 2>&1
+          set E=%ERRORLEVEL%
+          powershell -c "Get-Content out\nsis.txt -Tail 15"
+          dir setup_sc\out
+          exit /b %E%
+      - uses: actions/upload-artifact@v4
+        with:
+          name: setup
+          path: setup_sc/out/PA_SchemaCAD_Setup_v2.0.0.exe
+          compression-level: 0
+          retention-days: 5
+      - name: Produkt-Key - Werkzeug und Setup mit Schluessel
+        shell: cmd
+        run: |
+          set S=setup_sc\out\PA_SchemaCAD_Setup_v2.0.0.exe
+          mkdir kt\Entwicklung
+          python -m pip install -q pyinstaller
+          python -m PyInstaller --onefile --console --name Produktkey_eintragen --distpath out --workpath build_pk --specpath build_pk tests\Produktkey_eintragen.py > out\pyinstaller.txt 2>&1
+          copy out\Produktkey_eintragen.exe kt\Entwicklung\
+          copy tests\Produktkey_eintragen.bat kt\Entwicklung\
+          copy %S% kt\PA_SchemaCAD_Setup_v2.0.0.exe
+          cmd /c "set PATH=& echo.| kt\Entwicklung\Produktkey_eintragen.bat 1111111111111111aaaaaaaaaaaaaaaa2222222222222222bbbbbbbbbbbbbbbb" > out\key.txt 2>&1
+          start /wait "" kt\PA_SchemaCAD_Setup_v2.0.0.exe /S /D=C:\kt_inst
+          python tests\key_check.py C:\kt_inst\pacad_key.py 1111111111111111aaaaaaaaaaaaaaaa2222222222222222bbbbbbbbbbbbbbbb >> out\key.txt 2>&1
+          kt\Entwicklung\Produktkey_eintragen.exe 3333333333333333cccccccccccccccc4444444444444444dddddddddddddddd --ohne-pause >> out\key.txt 2>&1
+          python tests\key_check.py C:\kt_inst\pacad_key.py 3333333333333333cccccccccccccccc4444444444444444dddddddddddddddd >> out\key.txt 2>&1
+          start /wait "" kt\PA_SchemaCAD_Setup_v2.0.0.exe /S /D=C:\kt_inst2
+          python tests\key_check.py C:\kt_inst2\pacad_key.py 3333333333333333cccccccccccccccc4444444444444444dddddddddddddddd >> out\key.txt 2>&1
+          dir C:\kt_inst >> out\key.txt
+          type out\key.txt
+          rem fuer den eigentlichen Test: Setup ohne Schluessel, Standardordner
+          start /wait "" %S% /S /D=%LOCALAPPDATA%\Programs\PA SchemaCAD
+          dir "%LOCALAPPDATA%\Programs\PA SchemaCAD"
+      - name: Software-OpenGL (der Testrechner hat keine Grafikkarte)
+        shell: pwsh
+        run: |
+          $rel = Invoke-RestMethod "https://api.github.com/repos/pal1000/mesa-dist-win/releases/latest" -Headers @{Authorization = "Bearer ${{ github.token }}"}
+          $a = $rel.assets | Where-Object { $_.name -like "*release-msvc.7z" } | Select-Object -First 1
+          Invoke-WebRequest $a.browser_download_url -OutFile mesa.7z
+          7z x mesa.7z -omesa -y | Out-Null
+          $d = "$env:LOCALAPPDATA\Programs\PA SchemaCAD"
+          Copy-Item mesa\x64\opengl32.dll, mesa\x64\libgallium_wgl.dll -Destination $d -ErrorAction Continue
+      - name: Tests mit der installierten EXE
+        shell: pwsh
+        run: |
+          $env:GALLIUM_DRIVER = "llvmpipe"
+          $exe = "$env:LOCALAPPDATA\Programs\PA SchemaCAD\PA_SchemaCAD.exe"
+          python tests\key_check.py "$env:LOCALAPPDATA\Programs\PA SchemaCAD\pacad_key.py" 0000000000000000000000000000000000000000000000000000000000000000 >> out\key.txt 2>&1
+          # 1. normaler Start wie per Doppelklick, beendet sich nach 20 s selbst
+          $env:PA_CAD_AUTOQUIT = "20000"
+          $t0 = Get-Date
+          $p = Start-Process -FilePath $exe -Wait -PassThru
+          "Start per Doppelklick: Rueckgabe $($p.ExitCode), Dauer $([int]((Get-Date) - $t0).TotalSeconds) s" | Out-File out\start.txt
+          Remove-Item Env:PA_CAD_AUTOQUIT
+          Get-ChildItem "$env:USERPROFILE\Documents\PA SchemaCAD" -Recurse -Filter start_fehler.log -ErrorAction SilentlyContinue | ForEach-Object { "start_fehler.log:"; Get-Content $_.FullName } | Out-File -Append out\start.txt
+          Get-Content out\start.txt
+          # 2. Programmtest in der EXE
+          $p = Start-Process -FilePath $exe -ArgumentList "tests\sc_test.py" -Wait -PassThru -NoNewWindow -RedirectStandardOutput out\log.txt -RedirectStandardError out\err.txt
+          "Rueckgabe $($p.ExitCode)" | Out-File -Append out\log.txt
+          Get-Content out\log.txt
+          Get-Content out\err.txt -Tail 30
+          (Get-Item $exe).VersionInfo | Format-List FileVersion, ProductName, CompanyName | Out-File -Append out\start.txt
+          "{0:N0} MB installiert" -f ((Get-ChildItem "$env:LOCALAPPDATA\Programs\PA SchemaCAD" -Recurse | Measure-Object Length -Sum).Sum / 1MB) | Out-File -Append out\start.txt
+          (Get-Item setup_sc\out\PA_SchemaCAD_Setup_v2.0.0.exe).Length / 1MB | Out-File -Append out\start.txt
+      - name: Ergebnis ablegen
+        if: always()
+        shell: bash
+        run: |
+          URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          mkdir res && cd res && git init -q -b schemacad-exe-results && git remote add origin "$URL"
+          cp -r ../out/* . 2>/dev/null || echo "kein out" > log.txt
+          rm -rf daten
+          git config user.name "T. Pfeiffer"; git config user.email "noreply@github.com"
+          git add -A && git commit -q -m "EXE-Test ${GITHUB_SHA::7}" && git push -q -f origin schemacad-exe-results

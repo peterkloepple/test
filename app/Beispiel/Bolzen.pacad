@@ -1,0 +1,43 @@
+{
+  "format": "PA_CAD",
+  "version": "2.2.0",
+  "params": [],
+  "features": [
+    {
+      "type": "Zylinder",
+      "name": "Bolzen",
+      "op": "Vereinigen",
+      "suppressed": false,
+      "p": {
+        "D": "20",
+        "H": "60",
+        "axis": "Z",
+        "x": "0",
+        "y": "0",
+        "z": "0"
+      }
+    },
+    {
+      "type": "Zylinder",
+      "name": "Kopf",
+      "op": "Vereinigen",
+      "suppressed": false,
+      "p": {
+        "D": "35",
+        "H": "10",
+        "axis": "Z",
+        "x": "0",
+        "y": "0",
+        "z": "60"
+      }
+    }
+  ],
+  "meta": {
+    "benennung": "Bolzen",
+    "zeichnungsnr": "PC-0001",
+    "werkstoff": "Stahl S235JR",
+    "bemerkung": ""
+  },
+  "drawing": null,
+  "pa_rechnung": null
+}

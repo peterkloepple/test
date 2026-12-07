@@ -1,0 +1,10 @@
+PA CAD - eingebaute DWG-Unterstuetzung
+======================================
+Dieser Ordner enthaelt die DWG-Konverter von GNU LibreDWG 0.13.3
+(dwg2dxf.exe, dxf2dwg.exe, dwgread.exe, libredwg-0.dll), Lizenz GPL v3 (COPYING.txt).
+PA CAD ruft sie als eigenstaendige Programme auf:
+  - DWG oeffnen : alle Versionen bis 2018, auch 3D-Volumenkoerper (dwgread)
+  - DWG speichern: DWG 2000 (AC1015), oeffnet in jedem AutoCAD / Inventor / DWG TrueView
+Quelltext: https://www.gnu.org/software/libredwg/  bzw.
+           https://github.com/LibreDWG/libredwg/releases/tag/0.13.3
+Den Ordner nicht loeschen - sonst ist DWG nicht moeglich.

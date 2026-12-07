@@ -2,17 +2,26 @@
 import sys, os, glob, time, json, zipfile, shutil, platform, traceback, faulthandler, importlib.util
 faulthandler.dump_traceback_later(1200, exit=True)
 INST = os.path.join(os.environ["LOCALAPPDATA"], "Programs", "PA SchemaCAD")
+PROG = os.path.join(INST, "_internal", "programm")      # 2.0.0: program inside the EXE folder
 OUT = os.path.abspath("out"); os.makedirs(OUT, exist_ok=True)
 D = os.path.join(OUT, "daten"); os.makedirs(D, exist_ok=True)
-sys.path.insert(0, INST); os.chdir(INST)
-print("Windows:", platform.platform(), "| Python", sys.version.split()[0], flush=True)
+sys.path.insert(0, PROG); os.chdir(INST)
+print("Windows:", platform.platform(), "| Python im EXE", sys.version.split()[0], "| frozen", getattr(sys, "frozen", False), flush=True)
 print("Installiert:", sorted(os.listdir(INST)), flush=True)
-print("Schaltplan-Teil:", os.listdir(os.path.join(INST, "schematic")), flush=True)
+print("Schaltplan-Teil:", os.listdir(os.path.join(PROG, "schematic")), flush=True)
 BAD, MSGS = [], []
 def check(name, cond, info=""):
     print(("ok   " if cond else "FAIL ") + name, info, flush=True)
     if not cond: BAD.append(name)
-main = sorted(glob.glob(os.path.join(INST, "PA_SchemaCAD_v*.py")))[-1]
+pyexe = [os.path.join(dp, f) for dp, _d, fs in os.walk(INST) for f in fs if f.lower() in ("python.exe", "pythonw.exe")]
+check("echtes Windows-Programm: PA_SchemaCAD.exe, kein python.exe, keine BAT", os.path.isfile(os.path.join(INST, "PA_SchemaCAD.exe"))
+      and not pyexe and not glob.glob(os.path.join(INST, "*.bat")) and not glob.glob(os.path.join(INST, "PA_SchemaCAD_v*.py")), pyexe[:3])
+check("laeuft in der EXE (kein installiertes Python)", getattr(sys, "frozen", False) and os.path.basename(sys.executable).lower() == "pa_schemacad.exe", sys.executable)
+import subprocess as _sp
+_t = os.path.join(OUT, "hallo.py"); open(_t, "w").write("import sys, OCP, vtkmodules\nprint('HALLO', sys.argv[1:])\n")
+_r = _sp.run([sys.executable, "-X", "utf8", _t, "a1"], capture_output=True, timeout=240)
+check("Hilfsprozess in der EXE (z. B. Inventor-Leser) mit Ausgabe", b"HALLO ['a1']" in _r.stdout, (_r.returncode, _r.stdout[-200:], _r.stderr[-300:]))
+main = sorted(glob.glob(os.path.join(PROG, "PA_SchemaCAD_v*.py")))[-1]
 sys.argv = [main]
 spec = importlib.util.spec_from_file_location("scmain", main); SC = importlib.util.module_from_spec(spec); spec.loader.exec_module(SC)
 from PySide6.QtWidgets import QApplication, QMessageBox, QDialog
@@ -34,7 +43,7 @@ def go():
         w = [x for x in app.topLevelWidgets() if isinstance(x, SC.SchemaCAD)][0]
         w.resize(1600, 950); pump(30)
         check("ein Fenster mit Konstruktion und Schaltplan", w.stack.count() == 2 and w.mode == "cad" and w.kern_ver, (w.stack.count(), w.mode, w.kern_ver))
-        check("Titel PA SchemaCAD", w.windowTitle().startswith("PA SchemaCAD 1."), w.windowTitle())
+        check("Titel PA SchemaCAD", w.windowTitle().startswith("PA SchemaCAD 2."), w.windowTitle())
         w.grab().save(os.path.join(OUT, "01_konstruktion.png"))
         from PySide6.QtCore import Qt as _Qt
         check("Schaltplan-Teil ist PA Schematic 4.16.2 (Stardraw, JSON, Einstellungen)", w.kern_ver == "4.16.2" and hasattr(w.sch, "sd_import")
@@ -126,7 +135,7 @@ def go():
             QFileDialog.getOpenFileName = gof
         check("Zeichnung / Grundriss in den Plan", w.mode == "sch" and len(w.sch.scene.items()) > n0, (n0, len(w.sch.scene.items())))
         # renew the Schematic part with an update file of PA Schematic
-        src = sorted(glob.glob(os.path.join(INST, "schematic", "PA_Schematic_v*.py")))[-1]
+        src = sorted(glob.glob(os.path.join(PROG, "schematic", "PA_Schematic_v*.py")))[-1]
         z = os.path.join(D, "PA_Schematic_v9.9.9.psupdate")
         with zipfile.ZipFile(z, "w") as zz:
             zz.writestr("PA_Schematic_v9.9.9.py", open(src, "rb").read().replace(b'VERSION = "', b'VERSION_ALT = "', 0))

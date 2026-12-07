@@ -1,0 +1,187 @@
+{
+ "format": "PA_CAD_Baugruppe",
+ "version": "3.0.0",
+ "comps": [
+  {
+   "id": 1,
+   "name": "Grundplatte:1",
+   "file": "/home/claude/PA_CAD/Beispiel/Grundplatte.pacad",
+   "T": [
+    1.0,
+    0,
+    0,
+    0,
+    0,
+    1.0,
+    0,
+    0,
+    0,
+    0,
+    1.0,
+    0
+   ],
+   "fixed": true,
+   "visible": true,
+   "color": 0,
+   "rel": "Grundplatte.pacad"
+  },
+  {
+   "id": 2,
+   "name": "Bolzen:1",
+   "file": "/home/claude/PA_CAD/Beispiel/Bolzen.pacad",
+   "T": [
+    1.0,
+    0.0,
+    0.0,
+    50.0,
+    0.0,
+    1.0,
+    0.0,
+    50.0,
+    0.0,
+    0.0,
+    1.0,
+    -40.0
+   ],
+   "fixed": false,
+   "visible": true,
+   "color": 1,
+   "rel": "Bolzen.pacad"
+  },
+  {
+   "id": 3,
+   "name": "Wandkonsole:1",
+   "file": "/home/claude/PA_CAD/Beispiel/Wandkonsole.pacad",
+   "T": [
+    0.0,
+    1.0,
+    -4.434254702003827e-19,
+    200.00000000000563,
+    -1.0,
+    0.0,
+    4.434254702003827e-19,
+    160.00157341422607,
+    4.434254702003827e-19,
+    4.434254702003827e-19,
+    1.0,
+    1.5402491652908589e-13
+   ],
+   "fixed": false,
+   "visible": true,
+   "color": 2,
+   "rel": "Wandkonsole.pacad"
+  }
+ ],
+ "cons": [
+  {
+   "t": "Einfuegen",
+   "a": {
+    "c": 1,
+    "kind": "circle",
+    "p": [
+     50.0,
+     50.0,
+     20.0
+    ],
+    "d": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "r": 10.0
+   },
+   "b": {
+    "c": 2,
+    "kind": "circle",
+    "p": [
+     0.0,
+     0.0,
+     60.0
+    ],
+    "d": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "r": 10.0
+   },
+   "val": 0.0,
+   "s": -1
+  },
+  {
+   "t": "Fluchtend",
+   "a": {
+    "c": 1,
+    "kind": "plane",
+    "p": [
+     100.7979320507408,
+     50.0,
+     0.0
+    ],
+    "d": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "b": {
+    "c": 3,
+    "kind": "plane",
+    "p": [
+     60.0,
+     4.0,
+     0.0
+    ],
+    "d": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "val": 0.0,
+   "s": 1
+  },
+  {
+   "t": "Passend",
+   "a": {
+    "c": 1,
+    "kind": "plane",
+    "p": [
+     200.0,
+     50.0,
+     10.0
+    ],
+    "d": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   "b": {
+    "c": 3,
+    "kind": "plane",
+    "p": [
+     60.0,
+     0.0,
+     80.20198479896203
+    ],
+    "d": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   },
+   "val": 0.0,
+   "s": 1,
+   "m": "pp"
+  }
+ ],
+ "meta": {
+  "benennung": "Halter komplett",
+  "zeichnungsnr": "BG-0001",
+  "werkstoff": "",
+  "bemerkung": ""
+ },
+ "drawing": null,
+ "next": 4
+}
