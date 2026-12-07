@@ -13633,8 +13633,8 @@ class ProjectsDialog(QDialog):
         if color:
             g.setForeground(0, QColor(color))
         g.setData(0, self.R_OK, False)
-        g.setFirstColumnSpanned(True)
         self.tree.addTopLevelItem(g)
+        g.setFirstColumnSpanned(True)
         return g
 
     def _fill(self, select=None, mf_load=False):
