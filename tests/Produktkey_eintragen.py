@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # PA SchemaCAD - Produktkey_eintragen.py
-# Version : 1.1.0
+# Version : 1.1.1
 # Author  : T. Pfeiffer
 # Copyright (c) 2026 T. Pfeiffer. Alle Rechte vorbehalten. Nutzung nur mit Lizenz von T. Pfeiffer (LIZENZ.txt).
 # Purpose : maker's tool - writes the product key for PY-SCHEMACAD into pacad_key.py (four swapped parts) and
@@ -20,7 +20,7 @@ import json
 import zipfile
 import hashlib
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 MAGIC = b"PFAKEY01"
 
 
@@ -217,7 +217,7 @@ def main():
     return 0
 
 
-# pacad_key.py of PA SchemaCAD 1.1.0 (placeholder key), used when neither update file nor program folder is there
+# pacad_key.py of PA SchemaCAD 1.1.1 (placeholder key), used when neither update file nor program folder is there
 VORLAGE = (
     "eNq1Wut200qW/u+nqClWDtJpWzgB0mBwZkwSGhoSQpJzGDon4yVbJVsdWfLSJRcI/Sr9p5+h//RZa37wQPMK8+1dVbJkh4SePiPW"
     "wlGptOvbl9q30j3R+bEjxmkQJZOeKIuw84RGWvdE/ze7QOxgII7GUzXztwc7oiPm/tgPhmfqyptf4enPKsujNBE98XvvkbeOkUFZ"
