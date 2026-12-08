@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-# PA SchemaCAD - PA_SchemaCAD_v2.0.0.py
-# Version : 2.0.0
+# PA SchemaCAD - PA_SchemaCAD_v2.0.1.py
+# Version : 2.0.1
 # Author  : T. Pfeiffer
 # Copyright (c) 2026 T. Pfeiffer. Alle Rechte vorbehalten. Nutzung nur mit Lizenz von T. Pfeiffer (LIZENZ.txt).
 # Purpose : ONE program from PA CAD and PA Schematic. Both run complete in one window:
@@ -22,6 +22,10 @@
 #           v2.0.0: real Windows program - the setup installs PA_SchemaCAD.exe with everything inside,
 #                   no Python and no other software needed on the PC; project lists with the group
 #                   "Media Flow-Projekte" (schemacad_mf.py): open a Media Flow project and work in it
+#           v2.0.1: crash protection: after a crash (and after a normal end, if wanted) the program asks whether to
+#                   continue at the same place, with the unsaved changes (schemacad_session.py); window layouts are
+#                   restored with a crash marker (Konstruktion) and the Schaltplan part keeps its own layout in
+#                   PA SchemaCAD (no longer the one of the single PA Schematic); native crashes go to absturz.log
 # Start   : PA_SchemaCAD.exe [file]   (development: python PA_SchemaCAD_Start.py [file])
 import os
 import re
@@ -33,7 +37,7 @@ import zipfile
 import tempfile
 import importlib.util
 
-VERSION = "2.0.0"
+VERSION = "2.0.1"
 APP = "PA SchemaCAD"
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.environ.setdefault("PA_CAD_VERSION", VERSION)
@@ -43,7 +47,7 @@ _pl = os.path.join(HERE, "pylib")                  # pdf reader, openpyxl, pypdf
 if os.path.isdir(_pl) and _pl not in sys.path:
     sys.path.append(_pl)
 
-from PySide6.QtCore import Qt, QTimer, QRectF
+from PySide6.QtCore import Qt, QTimer, QRectF, QSettings
 from PySide6.QtGui import QPixmap, QPainter, QColor, QFont, QIcon, QAction, QKeySequence
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QStackedWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel,
                                QSplashScreen, QMessageBox, QFileDialog, QDialog, QFrame, QSizePolicy)
@@ -197,8 +201,32 @@ class KernUpdate(QDialog):
         return True
 
 
+class _SchSettings(QSettings):
+    """settings of the Schaltplan part: everything shared with PA Schematic (Media Flow, library, options),
+    but the window layout of its own - the layout of the single PA Schematic (a window of its own) does not fit
+    into PA SchemaCAD, and Qt aborts hard on Windows when a layout does not fit (2.0.1)"""
+    PRE = ("layout/", "layouts/", "geometry", "state", "windowState")
+
+    def _k(self, key):
+        key = str(key)
+        return "schemacad_" + key if key.startswith(self.PRE) else key
+
+    def value(self, key, *a, **k):
+        return super().value(self._k(key), *a, **k)
+
+    def setValue(self, key, val):
+        return super().setValue(self._k(key), val)
+
+    def remove(self, key):
+        return super().remove(self._k(key))
+
+    def contains(self, key):
+        return super().contains(self._k(key))
+
+
 def prepare_schematic(M):
     """PA Schematic inside PA SchemaCAD: one update, one licence, one start picture"""
+    M.QSettings = _SchSettings
     M.UpdateDialog = KernUpdate
     M.Main.manual = lambda self: open_handbook(self)
     for n in ("upd_appdir",):
@@ -312,6 +340,8 @@ class SchemaCAD(QMainWindow):
         self.lib.take_panel()
         import schemacad_mf as MFP                    # v2.0.0: Media Flow-Projekte in the project lists
         self.mfp = MFP.install(self)
+        import schemacad_session as SES               # v2.0.1: continue at the same place after a crash
+        self.session = SES.Session(self)
         self.resize(1500, 950)
 
     # ---- workspaces
@@ -336,6 +366,8 @@ class SchemaCAD(QMainWindow):
         if m == self.mode:
             return
         self.mode = m
+        if getattr(self, "session", None) is not None:
+            QTimer.singleShot(500, self.session.save)
         if self.lib is not None:                      # the library panel of the Schematic part goes along
             self.lib.take_panel() if m == "cad" else self.lib.give_back()
             if m == "cad":
@@ -515,6 +547,8 @@ class SchemaCAD(QMainWindow):
         sch.ask_save = lambda: True                   # already answered above
         cad.close()
         sch.close()
+        if getattr(self, "session", None) is not None:
+            self.session.end()
         try:
             cad.settings.setValue("schemacad/geo", self.saveGeometry())
         except Exception:
@@ -594,7 +628,12 @@ def main():
 
     def ask_project():
         try:
-            if not with_file and not auto and C.PRJ.ask_at_start():
+            resumed = False
+            if not with_file and not auto:
+                resumed = w.session.ask()             # 2.0.1: continue at the same place?
+            else:
+                w.session.ready = True
+            if not resumed and not with_file and not auto and C.PRJ.ask_at_start():
                 if C.PJ.StartProjectDialog(w.cad).exec() == QDialog.Accepted:
                     w.cad.statusBar().showMessage("Projekt: %s" % C.PRJ.name(), 8000)
                 w.cad.update_title()
@@ -617,7 +656,27 @@ def main():
     w.cad._set_doc(d)
     if with_file:
         QTimer.singleShot(300, lambda: w.open_any(sys.argv[1]))
-    sys.exit(app.exec())
+    rc = app.exec()
+    # 2.0.1: everything is saved now (closeEvent) - end the process without unloading Qt / VTK / OpenCascade one by
+    # one: their DLLs can fault while being unloaded at the very end, which Windows reports as a crash
+    try:
+        QSettings("PA_SchemaCAD", "Sitzung").sync()
+        w.cad.settings.sync()
+        w.sch.set.sync()
+    except Exception:
+        pass
+    try:
+        sys.stdout.flush()
+        sys.stderr.flush()
+    except Exception:
+        pass
+    if os.name == "nt" and not os.environ.get("PA_SC_NORMAL_EXIT"):
+        try:
+            import ctypes
+            ctypes.windll.kernel32.TerminateProcess(ctypes.windll.kernel32.GetCurrentProcess(), int(rc) & 0xFFFFFFFF)
+        except Exception:
+            pass
+    sys.exit(rc)
 
 
 if __name__ == "__main__":

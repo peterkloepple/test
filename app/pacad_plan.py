@@ -513,7 +513,27 @@ class PlanWindow(QMainWindow):
         if self.to_drawing is None:
             QMessageBox.information(self, "PA CAD", "Der Zeichnungseditor ist hier nicht verfügbar.")
             return None
-        return self.to_drawing(self.path, self.cb_lay.currentData() or "Model")
+        cur = self.cb_lay.currentData() or "Model"
+        try:                                        # SchemaCAD 2.0.1: several sheets -> all of them or this one
+            import pacad_drawing_ui as DRU
+            sheets = DRU.DrawingDialog.plan_sheets(self.ddoc)
+        except Exception:
+            sheets = [cur]
+        if len(sheets) > 1:
+            mb = QMessageBox(self)
+            mb.setWindowTitle("Als Zeichnung")
+            mb.setText("Die Zeichnung hat %d Blätter. Alle Blätter übernehmen (jedes Blatt eine Seite) oder nur das angezeigte Blatt '%s'?"
+                       % (len(sheets), cur))
+            b_all = mb.addButton("Alle %d Blätter" % len(sheets), QMessageBox.AcceptRole)
+            b_one = mb.addButton("Nur dieses Blatt", QMessageBox.ActionRole)
+            mb.addButton("Abbrechen", QMessageBox.RejectRole)
+            mb.setDefaultButton(b_all)
+            mb.exec()
+            if mb.clickedButton() is b_all:
+                return self.to_drawing(self.path, "*")
+            if mb.clickedButton() is not b_one:
+                return None
+        return self.to_drawing(self.path, cur)
 
     def info(self):
         d = self.ddoc

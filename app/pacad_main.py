@@ -3780,8 +3780,22 @@ class MainWindow(QMainWindow):
         g, s = self.settings.value("geometry"), self.settings.value("state")
         if g is not None:
             self.restoreGeometry(g)
+        if self.settings.value("state_restoring", "0") == "1":
+            # SchemaCAD 2.0.1: the last start ended while restoring the window layout (Qt aborts hard on Windows
+            # when an old layout does not match the windows) - this time the basic layout, then saved anew
+            self.settings.remove("state")
+            s = None
+            self.settings.setValue("state_restoring", "0")
+            self._layout_note = "Die letzte Fensteraufteilung ließ sich nicht wiederherstellen - die Fenster stehen in der Grundaufteilung."
         if s is not None and int(self.settings.value("state_ver", 0) or 0) == STATE_VER:
-            self.restoreState(s, STATE_VER)
+            self.settings.setValue("state_restoring", "1")
+            self.settings.sync()
+            try:
+                self.restoreState(s, STATE_VER)
+            except Exception:
+                pass
+            self.settings.setValue("state_restoring", "0")
+            self.settings.sync()
         self.update_title()
 
     def dsettings(self):
@@ -5802,6 +5816,16 @@ class MainWindow(QMainWindow):
                     notes = list(info["notes"])
                     if got is not None and got[1]:
                         notes.append(got[1])
+                    # SchemaCAD 2.0.1: a DWG with several sheets (layouts) opens as a drawing with all its sheets
+                    sheets = DRU.DrawingDialog.plan_sheets(ddoc)
+                    if len(sheets) > 1 and self._ask_all_sheets(path, sheets):
+                        self._add_recent(path)
+                        try:
+                            _PLAN_DOCS[(os.path.normpath(os.path.abspath(path)), os.path.getmtime(path))] = ddoc
+                        except OSError:
+                            pass
+                        self._plan_to_drawing(path, "*")
+                        return True
                     self.open_plan(path, ddoc, notes=notes)
                 if got is not None and got[0]:
                     self.raise_()
@@ -6002,16 +6026,38 @@ class MainWindow(QMainWindow):
         return pw
 
     def _plan_to_drawing(self, path, layout, run=True):
-        """v7.2.0: the sheet shown in the plan viewer becomes a view in a new drawing"""
+        """v7.2.0: the sheet shown in the plan viewer becomes a view in a new drawing
+        (SchemaCAD 2.0.1: layout '*' = all sheets of the DWG, one sheet of the drawing each)"""
         d = self.new_drawing(run=False)
         if d is None:
             return None
-        if d.insert_plan(path, layout) is None:
+        if layout == "*":
+            if not d.insert_plan_all(path):
+                d.reject()
+                return None
+        elif d.insert_plan(path, layout) is None:
             d.reject()
             return None
         if run:
             d.exec()
         return d
+
+    ALL_SHEETS = None                                   # tests: True / False = answer without asking
+
+    def _ask_all_sheets(self, path, sheets):
+        if self.ALL_SHEETS is not None:
+            return self.ALL_SHEETS
+        mb = QMessageBox(self)
+        mb.setWindowTitle(APP)
+        mb.setIcon(QMessageBox.Question)
+        mb.setText("'%s' hat %d Blätter:\n%s%s\n\nAls Zeichnung mit allen %d Blättern öffnen (jedes Blatt eine Seite, mit Rahmen, "
+                   "Schriftfeld und Layern) oder im Plan-Betrachter ansehen?"
+                   % (os.path.basename(path), len(sheets), ", ".join(sheets[:12]), " ..." if len(sheets) > 12 else "", len(sheets)))
+        b_all = mb.addButton("Zeichnung mit allen Blättern", QMessageBox.AcceptRole)
+        mb.addButton("Plan-Betrachter", QMessageBox.RejectRole)
+        mb.setDefaultButton(b_all)
+        mb.exec()
+        return mb.clickedButton() is b_all
 
     def _plan_to_sketch(self, path, ents):
         if not self.maybe_save():

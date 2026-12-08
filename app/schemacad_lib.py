@@ -21,7 +21,7 @@ from PySide6.QtGui import QDrag, QFont, QBrush, QColor
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLineEdit, QTreeWidget, QTreeWidgetItem, QPushButton,
                                QDockWidget, QTabWidget, QMenu, QMessageBox, QInputDialog, QApplication, QLabel)
 
-VERSION = "2.0.0"
+VERSION = "2.0.1"
 ROLE_KIND = Qt.UserRole + 1          # "prof", "mat", "stamp", "part", "section"
 ROLE_DATA = Qt.UserRole + 2
 
@@ -453,10 +453,14 @@ def install(shell):
                     "Rand zwischen den Fenstern ziehen = Breite ändern, Rechtsklick Titelleiste = Menü")
     try:                                              # layout of the last session again, now with the library
         s = cad.settings.value("state")
-        if s is not None:
+        if s is not None and int(cad.settings.value("state_ver", 0) or 0) == C.STATE_VER:
+            cad.settings.setValue("state_restoring", "1")     # 2.0.1: crash marker, see pacad_main
+            cad.settings.sync()
             cad.restoreState(s, C.STATE_VER)
+            cad.settings.setValue("state_restoring", "0")
+            cad.settings.sync()
     except Exception:
-        pass
+        cad.settings.setValue("state_restoring", "0")
     # library panel: double click in the Konstruktion area -> device into the plan
     sch = shell.sch
     if getattr(sch, "tree", None) is not None:

@@ -54,19 +54,19 @@ jobs:
       - name: Produkt-Key - Werkzeug und Setup mit Schluessel
         shell: cmd
         run: |
-          set S=setup_sc\out\PA_SchemaCAD_Setup_v2.0.0.exe
+          set S=setup_sc\out\PA_SchemaCAD_Setup_v2.0.1.exe
           mkdir kt\Entwicklung
           python -m pip install -q pyinstaller
           python -m PyInstaller --onefile --console --name Produktkey_eintragen --distpath out --workpath build_pk --specpath build_pk tests\Produktkey_eintragen.py > out\pyinstaller.txt 2>&1
           copy out\Produktkey_eintragen.exe kt\Entwicklung\
           copy tests\Produktkey_eintragen.bat kt\Entwicklung\
-          copy %S% kt\PA_SchemaCAD_Setup_v2.0.0.exe
+          copy %S% kt\PA_SchemaCAD_Setup_v2.0.1.exe
           cmd /c "set PATH=& echo.| kt\Entwicklung\Produktkey_eintragen.bat 1111111111111111aaaaaaaaaaaaaaaa2222222222222222bbbbbbbbbbbbbbbb" > out\key.txt 2>&1
-          start /wait "" kt\PA_SchemaCAD_Setup_v2.0.0.exe /S /D=C:\kt_inst
+          start /wait "" kt\PA_SchemaCAD_Setup_v2.0.1.exe /S /D=C:\kt_inst
           python tests\key_check.py C:\kt_inst\pacad_key.py 1111111111111111aaaaaaaaaaaaaaaa2222222222222222bbbbbbbbbbbbbbbb >> out\key.txt 2>&1
           kt\Entwicklung\Produktkey_eintragen.exe 3333333333333333cccccccccccccccc4444444444444444dddddddddddddddd --ohne-pause >> out\key.txt 2>&1
           python tests\key_check.py C:\kt_inst\pacad_key.py 3333333333333333cccccccccccccccc4444444444444444dddddddddddddddd >> out\key.txt 2>&1
-          start /wait "" kt\PA_SchemaCAD_Setup_v2.0.0.exe /S /D=C:\kt_inst2
+          start /wait "" kt\PA_SchemaCAD_Setup_v2.0.1.exe /S /D=C:\kt_inst2
           python tests\key_check.py C:\kt_inst2\pacad_key.py 3333333333333333cccccccccccccccc4444444444444444dddddddddddddddd >> out\key.txt 2>&1
           dir C:\kt_inst >> out\key.txt
           type out\key.txt
@@ -113,7 +113,7 @@ jobs:
           Get-Content out\err.txt -Tail 30
           (Get-Item $exe).VersionInfo | Format-List FileVersion, ProductName, CompanyName | Out-File -Append out\start.txt
           "{0:N0} MB installiert" -f ((Get-ChildItem "$env:LOCALAPPDATA\Programs\PA SchemaCAD" -Recurse | Measure-Object Length -Sum).Sum / 1MB) | Out-File -Append out\start.txt
-          (Get-Item setup_sc\out\PA_SchemaCAD_Setup_v2.0.0.exe).Length / 1MB | Out-File -Append out\start.txt
+          (Get-Item setup_sc\out\PA_SchemaCAD_Setup_v2.0.1.exe).Length / 1MB | Out-File -Append out\start.txt
       - name: Ergebnis ablegen
         if: always()
         shell: bash
@@ -122,6 +122,6 @@ jobs:
           mkdir res && cd res && git init -q -b schemacad-exe-results && git remote add origin "$URL"
           cp -r ../out/* . 2>/dev/null || echo "kein out" > log.txt
           rm -rf daten
-          mkdir -p setup && [ -f ../setup_sc/out/PA_SchemaCAD_Setup_v2.0.0.exe ] && split -b 90m ../setup_sc/out/PA_SchemaCAD_Setup_v2.0.0.exe setup/setup.part_ || true
+          mkdir -p setup && [ -f ../setup_sc/out/PA_SchemaCAD_Setup_v2.0.1.exe ] && split -b 90m ../setup_sc/out/PA_SchemaCAD_Setup_v2.0.1.exe setup/setup.part_ || true
           git config user.name "T. Pfeiffer"; git config user.email "noreply@github.com"
           git add -A && git commit -q -m "EXE-Test ${GITHUB_SHA::7}" && git push -q -f origin schemacad-exe-results

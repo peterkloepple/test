@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (QWidget, QDialog, QVBoxLayout, QHBoxLayout, QTool
                                QLabel, QPushButton, QComboBox, QCheckBox, QGroupBox,
                                QFormLayout, QLineEdit, QFileDialog, QMessageBox,
                                QInputDialog, QDialogButtonBox, QDoubleSpinBox, QScrollArea,
-                               QMenu, QApplication, QToolButton, QGridLayout, QRadioButton, QWidgetAction, QAbstractItemView, QPlainTextEdit, QTableWidget, QTableWidgetItem, QListWidget, QListWidgetItem, QSpinBox)
+                               QMenu, QApplication, QToolButton, QGridLayout, QRadioButton, QWidgetAction, QAbstractItemView, QPlainTextEdit, QTableWidget, QTableWidgetItem, QListWidget, QListWidgetItem, QSpinBox, QProgressDialog)
 
 import pacad_drawing as DR
 import pacad_drawing_x as DX
@@ -1887,9 +1887,11 @@ class DrawingDialog(QDialog):
                       plain("Ausrichtung wiederherstellen", lambda: self._align_sel(False), "Gewählte Ansicht wieder an der Vorderansicht ausrichten")]
         group("Ansichten", [a, self.act_model, None, "secview", "auxview", "detail", None] + rot_acts + [None] + align_acts + [None, "brk", "crop", "bo"],
               "Ansichten hinzufügen, Detail, Unterbrechung, Zuschnitt, Ausbruch, Modell aus Datei")
+        self.act_plan_all = plain("DWG / DXF mit allen Blättern öffnen ...", lambda: self.insert_plan_all(),
+                                  "Jedes Blatt (Layout) der DWG wird ein Blatt dieser Zeichnung - auch 20, 30 Blätter")
         self.act_plan = plain("DWG / DXF einfügen ...", lambda: self.insert_plan(),
                               "Eine DWG- oder DXF-Zeichnung als Ansicht aufs Blatt holen - verschieben, Maßstab ändern, mit Maß und Text ergänzen")
-        group("DWG", [self.act_plan,
+        group("DWG", [self.act_plan_all, self.act_plan,
                       plain("Plan aus PA Schematic einfügen ...", self.insert_schematic,
                             "Blockschaltbild, Rack, Elektroplan aus PA Schematic (auch EasySchematic, Stardraw, Q-SYS) - so wie PA Schematic "
                             "ihn zeigt, in einzelnen Elementen: ändern, verschieben, messen"),
@@ -2221,13 +2223,18 @@ class DrawingDialog(QDialog):
                 break
         own = layout != "Model" and self.shape is None and not st["views"] and st.get("fmt")     # v7.3.0: sheet with its own title block
         ms_sheet = bool(not own and layout == "Model" and self.shape is None and not st["views"] and DR.plan_is_sheet(g) and DR.plan_sheet_fit(g))
-        if (own or ms_sheet) and self.ASK_OWN:      # v7.4.3: ask before the title block of the drawing replaces the one of PA CAD
+        own_all = getattr(self, "_own_all", None)  # SchemaCAD 2.0.1: one answer for all sheets of a DWG
+        if (own or ms_sheet) and own_all is False:
+            own, ms_sheet = False, False
+        elif (own or ms_sheet) and self.ASK_OWN and own_all is None:      # v7.4.3: ask before the title block of the drawing replaces the one of PA CAD
             r = QMessageBox.question(self, "DWG in Zeichnung öffnen",
                                      "Die Zeichnung '%s' bringt ihr eigenes Blatt mit Rahmen und Schriftfeld mit.\n\n"
                                      "Soll das Schriftfeld der Zeichnung das Schriftfeld von PA CAD ersetzen?\n\n"
                                      "Ja: Die Zeichnung wird komplett übernommen - ihr Blatt, ihr Rahmen, ihr Schriftfeld, in einzelnen Elementen.\n"
                                      "Nein: Die Zeichnung kommt als Ansicht auf ein Blatt mit dem Schriftfeld von PA CAD." % os.path.splitext(os.path.basename(path))[0],
                                      QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes)
+            if getattr(self, "_multi", False):
+                self._own_all = r == QMessageBox.Yes
             if r != QMessageBox.Yes:
                 own, ms_sheet = False, False
         if own:
@@ -2316,6 +2323,74 @@ class DrawingDialog(QDialog):
                       % (stem, layout, DR.fmt_scale(scale)))
         return v
 
+    @staticmethod
+    def plan_sheets(ddoc):
+        """sheets (paper space layouts) of a DWG / DXF in tab order that carry a drawing; none -> the model space"""
+        try:
+            names = list(ddoc.layouts.names_in_taborder())
+        except Exception:
+            names = [l.name for l in ddoc.layouts]
+        cnt = dict(DR.plan_layouts(ddoc))
+        out = [n for n in names if n != "Model" and cnt.get(n, 0) > 1]
+        return out or ["Model"]
+
+    def insert_plan_all(self, path=None):
+        """SchemaCAD 2.0.1: a DWG / DXF with ALL its sheets - every layout becomes a sheet of this drawing"""
+        if not path:
+            path, _ = QFileDialog.getOpenFileName(self, "DWG / DXF mit allen Blättern öffnen", PJ.PRJ.start_dir("zng"),
+                                                  "Zeichnungen (*.dwg *.dxf *.pacadplan);;Alle Dateien (*)")
+        if not path:
+            return 0
+        path = os.path.normpath(os.path.abspath(path))
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            ddoc = DR.PLAN_LOADER(path)
+            lays = self.plan_sheets(ddoc)
+        except Exception as e:
+            QApplication.restoreOverrideCursor()
+            QMessageBox.warning(self, "DWG / DXF", "Die Zeichnung ließ sich nicht lesen:\n%s" % e)
+            return 0
+        QApplication.restoreOverrideCursor()
+        if self.state.get("views") or self.shape is not None:      # sheet in use: the DWG starts on a new sheet
+            self.add_sheet()
+        first = self.cur
+        prog = QProgressDialog("Blätter werden übernommen ...", "Abbrechen", 0, len(lays), self) if len(lays) > 2 else None
+        if prog is not None:
+            prog.setWindowTitle("DWG mit %d Blättern" % len(lays))
+            prog.setWindowModality(Qt.WindowModal)
+            prog.setMinimumDuration(0)
+        self._multi, self._own_all = True, None
+        done, bad = 0, []
+        try:
+            for i, L in enumerate(lays):
+                if prog is not None:
+                    prog.setValue(i)
+                    prog.setLabelText("Blatt %d von %d: %s" % (i + 1, len(lays), L))
+                    QApplication.processEvents()
+                    if prog.wasCanceled():
+                        break
+                if done:
+                    self.add_sheet()
+                self.state["name"] = "" if L == "Model" else L
+                try:
+                    v = self.insert_plan(path, L)
+                except Exception as e:
+                    v = None
+                    bad.append("%s: %s" % (L, e))
+                if v is None and L not in [b.split(":")[0] for b in bad]:
+                    bad.append(L)
+                done += 1
+        finally:
+            self._multi, self._own_all = False, None
+            if prog is not None:
+                prog.setValue(len(lays))
+        self._fill_sheets()
+        self.goto_sheet(first)
+        stem = os.path.splitext(os.path.basename(path))[0]
+        self.hint("'%s': %d Blätter übernommen - Blatt wechseln mit der Auswahl 'Blatt' links (Name des Blatts aus der DWG steht dabei)." % (stem, done)
+                  + ((" Nicht übernommen: " + ", ".join(bad)) if bad else ""))
+        return done
+
     def save_zng(self, ask=False, path=None):
         """save the drawing as its own file (*.pacadzng)"""
         self._to_doc()
@@ -2364,7 +2439,8 @@ class DrawingDialog(QDialog):
         self.cb_sheet.blockSignals(True)
         self.cb_sheet.clear()
         for i, st in enumerate(self.sheets):
-            self.cb_sheet.addItem("%d / %d  (%s)" % (i + 1, len(self.sheets), st.get("fmt", "")))
+            nm = st.get("name") or ""                # SchemaCAD 2.0.1: name of the sheet (e.g. layout of a DWG)
+            self.cb_sheet.addItem("%d / %d  %s(%s)" % (i + 1, len(self.sheets), (nm + "  ") if nm else "", st.get("fmt", "")))
         self.cb_sheet.setCurrentIndex(self.cur)
         self.cb_sheet.blockSignals(False)
 

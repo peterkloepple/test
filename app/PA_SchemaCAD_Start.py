@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # ==========================================================================
 # PA SchemaCAD - Starter
-# Version : 2.0.0
+# Version : 2.0.1
 # Autor   : T. Pfeiffer
 # Copyright (c) 2026 T. Pfeiffer. Alle Rechte vorbehalten. Nutzung nur mit Lizenz von T. Pfeiffer (LIZENZ.txt).
 # Diese Datei wird zur EXE (PA_SchemaCAD.exe, PA_SchemaCAD_EXE_bauen.bat) und wird auch
@@ -16,6 +16,7 @@
 #         - the product key pacad_key.py next to the EXE counts (written by the setup / Produktkey tool)
 #         - "PA_SchemaCAD.exe some_script.py args" runs a script inside the EXE (helper processes of the
 #           program, e.g. reading Inventor files in a separate process; automatic tests)
+# v2.0.1: hard crashes (Qt, VTK, OpenCascade) are written to Dokumente\PA SchemaCAD\Programm\absturz.log
 # ==========================================================================
 import os
 import sys
@@ -26,7 +27,7 @@ import traceback
 import importlib.abc
 import importlib.util
 
-STARTER_VERSION = "2.0.0"
+STARTER_VERSION = "2.0.1"
 
 if False:  # noqa - only for PyInstaller: collect everything the program needs
     import pacad_model, pacad_sketch, pacad_sketch_ui, pacad_drawing, pacad_drawing_ui  # noqa
@@ -265,9 +266,30 @@ def run_script(argv):
     runpy.run_path(script, run_name="__main__")
 
 
+_CRASH_FH = None
+
+
+def crash_log():
+    """write hard crashes (access violation in Qt / VTK / OpenCascade ...) with the Python stack to absturz.log"""
+    global _CRASH_FH
+    try:
+        import faulthandler
+        h, _U = home_dir()
+        p = os.path.join(h, "absturz.log")
+        if os.path.isfile(p) and os.path.getsize(p) > 2000000:
+            os.replace(p, p + ".alt")
+        _CRASH_FH = open(p, "a", encoding="utf-8")
+        _CRASH_FH.write("\n==== Start %s  Starter %s ====\n" % (time.strftime("%d.%m.%Y %H:%M:%S"), STARTER_VERSION))
+        _CRASH_FH.flush()
+        faulthandler.enable(file=_CRASH_FH, all_threads=True)
+    except Exception:
+        pass
+
+
 def main():
     std_streams()
     setup_dirs()
+    crash_log()
     rest = [x for x in sys.argv[1:]]
     while rest and rest[0] in ("-u", "-B", "-E", "-I"):
         rest = rest[1:]

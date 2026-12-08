@@ -156,6 +156,41 @@ def go():
             if v == "9.9.9": os.remove(p)
         check("Update-Fenster PA SchemaCAD (*.pscupdate)", C.UPD.EXT == ".pscupdate" and C.UPD.FORMAT == "PA-SchemaCAD-Update")
         w.show_mode("cad"); pump(10)
+        # 2.0.1: crash protection - state is written, copies of unsaved work
+        w.session.ready = True
+        w.cad.mark_dirty(True)
+        w.session.save()
+        import json as _j
+        st_ = _j.load(open(os.path.join(os.path.expanduser("~"), "Documents", "PA SchemaCAD", "Programm", "sitzung.json"), encoding="utf-8"))
+        check("Absturzschutz: Sitzung mit Kopie der ungespeicherten Arbeit", not st_["sauber"] and st_["cad"].get("kopie") and os.path.isfile(st_["cad"]["kopie"]), st_.get("cad"))
+        w.cad.mark_dirty(False)
+        # 2.0.1: DWG / DXF with several sheets -> drawing with all sheets
+        import ezdxf as _ez
+        dd = _ez.new("R2010")
+        for i_ in range(6):
+            dd.modelspace().add_lwpolyline([(i_ * 1000, 0), (i_ * 1000 + 800, 0), (i_ * 1000 + 800, 500), (i_ * 1000, 500)], close=True)
+            nm_ = "Blatt %02d" % (i_ + 1)
+            if i_ == 0:
+                dd.layouts.rename("Layout1", nm_)
+            lay_ = dd.layouts.get(nm_) if i_ == 0 else dd.layouts.new(nm_)
+            lay_.add_lwpolyline([(0, 0), (420, 0), (420, 297), (0, 297)], close=True)
+            lay_.add_text("Zeichnung %d" % (i_ + 1), dxfattribs={"height": 5}).set_placement((250, 20))
+            lay_.add_viewport(center=(200, 160), size=(360, 220), view_center_point=(i_ * 1000 + 400, 250), view_height=600)
+        p6 = os.path.join(D, "sechs_blaetter.dxf"); dd.saveas(p6)
+        got_ = []
+        _ex = C.DRU.DrawingDialog.exec
+        C.DRU.DrawingDialog.exec = lambda self_: got_.append(self_) or 0
+        C.MainWindow.ALL_SHEETS = True
+        try:
+            w.cad.open_path(p6); pump(20)
+        finally:
+            C.DRU.DrawingDialog.exec = _ex
+            C.MainWindow.ALL_SHEETS = None
+        dz = got_[0] if got_ else None
+        check("DWG/DXF mit 6 Blaettern -> Zeichnung mit 6 Blaettern und Namen", dz is not None and len(dz.sheets) == 6 and
+              "Blatt 04" in dz.cb_sheet.itemText(3), [dz.cb_sheet.itemText(i_) for i_ in range(dz.cb_sheet.count())] if dz else None)
+        if dz is not None:
+            dz.goto_sheet(3); pump(5); dz.grab().save(os.path.join(OUT, "09_dwg_blatt4.png")); dz.reject()
     except Exception:
         BAD.append("Ablauf"); print("FAIL Ablauf\n" + traceback.format_exc()[-2500:], flush=True)
     print("ERGEBNIS:", ("FEHLER: %s" % BAD) if BAD else "ALLES IN ORDNUNG", "| Meldungen:", MSGS[:6], flush=True)
