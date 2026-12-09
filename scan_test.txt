@@ -1,0 +1,18 @@
+ok   Scanner-Faehigkeiten lesen  EPSON WF-7830 Series, Quellen ['Platen', 'Feeder', 'FeederDuplex'], Regler ['Brightness', 'Contrast', 'Sharpen', 'Threshold', 'CompressionFactor']
+ok   Scannerstatus
+ok   Scan vom Einzug (3 Seiten)  ['C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\tmpsu_ozxre\\Test.pdf', 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\tmpsu_ozxre\\Test_002.pdf', 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\tmpsu_ozxre\\Test_003.pdf']
+ok   Einstellungen im Auftrag
+ok   drei Seiten zu einer PDF (pypdf)
+ok   Scan vom Vorlagenglas (1 Seite)  ['C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\tmpsu_ozxre\\Foto.jpg']
+ok   Web Config Admin-Anmeldung  Admin angemeldet (127.0.0.1:8080/PRESENTATION/ADVANCED/PASSWORD/SET)
+ok   Scan-Seiten gefunden  [('http://127.0.0.1:8080/PRESENTATION/ADVANCED/NWS_SCAN/TOP', 'Network Scan'), ('http://127.0.0.1:8080/PRESENTATION/ADVANCED/CONTACT/TOP', 'Contacts')]
+ok   Einstellung geschrieben  {'wsd': '0', 'name': 'STUDIO-SCAN', 'dcp': 'on'}
+ok   Scan-Ordner  C:\Users\runneradmin\Documents\Studio Control App\Scans
+ok   Druck-Faehigkeiten (IPP)  OK
+ok   Testseite mit Einstellungen gedruckt  OK
+ok   Druck-Seiten in der Web Config  [('http://127.0.0.1:8080/PRESENTATION/ADVANCED/PAPER_SOURCE/TOP', 'Paper Source Settings'), ('http://127.0.0.1:8080/PRESENTATION/ADVANCED/POWER/TOP', 'Power Save')]
+ok   PIN aus dem Setup als Hash
+ok   PIN richtig
+ok   PIN falsch abgewiesen
+ok   iPhone-App im Programm  ('1.5.0', 26)
+ok   iPhone-App von GitHub holen  Schon aktuell: iPhone-App 1.5.0 (Build 26).
