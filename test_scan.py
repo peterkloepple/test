@@ -56,6 +56,9 @@ m._base_dir = lambda: dst
 C("PIN aus dem Setup als Hash", m.pin_is_set() and not os.path.exists(os.path.join(dst, "geraete_pin_neu.txt")) and "246810" not in open(os.path.join(dst, "geraete_pin.json")).read())
 C("PIN richtig", m.pin_check("246810")[0])
 C("PIN falsch abgewiesen", not m.pin_check("123456")[0])
+# v1.20.0: iPhone-App
+pk = m.ios_package(); C("iPhone-App im Programm", pk is not None and pk["version"] == "1.5.0", pk and (pk["version"], pk["build"]))
+ok, msg = m.ios_fetch_github(); C("iPhone-App von GitHub holen", ok, msg)
 open(os.path.join(out, "scan_test.txt"), "w").write("\n".join(res))
 print("\n".join(res))
 sys.exit(1 if any(x.startswith("FAIL") for x in res) else 0)
