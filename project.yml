@@ -1,5 +1,5 @@
 # ===========================================================================
-#  project.yml - PA Lizenz iOS v1.0.0  (XcodeGen)
+#  project.yml - PA Lizenz iOS v2.0.0  (XcodeGen)
 #  Autor: T. Pfeiffer
 #  Wird im GitHub-Workflow zu PALizenz.xcodeproj umgewandelt.
 # ===========================================================================
@@ -35,6 +35,11 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         NSFaceIDUsageDescription: "PA Lizenz entsperrt sich mit Face ID, damit niemand sonst Lizenzen ausstellen kann."
+        NSCameraUsageDescription: "Die Kamera liest den QR-Code vom Keygen am PC, um iPhone und PC zu verbinden."
+        NSLocalNetworkUsageDescription: "PA Lizenz gleicht Kunden und Lizenzen mit dem Keygen auf deinem PC im eigenen WLAN ab."
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSAllowsArbitraryLoads: true
         LSApplicationQueriesSchemes:
           - sidestore
           - altstore
@@ -43,8 +48,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.tpfeiffer.palizenz
         PRODUCT_NAME: PALizenz
-        MARKETING_VERSION: "1.0.0"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "2.0.0"
+        CURRENT_PROJECT_VERSION: "3"
         SWIFT_VERSION: "5.0"
         SWIFT_STRICT_CONCURRENCY: minimal
         TARGETED_DEVICE_FAMILY: "1,2"

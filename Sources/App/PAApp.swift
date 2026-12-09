@@ -1,20 +1,21 @@
 // ===========================================================================
-//  PAApp.swift - PA Lizenz iOS v1.0.0
+//  PAApp.swift - PA Lizenz iOS v2.0.0
 //  Autor: T. Pfeiffer
 //  Copyright (c) 2026 T. Pfeiffer. Alle Rechte vorbehalten.
 //
 //  Schluesselprogramm des Pfeiffer-Lizenzsystems fuer das iPhone:
-//  Lizenzschluessel ausstellen und pruefen, Produkt-Keys anzeigen, Verlauf.
+//  v2.0.0: alles wie Keygen 2.0 am PC (Uebersicht, Kunden, Lizenzen, Verlaengern,
+//  Mailtext) und Abgleich mit dem PC ueber das eigene WLAN (Sync.swift, Views2.swift).
 //  Gleiche Rechnung und gleicher Master-Schluessel wie Pfeiffer_Lizenz_Keygen am PC.
 //  Startargumente (nur fuer Test und Bildschirmfotos im Simulator):
 //    -demo            Test-Master-Schluessel, keine Keychain, keine Sperre, Beispieldaten
-//    -page NAME       erzeugen | ergebnis | pruefen | verlauf | info | start | sperre | einrichten
+//    -page NAME       uebersicht | neu | lizenzen | kunden | pruefen | info | hilfe | start | sperre | einrichten
 // ===========================================================================
 import SwiftUI
 import UIKit
 import LocalAuthentication
 
-let APP_VERSION: String = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.0.0"
+let APP_VERSION: String = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "2.0.0"
 let APP_BUILD: Int = Int((Bundle.main.infoDictionary?["CFBundleVersion"] as? String) ?? "0") ?? 0
 let COPYRIGHT = "Copyright (c) 2026 T. Pfeiffer. Alle Rechte vorbehalten."
 
@@ -49,6 +50,7 @@ final class AppState: ObservableObject {
     @Published var products: [String] = []
     @Published var history: [Issued] = []
     @Published var lastResult: LicResult? = nil
+    @Published var preselectKunde = ""
 
     init() {
         if Launch.demo {
@@ -62,9 +64,10 @@ final class AppState: ObservableObject {
                        product: "QSYS-BYOD200", binding: "00:60:74:aa:bb:cc", license: "Musterbau GmbH|9999-12-31|QSYS-BYOD200|00:60:74:aa:bb:cc|demo"),
             ]
             switch Launch.page {
-            case "pruefen": tab = 1
-            case "verlauf": tab = 2
-            case "info": tab = 3
+            case "neu", "erzeugen", "ergebnis": tab = 1
+            case "lizenzen", "verlauf": tab = 2
+            case "kunden": tab = 3
+            case "info", "pruefen", "hilfe": tab = 4
             default: tab = 0
             }
             if Launch.page == "ergebnis" {
@@ -197,6 +200,7 @@ struct PALizenzApp: App {
 struct RootView: View {
     @StateObject private var app = AppState()
     @StateObject private var upd = UpdateCenter()
+    @StateObject private var store = LicStore()
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
@@ -214,6 +218,7 @@ struct RootView: View {
         }
         .environmentObject(app)
         .environmentObject(upd)
+        .environmentObject(store)
         .preferredColorScheme(.dark)
         .task {
             if app.splash && Launch.page != "start" {
@@ -230,7 +235,13 @@ struct RootView: View {
             }
         }
         .onChange(of: phase) { p in
-            if p == .background { app.lock() }
+            if p == .background { app.lock(); store.stopTimer() }
+            if p == .active { store.localKennung = app.master.map { LicInfo.fingerprint($0) } ?? ""; store.startTimer() }
+        }
+        .onChange(of: app.master) { m in store.localKennung = m.map { LicInfo.fingerprint($0) } ?? "" }
+        .onAppear {
+            store.localKennung = app.master.map { LicInfo.fingerprint($0) } ?? ""
+            store.startTimer()
         }
     }
 }
@@ -379,18 +390,21 @@ struct MainTabs: View {
 
     var body: some View {
         TabView(selection: $app.tab) {
-            CreateView()
-                .tabItem { Label("Erzeugen", systemImage: "key.fill") }
+            OverviewView()
+                .tabItem { Label("Übersicht", systemImage: "square.grid.2x2") }
                 .tag(0)
-            CheckView()
-                .tabItem { Label("Prüfen", systemImage: "checkmark.shield") }
+            NewLicenseView()
+                .tabItem { Label("Neu", systemImage: "key.fill") }
                 .tag(1)
-            HistoryView()
-                .tabItem { Label("Verlauf", systemImage: "clock") }
+            LicensesView()
+                .tabItem { Label("Lizenzen", systemImage: "list.bullet.rectangle") }
                 .tag(2)
-            InfoView()
-                .tabItem { Label("Info", systemImage: "gearshape") }
+            CustomersView()
+                .tabItem { Label("Kunden", systemImage: "person.2") }
                 .tag(3)
+            InfoView()
+                .tabItem { Label("Mehr", systemImage: "gearshape") }
+                .tag(4)
         }
     }
 }
@@ -515,7 +529,7 @@ struct CheckView: View {
     @State private var result: (Bool, String)? = Launch.demo && Launch.page == "pruefen" ? (true, "Gültig: max.muster@firma.de, bis 31.12.2027, Produkt PY-PACAD, ohne Bindung") : nil
 
     var body: some View {
-        NavigationView {
+        Group {
             Form {
                 Section(header: Text("Lizenzschlüssel")) {
                     TextEditor(text: $text)
@@ -548,7 +562,7 @@ struct CheckView: View {
             .navigationTitle("Lizenz prüfen")
             .navigationBarTitleDisplayMode(.inline)
         }
-        .navigationViewStyle(.stack)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -561,7 +575,7 @@ struct HistoryView: View {
     @State private var askClear = false
 
     var body: some View {
-        NavigationView {
+        Group {
             List {
                 if app.history.isEmpty {
                     Text("Noch keine Lizenz ausgestellt.").foregroundColor(Look.muted)
@@ -604,7 +618,7 @@ struct HistoryView: View {
                 Text("Die ausgestellten Lizenzen bleiben gültig - nur die Liste in dieser App wird gelöscht.")
             }
         }
-        .navigationViewStyle(.stack)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -624,6 +638,12 @@ struct InfoView: View {
     var body: some View {
         NavigationView {
             Form {
+                PCSection()
+                Section(header: Text("Werkzeuge")) {
+                    NavigationLink("Lizenz prüfen") { CheckView() }
+                    NavigationLink("Alter Verlauf (Version 1.x)") { HistoryView() }
+                    NavigationLink("Anleitung (Handbuch)") { HelpView() }
+                }
                 Section(header: Text("Produkt-Key anzeigen"),
                         footer: Text("Der Produkt-Key wird einmal in das Programm oder Plugin eingetragen (in vier Teile zerlegt).")) {
                     TextField("Produkt-ID, z. B. PY-PACAD", text: $pkProduct)
@@ -679,7 +699,7 @@ struct InfoView: View {
                         .foregroundColor(Look.muted)
                 }
             }
-            .navigationTitle("Info")
+            .navigationTitle("Mehr")
             .navigationBarTitleDisplayMode(.inline)
             .alert("Master-Schlüssel entfernen?", isPresented: $askRemove) {
                 Button("Entfernen", role: .destructive) { app.removeMaster() }
