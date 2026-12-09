@@ -20,9 +20,9 @@ jobs:
           function Chk($name, $ok, $info) { if ($ok) { L "ok   $name $info" } else { L "FAIL $name $info" } }
           $dst = "$env:LOCALAPPDATA\Programs\Studio Control App"
           $alt = "$env:GITHUB_WORKSPACE\alt"
-          $p = Start-Process -FilePath "$env:GITHUB_WORKSPACE\setup.exe" -ArgumentList "/S","/ALT=$alt" -Wait -PassThru
+          $p = Start-Process -FilePath "$env:GITHUB_WORKSPACE\setup.exe" -ArgumentList "/S","/ALT=$alt","/PIN=246810" -Wait -PassThru
           Chk "Setup Rueckgabe 0" ($p.ExitCode -eq 0) $p.ExitCode
-          foreach ($f in "StudioControlApp.exe","StudioControlApp_Start.py","StudioControlApp_core.py","StudioControlApp_Handbuch.pdf","Lizenzvertrag_T_Pfeiffer.pdf","LIZENZ.txt","python\pythonw.exe","Deinstallieren.exe") {
+          foreach ($f in "StudioControlApp.exe","pin_setzen.py","geraete_pin.json","StudioControlApp_Start.py","StudioControlApp_core.py","StudioControlApp_Handbuch.pdf","Lizenzvertrag_T_Pfeiffer.pdf","LIZENZ.txt","python\pythonw.exe","Deinstallieren.exe") {
             Chk "Datei $f" (Test-Path "$dst\$f") "" }
           Chk "Einstellung uebernommen switch_config.json" ((Get-Content "$dst\switch_config.json" -Raw) -match "uebernommen") ""
           Chk "Einstellung uebernommen settings.ini" (Test-Path "$dst\settings.ini") ""
@@ -30,7 +30,7 @@ jobs:
           Chk "Startmenue-Eintraege" ($sm.Count -ge 7) ($sm -join ", ")
           Chk "Desktop-Symbol" (Test-Path "$env:USERPROFILE\Desktop\Studio Control App.lnk") ""
           $reg = Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\StudioControlApp" -ErrorAction SilentlyContinue
-          Chk "Systemsteuerung: Herausgeber/Version" ($reg.Publisher -eq "T. Pfeiffer" -and $reg.DisplayVersion -eq "1.18.1") "$($reg.Publisher) $($reg.DisplayVersion)"
+          Chk "Systemsteuerung: Herausgeber/Version" ($reg.Publisher -eq "T. Pfeiffer" -and $reg.DisplayVersion -eq "1.19.0") "$($reg.Publisher) $($reg.DisplayVersion)"
           $vi = (Get-Item "$env:GITHUB_WORKSPACE\setup.exe").VersionInfo
           Chk "Setup Copyright" ($vi.LegalCopyright -match "T. Pfeiffer") $vi.LegalCopyright
           & "$dst\python\python.exe" -c "import tkinter, requests, Crypto.Cipher.AES, cryptography, pysnmp.hlapi, pyipp, aiohttp, fritzconnection, openpyxl, numpy, sounddevice, qrcode, pypdf, xml.etree.ElementTree; print('alle Bibliotheken da, Tk', tkinter.TkVersion)" 2>&1 | % { L "     $_" }
@@ -51,14 +51,14 @@ jobs:
           $st = Get-Content "$data\start.json" -Raw -ErrorAction SilentlyContinue
           Chk "Start bis zum Fenster gemeldet (start.json ok)" ($st -match '"ok":\s*true') $st
           $w = Get-Process pythonw -ErrorAction SilentlyContinue | ? { $_.MainWindowTitle } | % MainWindowTitle
-          Chk "Fenstertitel" ($w -match "Studio Control App\s+v1\.18\.1") ($w -join " | ")
+          Chk "Fenstertitel" ($w -match "Studio Control App\s+v1\.19\.0") ($w -join " | ")
           # Handy-App (Server im Programm)
           $hc = Get-Content "$dst\handy_config.json" -Raw | ConvertFrom-Json
           Chk "Handy-Konfiguration angelegt" ($hc.code -ne $null) "Port $($hc.port)"
           $base = "http://127.0.0.1:$($hc.port)"
           try { $r = Invoke-WebRequest -UseBasicParsing "$base/?k=$($hc.code)"; Chk "Handy-App ausgeliefert" ($r.StatusCode -eq 200 -and $r.Content -match "Studio Control") $r.StatusCode } catch { Chk "Handy-App ausgeliefert" $false $_ }
           try { Invoke-WebRequest -UseBasicParsing "$base/" | Out-Null; Chk "ohne Zugriffscode gesperrt" $false "" } catch { Chk "ohne Zugriffscode gesperrt" ($_.Exception.Response.StatusCode.value__ -eq 403) "" }
-          try { $j = Invoke-RestMethod "$base/api/state?p=ov&k=$($hc.code)"; Chk "Handy: Uebersicht" ($j.pages.Count -eq 11 -and $j.ver -eq "1.18.1") "$($j.pages.Count) Seiten, v$($j.ver)" } catch { Chk "Handy: Uebersicht" $false $_ }
+          try { $j = Invoke-RestMethod "$base/api/state?p=ov&k=$($hc.code)"; Chk "Handy: Uebersicht" ($j.pages.Count -eq 11 -and $j.ver -eq "1.19.0") "$($j.pages.Count) Seiten, v$($j.ver)" } catch { Chk "Handy: Uebersicht" $false $_ }
           foreach ($pg in "beamer","stegos","tapo","touchpanel") {
             try { $j = Invoke-RestMethod "$base/api/state?p=$pg&k=$($hc.code)"; $n = ($j.secs | % { $_.rows } | Measure-Object).Count; Chk "Handy: Seite $pg gespiegelt" ($n -gt 3) "$n Zeilen" } catch { Chk "Handy: Seite $pg gespiegelt" $false $_ } }
           try { $r = Invoke-RestMethod -Method Post -ContentType "application/json" -Body '{"key":"printer","on":false}' "$base/api/device?k=$($hc.code)"; $j = Invoke-RestMethod "$base/api/state?p=ov&k=$($hc.code)"; Chk "Handy: Geraet deaktivieren" ($r.r -eq "ok" -and $j.pages.Count -eq 10) "" } catch { Chk "Handy: Geraet deaktivieren" $false $_ }
@@ -67,11 +67,11 @@ jobs:
           try { $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 8 "http://$($ip):$($hc.port)/?k=$($hc.code)"; L "     ueber LAN-Adresse $ip erreichbar: $($r.StatusCode)" } catch { L "     ueber LAN-Adresse $ip nicht erreichbar (Firewall des Testrechners): $_" }
           Get-Process pythonw -ErrorAction SilentlyContinue | Stop-Process -Force
           Start-Sleep -Seconds 2
-          # v1.18.1: Scannen und Scan-Einstellungen gegen nachgebildeten Drucker (Port 8080)
+          # v1.19.0: Scannen und Scan-Einstellungen gegen nachgebildeten Drucker (Port 8080)
           & "$dst\python\python.exe" "$env:GITHUB_WORKSPACE\test_scan.py" "$dst" "$out" 2>&1 | % { L "     $_" }
           Chk "Scannen / Scan-Einstellungen" ($LASTEXITCODE -eq 0) ""
           # Update-Datei einspielen (Programmfunktion)
-          Copy-Item "$env:GITHUB_WORKSPACE\StudioControlApp_v1.18.1.scupdate" "$out\x.scupdate"
+          Copy-Item "$env:GITHUB_WORKSPACE\StudioControlApp_v1.19.0.scupdate" "$out\x.scupdate"
           & "$dst\python\python.exe" "$env:GITHUB_WORKSPACE\test_upd.py" "$dst" "$data" "$out" 2>&1 | % { L "     $_" }
           Chk "Update-Datei einspielen" ($LASTEXITCODE -eq 0) ""
           Remove-Item "$out\x.scupdate" -ErrorAction SilentlyContinue
