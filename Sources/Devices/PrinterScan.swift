@@ -836,7 +836,7 @@ enum WebCfg {
             if code < 400 && good && !bad { return (true, "Admin angemeldet", page) }
             return (false, "Anmeldung abgelehnt (HTTP \(code)) - Admin-Kennwort prüfen", page)
         } catch {
-            return (false, "Anmeldung fehlgeschlagen: \(DeviceModel.describe(error))", page)
+            return (false, "Anmeldung fehlgeschlagen: \(error.localizedDescription)", page)
         }
     }
 
