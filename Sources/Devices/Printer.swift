@@ -490,6 +490,14 @@ enum PrinterProto {
                 val = .int(Int(Int32(bitPattern: u)))
             } else if tag == 0x22 && vl == 1 {
                 val = .bool(raw[0] != 0)
+            } else if (tag == 0x33 && vl == 8) || (tag == 0x32 && vl == 9) {
+                // v1.5.0: rangeOfInteger "a-b", resolution "XxY"
+                func i32(_ o: Int) -> Int {
+                    var u: UInt32 = 0
+                    for x in raw[o..<(o + 4)] { u = (u << 8) | UInt32(x) }
+                    return Int(Int32(bitPattern: u))
+                }
+                val = .text(tag == 0x33 ? "\(i32(0))-\(i32(4))" : "\(i32(0))x\(i32(4))")
             } else {
                 val = .text(String(decoding: raw, as: UTF8.self))
             }
@@ -671,7 +679,8 @@ final class PrinterClient {
 
     // ---- IPP: eine Operation (ep_ipp_op) ----
     func ippOp(_ opName: String, path: String, tls useTLS: Bool, jobId: Int? = nil, extra: Data = Data(),
-               document: Data? = nil, timeout tmo: Double = 6) async -> PrinterIPPResult {
+               document: Data? = nil, timeout tmo: Double = 6, docFormat: String = "application/octet-stream",
+               jobName: String = "StudioControlApp", allAttrs: Bool = false) async -> PrinterIPPResult {
         guard let op = PrinterProto.ippOps[opName] else {
             return PrinterIPPResult(ok: false, status: nil, msg: "unbekannte IPP-Operation \(opName)")
         }
@@ -695,14 +704,16 @@ final class PrinterClient {
                 body.append(PrinterProto.ippAttr(0x44, n == 0 ? "requested-attributes" : "", a))
             }
         }
-        if opName == "Get-Printer-Attributes" {
+        if opName == "Get-Printer-Attributes" && allAttrs {
+            body.append(PrinterProto.ippAttr(0x44, "requested-attributes", "all"))
+        } else if opName == "Get-Printer-Attributes" {
             for (n, a) in PrinterProto.printerAttrNames.enumerated() {
                 body.append(PrinterProto.ippAttr(0x44, n == 0 ? "requested-attributes" : "", a))
             }
         }
         if opName == "Print-Job" {
-            body.append(PrinterProto.ippAttr(0x42, "job-name", "StudioControlApp"))
-            body.append(PrinterProto.ippAttr(0x49, "document-format", "application/octet-stream"))
+            body.append(PrinterProto.ippAttr(0x42, "job-name", jobName))
+            body.append(PrinterProto.ippAttr(0x49, "document-format", docFormat))
         }
         body.append(extra)
         body.append(0x03)
@@ -741,7 +752,8 @@ final class PrinterClient {
 
     // ---- IPP mit Pfad/TLS-Automatik (ep_ipp_op_auto) ----
     func ippAuto(_ opName: String, jobId: Int? = nil, extra: Data = Data(), document: Data? = nil,
-                 timeout tmo: Double = 6) async -> PrinterIPPResult {
+                 timeout tmo: Double = 6, docFormat: String = "application/octet-stream",
+                 jobName: String = "StudioControlApp", allAttrs: Bool = false) async -> PrinterIPPResult {
         var combos: [(String, Bool)] = []
         if let c = getCombo(false) { combos.append(c) }
         for p in [basePath, "/ipp/print", "/ipp", "/"] {
@@ -752,7 +764,8 @@ final class PrinterClient {
         var res = PrinterIPPResult(ok: false, status: nil, msg: "IPP nicht erreichbar")
         var netErr = 0
         for (p, t) in combos {
-            res = await ippOp(opName, path: p, tls: t, jobId: jobId, extra: extra, document: document, timeout: tmo)
+            res = await ippOp(opName, path: p, tls: t, jobId: jobId, extra: extra, document: document, timeout: tmo,
+                              docFormat: docFormat, jobName: jobName, allAttrs: allAttrs)
             if let e = res.netError {
                 if opName == "Print-Job" && !PrinterProto.isRefused(e) {
                     // Job evtl. schon angenommen -> NICHT mit anderem Pfad/TLS wiederholen
@@ -1052,7 +1065,9 @@ final class PrinterModel: DeviceModel {
     override var pollInterval: Double { 10 }
     // v1.4.0: Scannen / Scan-Einstellungen (eSCL + Web Config)
     lazy var scan: PrinterScanModel = PrinterScanModel(owner: self)
-    override var storeKeys: [String] { [id, "printer.scan", "printer.scancaps"] }
+    // v1.5.0: Druck-Einstellungen (IPP + Web Config)
+    lazy var printing: PrinterPrintModel = PrinterPrintModel(owner: self)
+    override var storeKeys: [String] { [id, "printer.scan", "printer.scancaps", "printer.print", "printer.printcaps"] }
 
     // Nur harmlose Aktionen (keine Wartung, kein Abbrechen von Auftraegen)
     override var quickActions: [QuickAction] {
@@ -1085,7 +1100,7 @@ final class PrinterModel: DeviceModel {
         URL(string: "\(PrinterProto.scheme(settings.webScheme))://\(host)/")
     }
 
-    private func currentClient() -> PrinterClient {
+    func currentClient() -> PrinterClient {
         if let c = client { return c }
         let c = PrinterClient(settings: settings)
         client = c
@@ -1489,6 +1504,7 @@ struct PrinterView: View {
     @ObservedObject var model: PrinterModel
     @State private var confirm: PrinterConfirm?
     @State private var showScan = false
+    @State private var showPrint = false
 
     var body: some View {
         DevicePage(model: model, settings: { PrinterSettingsView(model: model) }) {
@@ -1503,8 +1519,10 @@ struct PrinterView: View {
             webSection
         }
         .navigationDestination(isPresented: $showScan) { PrinterScanView(model: model) }
+        .navigationDestination(isPresented: $showPrint) { PrinterPrintView(model: model) }
         .onAppear {
             if DeviceModel.launchArg("-scan") != nil { showScan = true }
+            if DeviceModel.launchArg("-print") != nil { showPrint = true }
         }
         .alert(confirmTitle,
                isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }),
@@ -1663,14 +1681,19 @@ struct PrinterView: View {
     private var scanSection: some View {
         Section {
             NavigationLink {
+                PrinterPrintView(model: model)
+            } label: {
+                Label("Druck-Einstellungen & Drucken", systemImage: "printer.dotmatrix")
+            }
+            NavigationLink {
                 PrinterScanView(model: model)
             } label: {
                 Label("Scannen & Scan-Einstellungen", systemImage: "doc.viewfinder")
             }
         } header: {
-            Text("Scanner")
+            Text("Drucken & Scannen")
         } footer: {
-            Text("Alle Scan-Einstellungen, die das Gerät kann (Quelle, Farbe, Auflösung, Format, Größe, Bildregler, Leerseiten), Scannen aufs iPhone und die Scan-Einstellungen im Gerät (Web Config).")
+            Text("Alle Druck- und Scan-Einstellungen, die das Gerät kann: Datei, Foto oder Scan drucken, Testseite, aufs iPhone scannen, und die Einstellungen im Gerät (Web Config).")
         }
     }
 
@@ -1846,14 +1869,19 @@ struct PrinterSettingsView: View {
             }
             Section {
                 NavigationLink {
+                    PrinterPrintView(model: model)
+                } label: {
+                    Label("Druck-Einstellungen", systemImage: "printer.dotmatrix")
+                }
+                NavigationLink {
                     PrinterScanView(model: model)
                 } label: {
                     Label("Scan-Einstellungen", systemImage: "doc.viewfinder")
                 }
             } header: {
-                Text("Scannen")
+                Text("Drucken & Scannen")
             } footer: {
-                Text("Alle Scan-Einstellungen des Geräts, auch die der Web Config.")
+                Text("Alle Druck- und Scan-Einstellungen des Geräts, auch die der Web Config.")
             }
             Section {
                 Picker("Sendeweg", selection: $s.maintTransport) {

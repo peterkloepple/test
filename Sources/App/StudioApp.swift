@@ -546,20 +546,41 @@ struct AboutView: View {
             if let e = updates.error {
                 Text(e).font(.caption).foregroundStyle(.red)
             }
+            if !updates.origin.isEmpty {
+                ValueRow(label: "Quelle", value: updates.origin, symbol: updates.origin.hasPrefix("PC") ? "desktopcomputer" : "cloud")
+            }
+            DisclosureGroup("Updates vom Windows-Programm (Netzwerk)") {
+                Text("Die Studio Control App am PC (ab 1.20.0) liefert die iPhone-App über das WLAN aus. Neue Versionen kommen mit jedem Update des Programms - das iPhone holt sie sich vom PC.")
+                    .font(.footnote).foregroundStyle(.secondary)
+                FieldRow(label: "PC-Adresse", text: Binding(get: { updates.pcAddress }, set: { updates.setPC($0) }),
+                         placeholder: "automatisch", keyboard: .numbersAndPunctuation)
+                Button {
+                    Task { await updates.searchPC() }
+                } label: {
+                    HStack {
+                        Label("PC im Netz suchen", systemImage: "magnifyingglass")
+                        Spacer()
+                        if updates.searching { ProgressView() }
+                    }
+                }
+                .disabled(updates.searching)
+                Button("Quelle vom PC zu SideStore hinzufügen") { updates.addSource("sidestore") }
+                    .disabled(updates.pcAddress.isEmpty)
+            }
             DisclosureGroup("Updates direkt am iPhone (ohne PC)") {
                 Text("Mit AltStore oder SideStore lässt sich die App am iPhone selbst aktualisieren. Einmal die Quelle hinzufügen - danach meldet der Store neue Versionen und installiert sie per Fingertipp.")
                     .font(.footnote).foregroundStyle(.secondary)
                 Button("Quelle zu SideStore hinzufügen") { updates.addSource("sidestore") }
                 Button("Quelle zu AltStore hinzufügen") { updates.addSource("altstore") }
                 Button("Quellen-Adresse kopieren") {
-                    UIPasteboard.general.string = UpdateCenter.sourceURL
+                    UIPasteboard.general.string = updates.sourceURL
                     Haptics.success()
                 }
             }
         } header: {
             Text("Update")
         } footer: {
-            Text("Die App prüft beim Öffnen (höchstens alle 6 Stunden), ob bei GitHub eine neuere Version liegt. Installiert wird mit Sideloadly am PC oder mit AltStore/SideStore am iPhone - selbst installieren darf sich eine iOS-App nicht.")
+            Text("Die App prüft beim Öffnen (höchstens alle 6 Stunden) zuerst beim Windows-Programm im Netzwerk, sonst bei GitHub, ob eine neuere Version da ist. Installiert wird per Fingertipp mit SideStore direkt vom PC - selbst installieren darf sich eine iOS-App nicht.")
         }
     }
 

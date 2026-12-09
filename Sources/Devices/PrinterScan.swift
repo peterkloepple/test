@@ -841,7 +841,8 @@ enum WebCfg {
     }
 
     /// Alle Seiten mit Scan-Bezug und Formular -> [(URL, Titel)], geprüfte Seiten
-    static func findScanPages(_ http: HTTPClient, base: String, start: String?, timeout: TimeInterval) async -> ([(String, String)], Int) {
+    static func findScanPages(_ http: HTTPClient, base: String, start: String?, timeout: TimeInterval,
+                              words: [String] = WebCfg.scanWords) async -> ([(String, String)], Int) {
         var todo = (start.map { [$0] } ?? []) + [base + "/"] + loginPaths.map { base + $0 }
         var seen = Set<String>()
         var found: [(String, String)] = []
@@ -853,7 +854,7 @@ enum WebCfg {
             guard let (html, real, code) = try? await get(http, url, timeout: timeout) else { continue }
             if code >= 400 || !sameHost(real, base) { continue }
             let p = parse(html)
-            let hit = scanWords.contains { url.lowercased().contains($0) } || titles[url] != nil
+            let hit = words.contains { url.lowercased().contains($0) } || titles[url] != nil
             let editable = p.forms.contains { $0.fields.contains { !["hidden", "submit", "button", "image", "reset"].contains($0.kind) && !$0.name.isEmpty } }
             if hit && editable && !found.contains(where: { $0.0 == real }) {
                 let t = titles[url] ?? ""
@@ -864,7 +865,7 @@ enum WebCfg {
                 guard let full = resolve(l.href, real), sameHost(full, base), !seen.contains(full) else { continue }
                 let low = (l.href + " " + l.title).lowercased()
                 if block.contains(where: { low.contains($0) }) { continue }
-                if scanWords.contains(where: { low.contains($0) }) {
+                if words.contains(where: { low.contains($0) }) {
                     let t = l.title.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
                     if titles[full] == nil || titles[full] == "" { titles[full] = String(t.prefix(60)) }
                     hits.append(full)

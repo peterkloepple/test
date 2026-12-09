@@ -2,7 +2,10 @@
 //  Update.swift - Studio Control iOS - Update-Pruefung, Signatur-Ablauf, Sicherung
 //  Autor: T. Pfeiffer
 //
-//  UpdateCenter  - liest version.json aus dem GitHub-Release und vergleicht die
+//  UpdateCenter  - v1.5.0: holt Updates ueber das Netzwerk vom Windows-Programm
+//                  (Studio Control App ab 1.20.0, http://<PC>:8787/ios/...);
+//                  ist kein PC erreichbar, wird das GitHub-Release geprueft.
+//                  liest version.json und vergleicht die
 //                  Build-Nummer mit der installierten App; liest das Ablaufdatum
 //                  der Signatur (embedded.mobileprovision) und erinnert vorher.
 //  SettingsBackup - alle Geraete-Einstellungen als eine JSON-Datei sichern/laden.
@@ -59,6 +62,85 @@ final class UpdateCenter: ObservableObject {
     @Published var reminderOn: Bool = UserDefaults.standard.bool(forKey: "update.reminder")
     @Published var skippedBuild: Int = UserDefaults.standard.integer(forKey: "update.skipped")
     @Published var message: String?
+    /// v1.5.0: Adresse des Windows-Programms (host:port), leer = noch nicht gefunden
+    @Published var pcAddress: String = UserDefaults.standard.string(forKey: "update.pc") ?? ""
+    @Published var searching = false
+    @Published var origin: String = UserDefaults.standard.string(forKey: "update.origin") ?? ""
+    static let pcPort = 8787
+
+    func setPC(_ a: String) {
+        pcAddress = a
+        UserDefaults.standard.set(a, forKey: "update.pc")
+    }
+
+    /// Eingabe -> host:port
+    var pcHost: String {
+        var t = pcAddress.trimmed
+        if let r = t.range(of: "://") { t = String(t[r.upperBound...]) }
+        while t.hasSuffix("/") { t.removeLast() }
+        if !t.isEmpty && !t.contains(":") { t += ":\(UpdateCenter.pcPort)" }
+        return t
+    }
+
+    private static func lanSession(_ timeout: TimeInterval) -> URLSession {
+        let c = URLSessionConfiguration.ephemeral
+        c.timeoutIntervalForRequest = timeout
+        c.timeoutIntervalForResource = timeout + 2
+        c.connectionProxyDictionary = [:]
+        c.requestCachePolicy = .reloadIgnoringLocalCacheData
+        return URLSession(configuration: c)
+    }
+
+    /// version.json vom PC-Programm holen
+    private func fetchPC(_ addr: String, timeout: TimeInterval = 6) async throws -> (RemoteVersion, Data) {
+        guard let u = URL(string: "http://\(addr)/ios/version.json") else { throw NetError.badAddress(addr) }
+        let (d, r) = try await UpdateCenter.lanSession(timeout).data(from: u)
+        guard let h = r as? HTTPURLResponse else { throw NetError.protocolError("keine Antwort") }
+        if h.statusCode == 404 { throw NetError.protocolError("Das Programm am PC hat keine iPhone-App dabei (ab 1.20.0)") }
+        guard (200..<300).contains(h.statusCode) else { throw NetError.http(h.statusCode, "PC-Programm") }
+        let rv = try JSONDecoder().decode(RemoteVersion.self, from: d)
+        guard rv.build > 0 else { throw NetError.protocolError("ungültige Versionsdatei") }
+        return (rv, d)
+    }
+
+    /// Sucht das Windows-Programm im eigenen Netz (alle Adressen x.y.z.1-254, Port 8787).
+    func searchPC(quiet: Bool = false) async {
+        if DeviceModel.demoMode { setPC("192.168.1.20:8787"); return }
+        guard !searching else { return }
+        guard let ip = tapoLocalIPv4() else {
+            if !quiet { message = "Keine WLAN-Adresse - ist das iPhone im WLAN?" }
+            return
+        }
+        searching = true
+        defer { searching = false }
+        let parts = ip.split(separator: ".")
+        guard parts.count == 4 else { return }
+        let prefix = parts[0..<3].joined(separator: ".")
+        let session = UpdateCenter.lanSession(1.5)
+        let found: String? = await withTaskGroup(of: String?.self) { group in
+            for n in 1...254 {
+                let addr = "\(prefix).\(n):\(UpdateCenter.pcPort)"
+                if addr.hasPrefix(ip + ":") { continue }
+                group.addTask {
+                    guard let u = URL(string: "http://\(addr)/ios/version.json"),
+                          let (d, r) = try? await session.data(from: u),
+                          (r as? HTTPURLResponse)?.statusCode == 200,
+                          let rv = try? JSONDecoder().decode(RemoteVersion.self, from: d), rv.build > 0 else { return nil }
+                    return addr
+                }
+            }
+            while let r = await group.next() {
+                if let a = r { group.cancelAll(); return a }
+            }
+            return nil
+        }
+        if let a = found {
+            setPC(a)
+            if !quiet { message = "Windows-Programm gefunden: \(a)" }
+        } else if !quiet {
+            message = "Kein Windows-Programm im Netz gefunden. Läuft die Studio Control App (ab 1.20.0) am PC und ist die Seite Handy-App „bereit“?"
+        }
+    }
 
     init() {
         expiry = UpdateCenter.readExpiry()
@@ -73,6 +155,8 @@ final class UpdateCenter: ObservableObject {
             r.build = APP_BUILD + 1
             r.date = "2026-11-20 18:30"
             r.notes = "Beispiel: Fehlerkorrekturen Beamer und Mics."
+            pcAddress = "192.168.1.20:8787"
+            origin = "PC 192.168.1.20:8787"
             r.ipa = UpdateCenter.ipaURL
             r.page = UpdateCenter.pageURL
             remote = r
@@ -126,9 +210,31 @@ final class UpdateCenter: ObservableObject {
         if DeviceModel.demoMode { return }
         if checking { return }
         if !force, let t = lastCheck, Date().timeIntervalSince(t) < 6 * 3600 { return }
-        guard let url = URL(string: UpdateCenter.versionURL) else { return }
         checking = true
         defer { checking = false }
+        // v1.5.0: zuerst das Windows-Programm im Netz
+        if pcHost.isEmpty { await searchPC(quiet: true) }
+        if !pcHost.isEmpty {
+            do {
+                let (r, data) = try await fetchPC(pcHost)
+                remote = r
+                error = nil
+                origin = "PC \(pcHost)"
+                UserDefaults.standard.set(origin, forKey: "update.origin")
+                lastCheck = Date()
+                UserDefaults.standard.set(lastCheck, forKey: "update.lastCheck")
+                UserDefaults.standard.set(data, forKey: "update.remote")
+                if force {
+                    message = r.build > APP_BUILD
+                        ? "Neue Version \(r.version) (Build \(r.build)) am PC verfügbar."
+                        : "Die App ist aktuell (Version \(APP_VERSION), Build \(APP_BUILD)) - Stand vom PC-Programm."
+                }
+                return
+            } catch {
+                self.error = "PC-Programm (\(pcHost)): \(DeviceModel.describe(error)) - GitHub geprüft."
+            }
+        }
+        guard let url = URL(string: UpdateCenter.versionURL) else { return }
         do {
             var req = URLRequest(url: url, timeoutInterval: 12)
             req.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
@@ -142,7 +248,9 @@ final class UpdateCenter: ObservableObject {
             }
             let r = try JSONDecoder().decode(RemoteVersion.self, from: data)
             remote = r
-            error = nil
+            if pcHost.isEmpty { error = nil }
+            origin = "GitHub"
+            UserDefaults.standard.set(origin, forKey: "update.origin")
             lastCheck = Date()
             UserDefaults.standard.set(lastCheck, forKey: "update.lastCheck")
             UserDefaults.standard.set(data, forKey: "update.remote")
@@ -228,8 +336,16 @@ final class UpdateCenter: ObservableObject {
         open("\(scheme)://install?url=\(enc)")
     }
 
+    /// Quelle fuer SideStore/AltStore: vom PC-Programm, sonst GitHub
+    var sourceURL: String {
+        if let s = remote?.source, !s.isEmpty { return s }
+        if !pcHost.isEmpty { return "http://\(pcHost)/ios/apps.json" }
+        return UpdateCenter.sourceURL
+    }
+
     func addSource(_ scheme: String) {
-        let enc = UpdateCenter.sourceURL.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? UpdateCenter.sourceURL
+        let src = sourceURL
+        let enc = src.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? src
         open("\(scheme)://source?url=\(enc)")
     }
 }

@@ -1,5 +1,5 @@
 # ===========================================================================
-#  project.yml - Studio Control iOS v1.4.0  (XcodeGen)
+#  project.yml - Studio Control iOS v1.5.0  (XcodeGen)
 #  Autor: T. Pfeiffer
 #  Wird im GitHub-Workflow zu StudioControl.xcodeproj umgewandelt.
 # ===========================================================================
@@ -43,7 +43,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.tpfeiffer.studiocontrol
         PRODUCT_NAME: StudioControl
-        MARKETING_VERSION: "1.4.0"
+        MARKETING_VERSION: "1.5.0"
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "5.0"
         SWIFT_STRICT_CONCURRENCY: minimal
