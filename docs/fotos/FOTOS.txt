@@ -1,14 +1,1 @@
-# dateiname|Startargumente  (Stand v1.4.0 - Scannen / Scan-Einstellungen; aeltere Bilder bleiben im Branch studio-ios-shots)
-p_printer_2|-page printer -scrollPage 2
-p_printer_3|-page printer -scrollPage 3
-p_printer_4|-page printer -scrollPage 4
-p_scan_0|-page printer -scan 1 -scrollPage 0
-p_scan_1|-page printer -scan 1 -scrollPage 1
-p_scan_2|-page printer -scan 1 -scrollPage 2
-p_scan_3|-page printer -scan 1 -scrollPage 3
-p_scan_4|-page printer -scan 1 -scrollPage 4
-p_scanweb_0|-page printer -scan 1 -scanweb 1 -scrollPage 0
-p_scanweb_1|-page printer -scan 1 -scanweb 1 -scrollPage 1
-s_printer_2|-page printer -settings printer -scrollPage 2
-s_printer_3|-page printer -settings printer -scrollPage 3
-# neu 1796840090
+# dateiname|Startargumente  (keine neuen Fotos)
