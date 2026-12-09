@@ -19,7 +19,7 @@ struct ManualEntry: Identifiable, Hashable {
 
 let manualEntries: [ManualEntry] = [
     ManualEntry(id: "Handbuch_Gesamt", title: "Handbuch",
-                subtitle: "Stand v1.3.0 - alle Seiten der App", symbol: "book"),
+                subtitle: "Stand v1.4.0 - alle Seiten der App", symbol: "book"),
     ManualEntry(id: "Lizenzvertrag_T_Pfeiffer", title: "Lizenzvertrag",
                 subtitle: "EULA T. Pfeiffer, Fassung 1.1.0", symbol: "doc.text")
 ]

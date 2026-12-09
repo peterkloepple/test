@@ -12,6 +12,7 @@
 //    - Druckauftraege: Get-Jobs, Cancel-Job, Cancel-Jobs (-> Purge-Jobs),
 //      Pause/Resume/Identify-Printer
 //    - Web Config im Browser oeffnen
+//    - v1.4.0: Scannen / Scan-Einstellungen -> PrinterScan.swift
 // ===========================================================================
 import Foundation
 import SwiftUI
@@ -1049,6 +1050,9 @@ final class PrinterModel: DeviceModel {
 
     override var isConfigured: Bool { !settings.ip.trimmed.isEmpty }
     override var pollInterval: Double { 10 }
+    // v1.4.0: Scannen / Scan-Einstellungen (eSCL + Web Config)
+    lazy var scan: PrinterScanModel = PrinterScanModel(owner: self)
+    override var storeKeys: [String] { [id, "printer.scan", "printer.scancaps"] }
 
     // Nur harmlose Aktionen (keine Wartung, kein Abbrechen von Auftraegen)
     override var quickActions: [QuickAction] {
@@ -1484,6 +1488,7 @@ final class PrinterModel: DeviceModel {
 struct PrinterView: View {
     @ObservedObject var model: PrinterModel
     @State private var confirm: PrinterConfirm?
+    @State private var showScan = false
 
     var body: some View {
         DevicePage(model: model, settings: { PrinterSettingsView(model: model) }) {
@@ -1492,9 +1497,14 @@ struct PrinterView: View {
             statusSection
             maintSection
             jobsSection
+            scanSection
             controlSection
             reachSection
             webSection
+        }
+        .navigationDestination(isPresented: $showScan) { PrinterScanView(model: model) }
+        .onAppear {
+            if DeviceModel.launchArg("-scan") != nil { showScan = true }
         }
         .alert(confirmTitle,
                isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }),
@@ -1647,6 +1657,20 @@ struct PrinterView: View {
             Text("Wartung")
         } footer: {
             Text("A4-Normalpapier einlegen - Düsentest und Statusblatt werden gedruckt. Nach jedem Befehl wird 30 s lang der Druckerstatus gelesen. Kommt keine Bestätigung, wird nie über einen zweiten Weg erneut gesendet (keine Doppel-Reinigung).")
+        }
+    }
+
+    private var scanSection: some View {
+        Section {
+            NavigationLink {
+                PrinterScanView(model: model)
+            } label: {
+                Label("Scannen & Scan-Einstellungen", systemImage: "doc.viewfinder")
+            }
+        } header: {
+            Text("Scanner")
+        } footer: {
+            Text("Alle Scan-Einstellungen, die das Gerät kann (Quelle, Farbe, Auflösung, Format, Größe, Bildregler, Leerseiten), Scannen aufs iPhone und die Scan-Einstellungen im Gerät (Web Config).")
         }
     }
 
@@ -1819,6 +1843,17 @@ struct PrinterSettingsView: View {
                 }
             } header: {
                 Text("Web Config")
+            }
+            Section {
+                NavigationLink {
+                    PrinterScanView(model: model)
+                } label: {
+                    Label("Scan-Einstellungen", systemImage: "doc.viewfinder")
+                }
+            } header: {
+                Text("Scannen")
+            } footer: {
+                Text("Alle Scan-Einstellungen des Geräts, auch die der Web Config.")
             }
             Section {
                 Picker("Sendeweg", selection: $s.maintTransport) {
