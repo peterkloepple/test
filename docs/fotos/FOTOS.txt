@@ -1,8 +1,1 @@
-# dateiname|Startargumente  (Stand v1.5.0 - Druck-Einstellungen, Updates vom PC)
-p_print_0|-page printer -print 1 -scrollPage 0
-p_print_1|-page printer -print 1 -scrollPage 1
-p_print_2|-page printer -print 1 -scrollPage 2
-p_printweb_0|-page printer -print 1 -printweb 1 -scrollPage 0
-p_printer_4b|-page printer -scrollPage 4
-i_update_0|-about 1 -scrollPage 0
-i_update_1|-about 1 -scrollPage 1
+# keine neuen Fotos (v1.5.0 Handbuch)
