@@ -1,0 +1,41 @@
+Windows: Windows-2025Server-10.0.26100-SP0 | Python im EXE 3.12.10 | frozen True
+Installiert: ['Deinstallieren.exe', 'LIZENZ.txt', 'Lizenzvertrag_T_Pfeiffer_v1.1.0.pdf', 'PA_SchemaCAD.exe', 'PA_SchemaCAD.ico', 'PA_SchemaCAD_Handbuch.pdf', '_internal', 'installation.json', 'libgallium_wgl.dll', 'opengl32.dll']
+Schaltplan-Teil: ['LIZENZ.txt', 'PA_Schematic_v4.16.10.py', 'vorlagen_qsys']
+ok   echtes Windows-Programm: PA_SchemaCAD.exe, kein python.exe, keine BAT []
+ok   laeuft in der EXE (kein installiertes Python) C:\Users\runneradmin\AppData\Local\Programs\PA SchemaCAD\PA_SchemaCAD.exe
+ok   Hilfsprozess in der EXE (z. B. Inventor-Leser) mit Ausgabe (0, b"HALLO ['a1']\r\n", b'')
+ok   Lizenzprodukt PY-SCHEMACAD, Pruefung ohne Produkt-Key offen PY-SCHEMACAD
+INIT PA SchemaCAD v2.1.0 gestartet
+Copyright (c) 2026 T. Pfeiffer. Alle Rechte vorbehalten. Nutzung nur mit Lizenz von T. Pfeiffer.
+[LIZENZ] WARNUNG: Produkt-Key steht noch auf Platzhalter - Lizenzpruefung nicht aktiv
+ok   ein Fenster mit Konstruktion und Schaltplan (2, 'cad', '4.16.10')
+ok   Titel PA SchemaCAD PA SchemaCAD 2.1.0 - Konstruktion - [Projekt: Standard]  Unbenannt
+ok   Schaltplan-Teil ist PA Schematic 4.16.10 (Stardraw, JSON, PDF-Import, Feedback, Media Flow-Projekte) 4.16.10
+ok   Bibliothek in der Konstruktion: zwei Reiter, Schematic-Bibliothek darin 2
+ok   Bibliothek Konstruktion: Normprofile, Werkstoffe, AV-Stempel ['Normprofile  (1064)', 'Werkstoffe  (269)', 'AV-Stempel (Zeichnung)  (24)']
+ok   Normprofil aus der Bibliothek (HEA 200) {'h': '190', 'b': '200', 's': '6.5', 't': '10', 'r': '18', 'L': '1000', 'axis': 'X', 'rot': '0', 'x': '0', 'y': '0', 'z': '0'}
+ok   Werkstoff aus der Bibliothek Stahl S355J2
+ok   Projekte: Gruppen Eigene Projekte und Media Flow-Projekte ['Eigene Projekte  (1)', 'Media Flow-Projekte']
+ok   Schaltplan-Teil: Projekte mit Gruppe Media Flow-Projekte ['Eigene Projekte  (0)', 'Media Flow-Projekte  (0 angelegt)']
+ok   Schaltplan hat seine Bibliothek zurueck 
+ok   Konstruktion hat sie wieder 
+ok   Umschalten auf Schaltplan (eigene Farben, eigene Menues) 13
+ok   Plan oeffnet im Schaltplan (Bereich wechselt selbst) ('sch', 2)
+ok   Plan als Zeichnung: Geraete, Anschluesse, Leitung als Einzelelemente ([b'Technik', b'K001', b'Mischpult', b'Test ? M1', b'Audio', b'Out 1', b'Audio', b'Out 2', b'Endstufe', b'Test ? E2', b'In A', b'Audio', b'In B', b'Audio', b'Hinweis', b'Projekt'], 75)
+ok   danach im Bereich Konstruktion 
+ok   3D-Datei oeffnet in der Konstruktion ('cad', 1)
+ok   3D-Ansicht zeichnet im Fenster (auch nach dem Umschalten) ((778, 145), (778, 145))
+ok   Zeichnung / Grundriss in den Plan (5, 6)
+ok   Schaltplan-Teil erneuern (psupdate) ['4.16.10', '9.9.9']
+ok   Update-Fenster PA SchemaCAD (*.pscupdate) 
+ok   Absturzschutz: Sitzung mit Kopie der ungespeicherten Arbeit {'path': '', 'dirty': True, 'kopie': 'C:\\Users\\runneradmin\\Documents\\PA SchemaCAD\\Programm\\Wiederherstellung\\konstruktion.pacad'}
+ok   DWG/DXF mit 6 Blaettern -> Zeichnung mit 6 Blaettern und Namen ['1 / 6  Blatt 01  (A3)', '2 / 6  Blatt 02  (A3)', '3 / 6  Blatt 03  (A3)', '4 / 6  Blatt 04  (A3)', '5 / 6  Blatt 05  (A3)', '6 / 6  Blatt 06  (A3)']
+ok   Datei > Drucken und Projekt drucken (Konstruktion), Knopf in der Projektansicht 
+ok   Zeichnung mit 6 Blaettern drucken 6
+ok   Feedback-Knopf im Zeichnungsfenster 
+ok   Projekt drucken: alles Druckbare gewaehlt und gedruckt (['Sechs.dxf'], 6)
+ok   Export > Drucken (Stueckliste) 
+ok   3D-Ansicht als Druckbild (nicht schwarz) (778, 534)
+ok   Feedback-Knopf oben (beide Bereiche), oeffnet das Feedback-Fenster 
+ERGEBNIS: ALLES IN ORDNUNG | Meldungen: ['PA Schematic 9.9.9 ist jetzt der Schaltplan-Teil von PA SchemaCAD.\n\nEr gilt ab dem nächsten Start. Die bisherigen Fassungen bleiben erhalten - startet die neue nicht, nimmt PA SchemaCAD automatisch die vorige.']
+Rueckgabe -1073741819

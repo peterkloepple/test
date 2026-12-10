@@ -1,0 +1,78 @@
+--- PA_Signieren.exe testzertifikat (rc 0)
+INIT PA_Signieren v1.0.0
+Erzeuge Testzertifikat (Windows fragt evtl. einmal nach, ob dem Zertifikat vertraut werden soll - mit Ja bestaetigen) ...
+Testzertifikat erstellt und gewaehlt: EB1156E921C07738B90F39BEA765698FE8595D4F
+WICHTIG: Es gilt NUR auf diesem PC. Fuer Kunden und andere Rechner das gekaufte Zertifikat waehlen (Menuepunkt 1).
+OK      Testzertifikat erstellt und gewaehlt  - EB1156E921C07738B90F39BEA765698FE8595D4F
+--- PA_Signieren.exe signtool-laden (rc 0)
+INIT PA_Signieren v1.0.0
+Lade signtool von Microsoft (NuGet-Paket Microsoft.Windows.SDK.BuildTools) ...
+  22.4 MB geladen
+  signtool 10.0.28000.0 eingerichtet: D:\a\test\test\kt\Entwicklung\signtool (14 Dateien)
+signtool: D:\a\test\test\kt\Entwicklung\signtool\signtool.exe
+OK      signtool geladen (NuGet)
+--- Produktkey_eintragen.exe 1111111111111111aaaaaaaaaaaaaaaa2222222222222222bbbbbbbbbbbbbbbb D:\a\test\test\kt (rc 0)
+INIT Produktkey_eintragen v1.2.0
+Lieferordner: D:\a\test\test\kt
+1. Keine Update-Datei im Ordner - uebersprungen.
+2. Setup neu gebaut (mit Produkt-Key): PA_SchemaCAD_Setup_v2.1.0.exe (165.9 MB)
+   Signatur: Status Valid, signiert von CN=T. Pfeiffer (Testzertifikat) (Zertifikat bis 2029-12-10), Zeitstempel: CN=Certum Timestamp 2026, O=Asseco Data Systems S.A., C=PL
+3. Keine PA-SchemaCAD-Installation auf diesem Rechner gefunden - nichts geaendert.
+
+Jetzt: eigenen Lizenzschluessel fuer PY-SCHEMACAD ausstellen und in PA SchemaCAD eingeben (Hilfe > Lizenzschluessel).
+Neue Rechner: PA_SchemaCAD_Setup_v2.1.0.exe aus diesem Ordner installieren - die Update-Datei muss dann nicht extra eingespielt werden.
+OK      Produkt-Key A ins unsignierte Setup, danach signiert  - Status Valid, signiert von CN=T. Pfeiffer (Testzertifikat) (Zertifikat bis 2029-12-10), Zeitstempel: CN=Certum Timestamp 2026, O=Asseco Data Systems S.A., C=PL
+OK      Key A im Setup lesbar
+--- PA_Signieren.exe setup D:\a\test\test\kt (rc 0)
+INIT PA_Signieren v1.0.0
+Setup: D:\a\test\test\kt\PA_SchemaCAD_Setup_v2.1.0.exe
+Zertifikat: CN=T. Pfeiffer (Testzertifikat)
+Produkt-Key im Setup: ja - bleibt erhalten
+1/5 Setup auspacken (nur Dateien, am PC wird nichts installiert) ...
+2/5 PA_SchemaCAD.exe signieren ...
+    signtool, Zeitstempel http://time.certum.pl
+3/5 Setup bauen, Setup und Deinstaller signieren ...
+4/5 Produkt-Key ...
+    Key wieder eingetragen, neu signieren: signtool, Zeitstempel http://time.certum.pl
+5/5 Pruefen und ablegen ...
+    Setup: Status Valid, signiert von CN=T. Pfeiffer (Testzertifikat) (Zertifikat bis 2029-12-10), Zeitstempel: CN=Certum Timestamp 2026, O=Asseco Data Systems S.A., C=PL
+    Produktkey_eintragen.exe signiert
+
+Fertig: PA_SchemaCAD_Setup_v2.1.0.exe ist signiert (vorheriges Setup in Entwicklung\_alt).
+OK      Setup signiert neu gebaut  - Status Valid, signiert von CN=T. Pfeiffer (Testzertifikat) (Zertifikat bis 2029-12-10), Zeitstempel: CN=Certum Timestamp 2026, O=Asseco Data Systems S.A., C=PL
+OK      Zeitstempel vorhanden
+OK      Key A beim Neubau erhalten
+OK      Altes Setup in Entwicklung\_alt
+OK      Produktkey_eintragen.exe signiert  - Status Valid, signiert von CN=T. Pfeiffer (Testzertifikat) (Zertifikat bis 2029-12-10), Zeitstempel: CN=Certum Timestamp 2026, O=Asseco Data Systems S.A., C=PL
+--- Produktkey_eintragen.exe 3333333333333333cccccccccccccccc4444444444444444dddddddddddddddd D:\a\test\test\kt (rc 0)
+INIT Produktkey_eintragen v1.2.0
+Lieferordner: D:\a\test\test\kt
+1. Keine Update-Datei im Ordner - uebersprungen.
+2. Setup neu gebaut (mit Produkt-Key): PA_SchemaCAD_Setup_v2.1.0.exe (165.9 MB)
+   Signatur: Status Valid, signiert von CN=T. Pfeiffer (Testzertifikat) (Zertifikat bis 2029-12-10), Zeitstempel: CN=Certum Timestamp 2026, O=Asseco Data Systems S.A., C=PL
+3. Keine PA-SchemaCAD-Installation auf diesem Rechner gefunden - nichts geaendert.
+
+Jetzt: eigenen Lizenzschluessel fuer PY-SCHEMACAD ausstellen und in PA SchemaCAD eingeben (Hilfe > Lizenzschluessel).
+Neue Rechner: PA_SchemaCAD_Setup_v2.1.0.exe aus diesem Ordner installieren - die Update-Datei muss dann nicht extra eingespielt werden.
+OK      Produkt-Key B ins signierte Setup, neu signiert  - Status Valid, signiert von CN=T. Pfeiffer (Testzertifikat) (Zertifikat bis 2029-12-10), Zeitstempel: CN=Certum Timestamp 2026, O=Asseco Data Systems S.A., C=PL
+OK      Key B im Setup
+OK      Installation: Key B aus signiertem Setup  - 3333333333333333cccc
+OK      Installiert und signiert: PA_SchemaCAD.exe  - Status Valid, signiert von CN=T. Pfeiffer (Testzertifikat) (Zertifikat bis 2029-12-10), Zeitstempel: CN=Certum Timestamp 2026, O=Asseco Data Systems S.A., C=PL
+OK      Installiert und signiert: Deinstallieren.exe  - Status Valid, signiert von CN=T. Pfeiffer (Testzertifikat) (Zertifikat bis 2029-12-10), Zeitstempel: CN=Certum Timestamp 2026, O=Asseco Data Systems S.A., C=PL
+OK      Unsigniertes Setup mit Key: Key B installiert
+--- PA_Signieren.exe datei D:\a\test\test\kt\ps_test.exe (rc 0)
+INIT PA_Signieren v1.0.0
+ps_test.exe: PowerShell, Zeitstempel http://time.certum.pl
+OK      Signieren ueber PowerShell (ohne signtool)  - Status Valid, signiert von CN=T. Pfeiffer (Testzertifikat) (Zertifikat bis 2029-12-10), Zeitstempel: CN=Certum Timestamp 2026, O=Asseco Data Systems S.A., C=PL
+--- PA_Signieren.exe panda D:\a\test\test\kt\ps_test.exe (rc 0)
+INIT PA_Signieren v1.0.0
+Gepackt (7-Zip): D:\a\test\test\kt\Fehlalarm_Panda_ps_test.zip
+Passwort: panda
+Diese ZIP an den Panda-/WatchGuard-Support schicken (Fehlalarm melden). Text und Ablauf: Handbuch, Kapitel Code-Signatur.
+OK      Fehlalarm-ZIP mit Passwort panda
+--- PA_Signieren.exe datei D:\a\test\test\kt\ohne_key\PA_SchemaCAD_Setup_v2.1.0.exe (rc 0)
+INIT PA_Signieren v1.0.0
+PA_SchemaCAD_Setup_v2.1.0.exe: signtool, Zeitstempel http://time.certum.pl
+OK      Signiertes Setup ohne Key fuer den Programmtest  - Status Valid, signiert von CN=T. Pfeiffer (Testzertifikat) (Zertifikat bis 2029-12-10), Zeitstempel: CN=Certum Timestamp 2026, O=Asseco Data Systems S.A., C=PL
+OK      Deinstallation (signierter Deinstaller)
+SIGNIERKETTE: 19 von 19 ok - ALLES IN ORDNUNG

@@ -1,0 +1,118 @@
+118 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.11
+119 INFO: Python: 3.12.10
+142 INFO: Platform: Windows-2025Server-10.0.26100-SP0
+142 INFO: Python environment: C:\hostedtoolcache\windows\Python\3.12.10\x64
+143 INFO: wrote build_pk\Produktkey_eintragen.spec
+146 INFO: Module search paths (PYTHONPATH):
+['D:\\a\\test\\test',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python312.zip',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\DLLs',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages',
+ 'D:\\a\\test\\test\\tests']
+395 INFO: checking Analysis
+395 INFO: Building Analysis because Analysis-00.toc is non existent
+397 INFO: Looking for Python shared library...
+397 INFO: Using Python shared library: C:\hostedtoolcache\windows\Python\3.12.10\x64\python312.dll
+397 INFO: Running Analysis Analysis-00.toc
+397 INFO: Target bytecode optimization level: 0
+397 INFO: Initializing module dependency graph...
+397 INFO: Initializing module graph hook caches...
+412 INFO: Analyzing modules for base_library.zip ...
+1267 INFO: Processing standard module hook 'hook-heapq.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+1350 INFO: Processing standard module hook 'hook-encodings.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+2638 INFO: Processing standard module hook 'hook-math.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+2858 INFO: Processing standard module hook 'hook-pickle.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+4254 INFO: Caching module dependency graph...
+4287 INFO: Analyzing D:\a\test\test\tests\Produktkey_eintragen.py
+4582 INFO: Processing module hooks (post-graph stage)...
+4586 INFO: Performing binary vs. data reclassification (1 entries)
+4588 INFO: Looking for ctypes DLLs
+4593 INFO: Analyzing run-time hooks ...
+4593 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+4597 INFO: Creating base_library.zip...
+4615 INFO: Looking for dynamic libraries
+4717 INFO: Extra DLL search directories (AddDllDirectory): []
+4717 INFO: Extra DLL search directories (PATH): []
+4961 INFO: Warnings written to D:\a\test\test\build_pk\Produktkey_eintragen\warn-Produktkey_eintragen.txt
+4974 INFO: Graph cross-reference written to D:\a\test\test\build_pk\Produktkey_eintragen\xref-Produktkey_eintragen.html
+4990 INFO: checking PYZ
+4990 INFO: Building PYZ because PYZ-00.toc is non existent
+4990 INFO: Building PYZ (ZlibArchive) D:\a\test\test\build_pk\Produktkey_eintragen\PYZ-00.pyz
+5172 INFO: Building PYZ (ZlibArchive) D:\a\test\test\build_pk\Produktkey_eintragen\PYZ-00.pyz completed successfully.
+5176 INFO: checking PKG
+5176 INFO: Building PKG because PKG-00.toc is non existent
+5176 INFO: Building PKG (CArchive) Produktkey_eintragen.pkg
+7815 INFO: Building PKG (CArchive) Produktkey_eintragen.pkg completed successfully.
+7817 INFO: Bootloader C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\run.exe
+7817 INFO: checking EXE
+7817 INFO: Building EXE because EXE-00.toc is non existent
+7817 INFO: Building EXE from EXE-00.toc
+7817 INFO: Copying bootloader EXE to D:\a\test\test\kt\Entwicklung\Produktkey_eintragen.exe
+7820 INFO: Copying icon to EXE
+7822 INFO: Copying 0 resources to EXE
+7822 INFO: Embedding manifest in EXE
+7823 INFO: Appending PKG archive to EXE
+7830 INFO: Fixing EXE headers
+7921 INFO: Building EXE from EXE-00.toc completed successfully.
+7923 INFO: Build complete! The results are available in: D:\a\test\test\kt\Entwicklung
+109 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.11
+109 INFO: Python: 3.12.10
+133 INFO: Platform: Windows-2025Server-10.0.26100-SP0
+133 INFO: Python environment: C:\hostedtoolcache\windows\Python\3.12.10\x64
+133 INFO: wrote build_sg\PA_Signieren.spec
+136 INFO: Module search paths (PYTHONPATH):
+['D:\\a\\test\\test',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python312.zip',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\DLLs',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages',
+ 'D:\\a\\test\\test\\tests']
+368 INFO: checking Analysis
+369 INFO: Building Analysis because Analysis-00.toc is non existent
+369 INFO: Looking for Python shared library...
+369 INFO: Using Python shared library: C:\hostedtoolcache\windows\Python\3.12.10\x64\python312.dll
+369 INFO: Running Analysis Analysis-00.toc
+369 INFO: Target bytecode optimization level: 0
+369 INFO: Initializing module dependency graph...
+369 INFO: Initializing module graph hook caches...
+383 INFO: Analyzing modules for base_library.zip ...
+1225 INFO: Processing standard module hook 'hook-heapq.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+1309 INFO: Processing standard module hook 'hook-encodings.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+2671 INFO: Processing standard module hook 'hook-math.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+2894 INFO: Processing standard module hook 'hook-pickle.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+4295 INFO: Caching module dependency graph...
+4330 INFO: Analyzing D:\a\test\test\tests\PA_Signieren.py
+4621 INFO: Processing module hooks (post-graph stage)...
+4625 INFO: Performing binary vs. data reclassification (1 entries)
+4627 INFO: Looking for ctypes DLLs
+4632 INFO: Analyzing run-time hooks ...
+4632 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+4637 INFO: Creating base_library.zip...
+4654 INFO: Looking for dynamic libraries
+4760 INFO: Extra DLL search directories (AddDllDirectory): []
+4760 INFO: Extra DLL search directories (PATH): []
+5003 INFO: Warnings written to D:\a\test\test\build_sg\PA_Signieren\warn-PA_Signieren.txt
+5017 INFO: Graph cross-reference written to D:\a\test\test\build_sg\PA_Signieren\xref-PA_Signieren.html
+5033 INFO: checking PYZ
+5033 INFO: Building PYZ because PYZ-00.toc is non existent
+5033 INFO: Building PYZ (ZlibArchive) D:\a\test\test\build_sg\PA_Signieren\PYZ-00.pyz
+5212 INFO: Building PYZ (ZlibArchive) D:\a\test\test\build_sg\PA_Signieren\PYZ-00.pyz completed successfully.
+5216 INFO: checking PKG
+5216 INFO: Building PKG because PKG-00.toc is non existent
+5216 INFO: Building PKG (CArchive) PA_Signieren.pkg
+8005 INFO: Building PKG (CArchive) PA_Signieren.pkg completed successfully.
+8007 INFO: Bootloader C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\run.exe
+8007 INFO: checking EXE
+8007 INFO: Building EXE because EXE-00.toc is non existent
+8007 INFO: Building EXE from EXE-00.toc
+8007 INFO: Copying bootloader EXE to D:\a\test\test\kt\Entwicklung\PA_Signieren.exe
+8011 INFO: Copying icon to EXE
+8013 INFO: Copying 0 resources to EXE
+8013 INFO: Embedding manifest in EXE
+8015 INFO: Appending PKG archive to EXE
+8022 INFO: Fixing EXE headers
+8156 INFO: Building EXE from EXE-00.toc completed successfully.
+8158 INFO: Build complete! The results are available in: D:\a\test\test\kt\Entwicklung

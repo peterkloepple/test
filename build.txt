@@ -1,0 +1,19 @@
+181 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.11
+181 INFO: Python: 3.12.10
+206 INFO: Platform: Windows-2025Server-10.0.26100-SP0
+206 INFO: Python environment: C:\hostedtoolcache\windows\Python\3.12.10\x64
+207 INFO: wrote D:\a\test\test\dist\_work\PA_SchemaCAD.spec
+1006 WARNING: Failed to collect submodules for 'OCP.TopoDS.TopoDS' because importing 'OCP.TopoDS.TopoDS' raised: ModuleNotFoundError: No module named 'OCP.TopoDS.OCP'
+using Qt binding: PySide6
+using Qt binding: PySide6
+Programmversion 2.1.0
+Qt-Modul nicht vorhanden: QtPdf
+Qt-Modul nicht vorhanden: QtPdfWidgets
+Qt-Modul nicht vorhanden: QtXml
+Qt-Modul nicht vorhanden: QtConcurrent
+559 Module fest eingebaut
+DLL-Ordner: cadquery_ocp.libs
+DLL-Ordner: numpy.libs
+DLL-Ordner: vtk.libs
+python.exe im Ergebnis: keine
+Fertig: D:\a\test\test\dist\PA_SchemaCAD\PA_SchemaCAD.exe  (1157 MB)

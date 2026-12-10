@@ -1,0 +1,29 @@
+Start per Doppelklick: Rueckgabe 0, Dauer 35 s
+
+FileVersion : 2.1.0
+ProductName : PA SchemaCAD
+CompanyName : T. Pfeiffer
+
+
+Status            : Valid
+SignerCertificate : [Subject]
+                      CN=T. Pfeiffer (Testzertifikat)
+                    
+                    [Issuer]
+                      CN=T. Pfeiffer (Testzertifikat)
+                    
+                    [Serial Number]
+                      7A887A04255AD8BF4BECF4345466EB28
+                    
+                    [Not Before]
+                      12/10/2026 7:10:20 PM
+                    
+                    [Not After]
+                      12/10/2029 7:20:20 PM
+                    
+                    [Thumbprint]
+                      EB1156E921C07738B90F39BEA765698FE8595D4F
+                    
+
+1,163 MB installiert
+158.167057991028

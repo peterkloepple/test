@@ -1,0 +1,29 @@
+  Successfully installed hatchling-1.33.0 packaging-26.4 pathspec-1.1.1 pluggy-1.7.0 tomlkit-0.15.3 trove-classifiers-2026.9.21.13
+  No precompiled bootloader found or compile forced. Trying to compile the bootloader for you ...
+  Setting top to                           : C:\Users\runneradmin\AppData\Local\Temp\pip-install-4kqxn63u\pyinstaller_af0a6625349340eaa8b553829fefec2d\bootloader
+  Setting out to                           : C:\Users\runneradmin\AppData\Local\Temp\pip-install-4kqxn63u\pyinstaller_af0a6625349340eaa8b553829fefec2d\bootloader\build
+  Setting top to                           : C:\Users\runneradmin\AppData\Local\Temp\pip-install-4kqxn63u\pyinstaller_af0a6625349340eaa8b553829fefec2d\bootloader
+  Setting out to                           : C:\Users\runneradmin\AppData\Local\Temp\pip-install-4kqxn63u\pyinstaller_af0a6625349340eaa8b553829fefec2d\bootloader\build
+  Waf: Entering directory `C:\Users\runneradmin\AppData\Local\Temp\pip-install-4kqxn63u\pyinstaller_af0a6625349340eaa8b553829fefec2d\bootloader\build\debug'
+  Waf: Leaving directory `C:\Users\runneradmin\AppData\Local\Temp\pip-install-4kqxn63u\pyinstaller_af0a6625349340eaa8b553829fefec2d\bootloader\build\debug'
+  Waf: Entering directory `C:\Users\runneradmin\AppData\Local\Temp\pip-install-4kqxn63u\pyinstaller_af0a6625349340eaa8b553829fefec2d\bootloader\build\release'
+  Waf: Leaving directory `C:\Users\runneradmin\AppData\Local\Temp\pip-install-4kqxn63u\pyinstaller_af0a6625349340eaa8b553829fefec2d\bootloader\build\release'
+  Waf: Entering directory `C:\Users\runneradmin\AppData\Local\Temp\pip-install-4kqxn63u\pyinstaller_af0a6625349340eaa8b553829fefec2d\bootloader\build\debugw'
+  Waf: Leaving directory `C:\Users\runneradmin\AppData\Local\Temp\pip-install-4kqxn63u\pyinstaller_af0a6625349340eaa8b553829fefec2d\bootloader\build\debugw'
+  Waf: Entering directory `C:\Users\runneradmin\AppData\Local\Temp\pip-install-4kqxn63u\pyinstaller_af0a6625349340eaa8b553829fefec2d\bootloader\build\releasew'
+  Waf: Leaving directory `C:\Users\runneradmin\AppData\Local\Temp\pip-install-4kqxn63u\pyinstaller_af0a6625349340eaa8b553829fefec2d\bootloader\build\releasew'
+  Waf: Entering directory `C:\Users\runneradmin\AppData\Local\Temp\pip-install-4kqxn63u\pyinstaller_af0a6625349340eaa8b553829fefec2d\bootloader\build\debug'
+  + install C:\Users\runneradmin\AppData\Local\Temp\pip-install-4kqxn63u\pyinstaller_af0a6625349340eaa8b553829fefec2d\PyInstaller\bootloader\Windows-64bit-intel\run_d.exe (from build\debug\run_d.exe)
+  Waf: Leaving directory `C:\Users\runneradmin\AppData\Local\Temp\pip-install-4kqxn63u\pyinstaller_af0a6625349340eaa8b553829fefec2d\bootloader\build\debug'
+  Waf: Entering directory `C:\Users\runneradmin\AppData\Local\Temp\pip-install-4kqxn63u\pyinstaller_af0a6625349340eaa8b553829fefec2d\bootloader\build\release'
+  + install C:\Users\runneradmin\AppData\Local\Temp\pip-install-4kqxn63u\pyinstaller_af0a6625349340eaa8b553829fefec2d\PyInstaller\bootloader\Windows-64bit-intel\run.exe (from build\release\run.exe)
+  Waf: Leaving directory `C:\Users\runneradmin\AppData\Local\Temp\pip-install-4kqxn63u\pyinstaller_af0a6625349340eaa8b553829fefec2d\bootloader\build\release'
+  Waf: Entering directory `C:\Users\runneradmin\AppData\Local\Temp\pip-install-4kqxn63u\pyinstaller_af0a6625349340eaa8b553829fefec2d\bootloader\build\debugw'
+  + install C:\Users\runneradmin\AppData\Local\Temp\pip-install-4kqxn63u\pyinstaller_af0a6625349340eaa8b553829fefec2d\PyInstaller\bootloader\Windows-64bit-intel\runw_d.exe (from build\debugw\runw_d.exe)
+  Waf: Leaving directory `C:\Users\runneradmin\AppData\Local\Temp\pip-install-4kqxn63u\pyinstaller_af0a6625349340eaa8b553829fefec2d\bootloader\build\debugw'
+  Waf: Entering directory `C:\Users\runneradmin\AppData\Local\Temp\pip-install-4kqxn63u\pyinstaller_af0a6625349340eaa8b553829fefec2d\bootloader\build\releasew'
+  + install C:\Users\runneradmin\AppData\Local\Temp\pip-install-4kqxn63u\pyinstaller_af0a6625349340eaa8b553829fefec2d\PyInstaller\bootloader\Windows-64bit-intel\runw.exe (from build\releasew\runw.exe)
+  Waf: Leaving directory `C:\Users\runneradmin\AppData\Local\Temp\pip-install-4kqxn63u\pyinstaller_af0a6625349340eaa8b553829fefec2d\bootloader\build\releasew'
+Successfully installed altgraph-0.17.5 pefile-2024.8.26 pyinstaller-6.22.3 pyinstaller-hooks-contrib-2026.11 pywin32-ctypes-0.2.3 setuptools-84.2.1
+6.22.3
+Python 3.12.10
