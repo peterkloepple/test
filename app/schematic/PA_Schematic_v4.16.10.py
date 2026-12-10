@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 # ============================================================================
 # PA Schematic - Blockschaltbild-Editor fuer AV-Signalfluss
-# Version : 4.16.4
+# Version : 4.16.10
 # Autor   : T. Pfeiffer
 # Plattform: Windows 10/11 und Linux (x86_64), Python 3.10+, PySide6
-# Datei   : PA_Schematic_v4.16.4.py
+# Datei   : PA_Schematic_v4.16.10.py
 # 4.5.0   : Reiter "Pruefung" links unten (Meldungen, Pegel, Ausgang auf Ausgang, Strom und Leistung je Verteiler),
 #           Leitungen am verschobenen Geraet werden neu gefuehrt, Bibliothek pflegen (Datenblaetter, Bilder, Anschlussbilder)
 # 4.5.1   : Handy-App nachgezogen: Pruefung, Strom und Leistung, neue Geraetefelder, Anschlussbild, Datenblatt suchen
@@ -26,6 +26,17 @@
 #           Lizenzvertrag (Fassung 1.1.0) liegt bei: LIZENZ.txt und PDF, Hilfe > Lizenzvertrag, Seite im Setup
 # 4.9.3   : Ein Projekt kann mehrere Plaene enthalten: 'Neuer Plan in diesem Projekt' legt eine weitere Planung im
 #           selben Projektordner an; die Projektliste zeigt die Plaene je Projekt
+# 4.16.10 : PDF importieren: jede Seite wird ein Blatt mit der Seite als Bild; Datei > Oeffnen nimmt .pdf, .s07 und
+#           Bilder; Ziehen und Ablegen von PDF und .s07; klare Meldung bei fremden Dateien
+# 4.16.9  : Feedback: fertige E-Mail wird in Outlook geoeffnet (Text + Anhaenge), Anwender klickt Senden - stilles
+#           Senden blieb im Firmennetz in den Entwuerfen haengen; in Einstellungen umschaltbar
+# 4.16.8  : Feedback: Meldung nennt Weg, Adresse und Version; Outlook bleibt offen, Postausgang wird geprueft;
+#           Direktversand weist auf Junk hin; feedback_protokoll.txt
+# 4.16.7  : Feedback-Adresse berichtigt: t.pfeiffer@mertens.ag (gespeicherte falsche Adresse wird ersetzt)
+# 4.16.6  : Feedback-Versand ohne PowerShell: Outlook direkt (Qt-COM, sonst Simple MAPI), dann Mailserver aus den
+#           Einstellungen, dann Direktversand an den Mailserver der Empfaenger-Domain, zuletzt ZIP + Mailprogramm
+# 4.16.5  : Feedback-Knopf ganz rechts in der Menueleiste: Text, Bildschirmfotos, Bilder und Dateien per E-Mail an den
+#           Entwickler (Outlook, sonst SMTP, sonst ZIP + Mailprogramm); in Einstellungen an/aus und Empfaenger/Versand
 # 4.16.4  : Projekte: Gruppen "Eigene Projekte" und "Media Flow-Projekte" - Projekt aus Media Flow doppelklicken =
 #           eigenes Projekt (Projekte/Media Flow/<Nr Name>) mit reserviertem Material als Plan, darin arbeiten
 # 4.16.3  : Windows-Setup installiert eine echte EXE (PA_Schematic.exe + _internal) - kein Python mehr im
@@ -98,6 +109,10 @@
 # ============================================================================
 import sys, os, json, math, uuid, csv, copy, datetime, re, shutil, heapq, ipaddress, sqlite3, base64, zipfile, ast, subprocess, importlib.util, hashlib, urllib.request, urllib.parse, webbrowser, threading, queue, time, zlib, struct, gc
 import html as _html
+from PySide6.QtWidgets import QProgressDialog
+import tempfile
+from PySide6.QtWidgets import QTextEdit
+from PySide6.QtCore import qVersion
 import io
 import http.server
 from PySide6.QtCore import QTranslator, QLibraryInfo, QEvent, QEventLoop, Qt, QPointF, QRectF, QSizeF, QTimer, QSettings, QMimeData, QMarginsF, QBuffer, QByteArray, QIODevice, QUrl, QSize, QRect
@@ -119,7 +134,7 @@ import xml.etree.ElementTree as _ET
 from PySide6.QtPrintSupport import QPrinter, QPrintDialog
 
 APP = "PA Schematic"
-VERSION = "4.16.4"
+VERSION = "4.16.10"
 EXT = "paschem"
 HAUS = "#3C4860"
 ACCENT = "#0A84FF"
@@ -13492,7 +13507,8 @@ def plan_kinds():
            ("elektro_bsp", "Elektroplan-Vorlage: Leinwand, Lift Steuerung (Trafo, 2 Relais, Reihenklemmen)")]
     out += [("raum:" + t["name"], "Blockschaltbild aus Raumvorlage: " + t["name"]) for t in LIB
             if t.get("cat") == "Raumvorlagen" and t.get("group")]
-    out += [("stardraw", "Aus Stardraw importieren (.s07) ..."), ("json", "Aus JSON / EasySchematic importieren ...")]
+    out += [("stardraw", "Aus Stardraw importieren (.s07) ..."), ("json", "Aus JSON / EasySchematic importieren ..."),
+            ("pdf", "Aus PDF importieren (jede Seite als Blatt) ...")]
     return out
 
 
@@ -16303,6 +16319,8 @@ FEATURES = [
      "wenn ein anderer gerade daran arbeitet.", "Bibliothek"),
     ("kommentare", "Kommentare im Plan", "Notizen an Geräten und Leitungen mit Datum; offene Kommentare erscheinen in der "
      "Prüfung.", "Bearbeiten"),
+    ("feedback", "Feedback-Knopf", "Knopf ganz rechts in der Menüleiste: Probleme mit Text, Bildschirmfotos, Bildern und "
+     "Dateien direkt per E-Mail an den Entwickler senden.", "Menüleiste rechts, Hilfe"),
 ]
 ETIKETT_FMT = [("a4_70x37", "A4-Bogen 3 x 8 (70 x 37 mm)", None), ("a4_70x25", "A4-Bogen 3 x 11 (70 x 25,4 mm)", None),
                ("pt24", "Brother P-touch 24 mm Band (70 mm lang)", (70, 24)),
@@ -16448,7 +16466,24 @@ class SettingsDialog(QDialog):
         text_("var/liste", "Varianten (mit Komma)", self.var0, "gilt für dieses Projekt")
         f.addRow(QLabel("<b>Gemeinsame Bibliothek</b>"))
         text_("bib/name", "Mein Name für die Sperre", os.environ.get("USERNAME") or os.environ.get("USER") or "")
-        self.tabs.addTab(w, "Werte")
+        f.addRow(QLabel("<b>Feedback</b>"))
+        win.fb_to()
+        text_("feedback/an", "Feedback geht an", FEEDBACK_AN, "E-Mail-Adresse des Entwicklers")
+        combo_("feedback/weg", "Versand", (("auto", "automatisch: Outlook, Mailserver, Direktversand"), ("outlook", "nur Outlook"),
+                                           ("smtp", "nur Mailserver / Direktversand")), "auto")
+        combo_("feedback/outlook", "Mit Outlook", (("zeigen", "fertige E-Mail zeigen, selbst auf Senden klicken"),
+                                                   ("still", "still im Hintergrund senden (im Firmennetz oft gesperrt)")), "zeigen")
+        text_("feedback/smtp_host", "Mailserver (SMTP)", "", "z. B. smtp.office365.com - leer = nur Outlook")
+        num_("feedback/smtp_port", "Port", 1, 65535, 0, 587)
+        text_("feedback/smtp_user", "Benutzer", "")
+        text_("feedback/smtp_pass", "Passwort", "")
+        self.vals["feedback/smtp_pass"].setEchoMode(QLineEdit.Password)
+        text_("feedback/smtp_von", "Absender (leer = Benutzer)", "")
+        text_("feedback/mx", "Mailserver des Empfängers (Direktversand)", "", "leer = automatisch: <domain>.mail.protection.outlook.com")
+        sc_w = QScrollArea()                                    # viele Werte: Reiter scrollbar (4.16.5)
+        sc_w.setWidgetResizable(True)
+        sc_w.setWidget(w)
+        self.tabs.addTab(sc_w, "Werte")
         # ---- alle Schalter aus den Menues (Ansicht, Fenster, Werkzeuge ...)
         for title in ("Ansicht", "Fenster", "Werkzeuge", "Bibliothek", "Datei"):
             m = win.menu_by_title(title)
@@ -16620,6 +16655,7 @@ class FeatMixin:
             self.m_var = vm.addMenu("Variante zeigen")
             self.m_var.aboutToShow.connect(self.var_menu)
             self.feat_acts.setdefault("varianten", []).append(self.m_var.menuAction())
+        self.fb_button()                                        # Feedback ganz rechts (4.16.5)
         self.feat_refresh()
 
     def feat_quick(self, sub):
@@ -16635,6 +16671,8 @@ class FeatMixin:
         for k, acts in getattr(self, "feat_acts", {}).items():
             for a in acts:
                 a.setVisible(self.feat(k))
+        if getattr(self, "fb_btn", None) is not None:
+            self.fb_btn.setVisible(self.feat("feedback"))
         for k, key in (("crestron", "crestron"), ("switchports", "switch")):
             d = getattr(self, "dl", {}).get(key)
             if d is not None and not self.feat(k):
@@ -17730,8 +17768,514 @@ def _wire_br(self):
 
 WireItem.paint, WireItem.boundingRect = _wire_paint, _wire_br
 
+# ---------------------------------------------------------------------------
+# 4.16.5: Feedback - Text, Bildschirmfotos, Bilder und Dateien direkt per E-Mail an den Entwickler
+# Versand: 1. Outlook auf dem Rechner (per PowerShell/COM), 2. SMTP-Server aus den Einstellungen,
+#          3. sonst ZIP auf dem Desktop + E-Mail-Programm oeffnen (Anhang von Hand)
+# ---------------------------------------------------------------------------
+FEEDBACK_AN = "t.pfeiffer@mertens.ag"
+FEEDBACK_ALT = ("t.pfeifer@mertens.ag",)                   # falsch geschriebene Adresse aus 4.16.5 / 4.16.6
+FEEDBACK_ARTEN = ["Fehler / Problem", "Verbesserungsvorschlag", "Frage", "Sonstiges"]
+FEEDBACK_MAX_MB = 20
 
-class Main(FeatMixin, QMainWindow):
+
+def fb_tempdir():
+    d = os.path.join(tempfile.gettempdir(), "PA_Schematic_Feedback")
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+class FbText(QTextEdit):
+    # Textfeld: Bilder aus der Zwischenablage und Dateien werden zu Anhaengen, Text bleibt Text
+    def __init__(self, dlg):
+        super().__init__()
+        self.dlg = dlg
+        self.setAcceptRichText(False)
+        self.setPlaceholderText("Was ist passiert? Was hast du gemacht, was hast du erwartet?\n\n"
+                                "Bilder einfügen mit Strg+V, Dateien einfach hier hineinziehen.")
+
+    def canInsertFromMimeData(self, md):
+        return md.hasImage() or md.hasUrls() or super().canInsertFromMimeData(md)
+
+    def insertFromMimeData(self, md):
+        if md.hasImage():
+            img = md.imageData()
+            if isinstance(img, QImage) and not img.isNull():
+                self.dlg.add_image(img, "Bild aus Zwischenablage")
+                return
+        if md.hasUrls() and any(u.isLocalFile() for u in md.urls()):
+            self.dlg.add_files([u.toLocalFile() for u in md.urls() if u.isLocalFile()])
+            return
+        self.insertPlainText(md.text())
+
+
+class FeedbackDialog(QDialog):
+    def __init__(self, win):
+        super().__init__(win)
+        self.win = win
+        self.files = []                                         # (Pfad, Anzeigename)
+        self.setWindowTitle("Feedback an den Entwickler")
+        self.resize(760, 680)
+        self.setAcceptDrops(True)
+        v = QVBoxLayout(self)
+        lab = QLabel("Probleme, Fehler oder Wünsche zum Programm. Alles hier geht per E-Mail an <b>%s</b>." %
+                     win.fb_to())
+        lab.setWordWrap(True)
+        v.addWidget(lab)
+        f = QFormLayout()
+        self.name = QLineEdit(str(win.set.value("feedback/name", "") or win.set.value("bib/name", "") or
+                                  os.environ.get("USERNAME") or ""))
+        self.art = QComboBox()
+        self.art.addItems(FEEDBACK_ARTEN)
+        self.betreff = QLineEdit()
+        self.betreff.setPlaceholderText("kurz, z. B. 'Absturz beim PDF-Export'")
+        f.addRow("Dein Name", self.name)
+        f.addRow("Art", self.art)
+        f.addRow("Betreff", self.betreff)
+        v.addLayout(f)
+        self.text = FbText(self)
+        v.addWidget(self.text, 3)
+        v.addWidget(QLabel("Anhänge (Bilder, Bildschirmfotos, Dateien):"))
+        self.lst = QListWidget()
+        self.lst.setIconSize(QSize(48, 32))
+        self.lst.setMaximumHeight(130)
+        v.addWidget(self.lst, 1)
+        hb = QHBoxLayout()
+        for txt, fn in (("Bildschirmfoto Programm", self.shot_app), ("Bildschirmfoto ganzer Bildschirm", self.shot_screen),
+                        ("Dateien / Bilder ...", self.pick), ("Bild einfügen (Strg+V)", self.paste),
+                        ("Entfernen", self.remove)):
+            b = QPushButton(txt)
+            b.clicked.connect(fn)
+            hb.addWidget(b)
+        v.addLayout(hb)
+        self.c_plan = QCheckBox("Aktuellen Plan mitschicken")
+        self.c_log = QCheckBox("Startprotokoll und Absturzmeldungen mitschicken")
+        self.c_log.setChecked(True)
+        self.c_sys = QCheckBox("Programmversion und Rechnerdaten anfügen")
+        self.c_sys.setChecked(True)
+        for c in (self.c_plan, self.c_log, self.c_sys):
+            v.addWidget(c)
+        self.size_lab = QLabel("")
+        v.addWidget(self.size_lab)
+        bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        bb.button(QDialogButtonBox.Ok).setText("Senden")
+        bb.button(QDialogButtonBox.Cancel).setText("Abbrechen")
+        bb.accepted.connect(self.send)
+        bb.rejected.connect(self.reject)
+        v.addWidget(bb)
+        self.upd()
+
+    # ---- Anhaenge
+    def upd(self):
+        mb = sum(os.path.getsize(p) for p, _n in self.files if os.path.exists(p)) / 1048576.0
+        self.size_lab.setText("%d Anhang/Anhänge, %.1f MB%s" % (len(self.files), mb, "  -  zu groß für eine E-Mail, "
+                                                                "bitte große Dateien weglassen" if mb > FEEDBACK_MAX_MB else ""))
+        self.size_lab.setStyleSheet("color: #FF453A;" if mb > FEEDBACK_MAX_MB else "color: gray;")
+
+    def add_files(self, paths):
+        for p in paths:
+            if os.path.isfile(p) and p not in [x for x, _n in self.files]:
+                self.files.append((p, os.path.basename(p)))
+                it = QListWidgetItem(os.path.basename(p))
+                if os.path.splitext(p)[1].lower() in (".png", ".jpg", ".jpeg", ".bmp", ".gif"):
+                    it.setIcon(QIcon(QPixmap(p).scaled(48, 32, Qt.KeepAspectRatio, Qt.SmoothTransformation)))
+                self.lst.addItem(it)
+        self.upd()
+
+    def add_image(self, img, what):
+        n = len([1 for p, _n in self.files if "Bild_" in os.path.basename(p)]) + 1
+        p = os.path.join(fb_tempdir(), "Bild_%d_%s.png" % (n, datetime.datetime.now().strftime("%H%M%S")))
+        if isinstance(img, QPixmap):
+            img.save(p, "PNG")
+        else:
+            img.save(p, "PNG")
+        self.add_files([p])
+        self.win.statusBar().showMessage("%s angehängt." % what, 4000)
+
+    def shot_app(self):
+        self.hide()
+        QApplication.processEvents()
+        QTimer.singleShot(350, lambda: (self.add_image(self.win.grab(), "Bildschirmfoto des Programms"), self.show()))
+
+    def shot_screen(self):
+        self.hide()
+        QApplication.processEvents()
+
+        def go():
+            scr = QApplication.screenAt(self.win.geometry().center()) or QApplication.primaryScreen()
+            self.add_image(scr.grabWindow(0), "Bildschirmfoto")
+            self.show()
+        QTimer.singleShot(450, go)
+
+    def pick(self):
+        ps, _ = QFileDialog.getOpenFileNames(self, "Dateien anhängen", "", "Alle Dateien (*.*)")
+        self.add_files(ps)
+
+    def paste(self):
+        md = QApplication.clipboard().mimeData()
+        if md.hasImage() or md.hasUrls():
+            self.text.insertFromMimeData(md)
+        else:
+            self.win.statusBar().showMessage("In der Zwischenablage ist kein Bild.", 4000)
+
+    def remove(self):
+        for it in self.lst.selectedItems():
+            i = self.lst.row(it)
+            self.lst.takeItem(i)
+            self.files.pop(i)
+        self.upd()
+
+    def dragEnterEvent(self, e):
+        if e.mimeData().hasUrls() or e.mimeData().hasImage():
+            e.acceptProposedAction()
+
+    def dropEvent(self, e):
+        self.text.insertFromMimeData(e.mimeData())
+
+    # ---- Senden
+    def send(self):
+        txt = self.text.toPlainText().strip()
+        if not txt and not self.files:
+            QMessageBox.information(self, "Feedback", "Bitte etwas beschreiben oder einen Anhang hinzufügen.")
+            return
+        self.win.set.setValue("feedback/name", self.name.text().strip())
+        files = list(self.files)
+        tmp = fb_tempdir()
+        if self.c_plan.isChecked():
+            try:
+                self.win.store_cur()
+                p = os.path.join(tmp, os.path.basename(self.win.path) if self.win.path else "Plan.%s" % EXT)
+                with open(p, "w", encoding="utf-8") as fh:
+                    json.dump(self.win.doc(), fh, indent=1, ensure_ascii=False)
+                files.append((p, os.path.basename(p)))
+            except Exception as ex:
+                txt += "\n\n(Plan konnte nicht angehängt werden: %s)" % ex
+        if self.c_log.isChecked():
+            ad = os.environ.get("PA_SCHEMATIC_APPDIR", "")
+            for n in ("start_protokoll.txt", "absturz.log", "start_fehler.log"):
+                p = os.path.join(ad, n) if ad else ""
+                if p and os.path.isfile(p) and os.path.getsize(p) > 0:
+                    q = os.path.join(tmp, n)
+                    try:
+                        with open(p, "rb") as a, open(q, "wb") as b:
+                            a.seek(max(0, os.path.getsize(p) - 400000))
+                            b.write(a.read())
+                        files.append((q, n))
+                    except Exception:
+                        pass
+        mb = sum(os.path.getsize(p) for p, _n in files if os.path.exists(p)) / 1048576.0
+        if mb > FEEDBACK_MAX_MB and QMessageBox.question(self, "Feedback", "Die Anhänge sind %.0f MB groß - viele "
+                                                         "Mailserver nehmen nur bis 20 MB an. Trotzdem senden?" % mb) != QMessageBox.Yes:
+            return
+        von = self.name.text().strip() or "unbekannt"
+        subj = "PA Schematic Feedback: %s - %s (%s)" % (self.art.currentText(), self.betreff.text().strip() or txt[:50].replace("\n", " "), von)
+        body = "%s\n\nVon: %s\nArt: %s\n" % (txt or "(nur Anhänge)", von, self.art.currentText())
+        if self.c_sys.isChecked():
+            body += self.win.fb_sysinfo()
+        if files:
+            body += "\nAnhänge:\n" + "\n".join("  - %s" % n for _p, n in files) + "\n"
+        paths = [p for p, _n in files]
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            ok, info = self.win.fb_send_outlook(subj, body, paths)      # Outlook direkt, im Hauptthread (COM / MAPI)
+        except Exception as ex:
+            ok, info = False, "Outlook: %s" % ex
+        finally:
+            QApplication.restoreOverrideCursor()
+        if not ok:
+            try:
+                ok, info2 = self.win.bg_call(lambda: self.win.fb_send_net(subj, body, paths),
+                                             "Feedback wird gesendet ...", self)
+            except Exception as ex:
+                ok, info2 = False, str(ex)
+            info = info2 if ok else "\n".join(x for x in (info, info2) if x)
+        if ok and info.endswith("OFFEN"):
+            self.win.fb_log("OFFEN in Outlook -> %s | %s" % (self.win.fb_to(), subj))
+            QMessageBox.information(self, "Feedback", "Die E-Mail ist fertig und in Outlook geöffnet - mit Text und allen "
+                                    "Anhängen.\n\nBitte dort nur noch auf 'Senden' klicken.\n\n(Outlook-Fenster nicht zu "
+                                    "sehen? In der Taskleiste auf Outlook klicken.)")
+            self.accept()
+            return
+        if ok:
+            self.win.fb_log("OK: %s -> %s | %s" % (info, self.win.fb_to(), subj))
+            QMessageBox.information(self, "Feedback", "Danke! Dein Feedback wurde gesendet.\n\nWeg: %s\nAn: %s\n"
+                                    "Programm: %s\n\nKommt nichts an: Diese Meldung dem Entwickler zeigen." % (
+                                        info, self.win.fb_to(), VERSION))
+            self.accept()
+            return
+        self.win.fb_log("FEHLER: %s | %s" % (info.replace("\n", " / "), subj))
+        # letzter Weg: ZIP auf den Desktop, E-Mail-Programm oeffnen
+        z = self.win.fb_zip(subj, body, files)
+        QMessageBox.warning(self, "Feedback", "Automatisch senden ging nicht:\n%s\n\nAlles liegt jetzt in\n%s\n\n"
+                            "Das E-Mail-Programm öffnet sich mit Empfänger und Betreff - bitte die ZIP-Datei anhängen "
+                            "und senden." % (info, z))
+        QDesktopServices.openUrl(QUrl("mailto:%s?subject=%s&body=%s" % (
+            self.win.fb_to(), urllib.parse.quote(subj), urllib.parse.quote(body[:1500] + "\n\nAnhang: " + os.path.basename(z)))))
+        try:
+            subprocess.Popen(["explorer", "/select,", z]) if os.name == "nt" else None
+        except Exception:
+            pass
+        self.accept()
+
+
+class FeedbackMixin:
+    def fb_to(self):
+        an = str(self.set.value("feedback/an", FEEDBACK_AN) or FEEDBACK_AN).strip()
+        if an.lower() in FEEDBACK_ALT:                          # gespeicherte falsche Adresse berichtigen (4.16.7)
+            an = FEEDBACK_AN
+            self.set.setValue("feedback/an", an)
+        return an
+
+    def fb_button(self):
+        # Knopf ganz rechts in der Menueleiste
+        b = QToolButton(self.menuBar())
+        b.setText("  Feedback  ")
+        b.setToolTip("Problem oder Wunsch melden - mit Bildschirmfoto, Bildern und Dateien, geht per E-Mail an den Entwickler")
+        b.setAutoRaise(True)
+        b.setStyleSheet("QToolButton { color: #FFFFFF; background: #0A84FF; border-radius: 4px; padding: 2px 8px; "
+                        "font-weight: bold; margin: 2px 6px; } QToolButton:hover { background: #409CFF; }")
+        b.clicked.connect(self.feedback_dialog)
+        self.menuBar().setCornerWidget(b, Qt.TopRightCorner)
+        self.fb_btn = b
+        hm = self.menu_by_title("Hilfe")
+        if hm is not None:
+            hm.addSeparator()
+            a = self.act(hm, "Feedback an den Entwickler ...", self.feedback_dialog)
+            self.feat_acts.setdefault("feedback", []).append(a)
+
+    def feedback_dialog(self):
+        FeedbackDialog(self).exec()
+
+    def fb_sysinfo(self):
+        import platform
+        return ("\n--- Programm ---\nPA Schematic %s (Starter %s, %s)\nPlan: %s\nBlätter: %d, Geräte: %d, Leitungen: %d\n"
+                "Rechner: %s, %s %s, Python %s, Qt %s\nBildschirm: %s\nZeit: %s\n" % (
+                    VERSION, os.environ.get("PA_SCHEMATIC_STARTER", "-"),
+                    "EXE" if getattr(sys, "frozen", False) else "Skript", self.path or "(nicht gespeichert)",
+                    len(self.sheets), sum(len(s["devices"]) for s in self.sheets), sum(len(s["wires"]) for s in self.sheets),
+                    platform.node(), platform.system(), platform.release(), platform.python_version(), qVersion(),
+                    "%dx%d" % (QApplication.primaryScreen().size().width(), QApplication.primaryScreen().size().height()),
+                    datetime.datetime.now().strftime("%d.%m.%Y %H:%M")))
+
+    def fb_send_outlook(self, subj, body, files):
+        # 4.16.6: Outlook direkt aus dem Programm - ohne PowerShell (im Firmennetz gesperrt)
+        if os.name != "nt" or str(self.set.value("feedback/weg", "auto")) not in ("auto", "outlook"):
+            return False, ""
+        errs = []
+        for name, fn in (("Outlook (COM)", self.fb_outlook_com), ("Outlook (MAPI)", self.fb_mapi)):
+            try:
+                ok, e = fn(subj, body, files)
+            except Exception as ex:
+                ok, e = False, str(ex)
+            if ok:
+                return True, "%s%s" % (name, (" - " + e) if e else "")
+            errs.append("%s: %s" % (name, e[:160]))
+        return False, "\n".join(errs)
+
+    def fb_log(self, txt):
+        # Protokoll jedes Versands: feedback_protokoll.txt im Programm-Datenordner
+        try:
+            d = os.environ.get("PA_SCHEMATIC_APPDIR", "") or fb_tempdir()
+            with open(os.path.join(d, "feedback_protokoll.txt"), "a", encoding="utf-8") as fh:
+                fh.write("%s  v%s  %s\n" % (datetime.datetime.now().strftime("%d.%m.%Y %H:%M:%S"), VERSION, txt))
+        except Exception:
+            pass
+
+    def fb_send_net(self, subj, body, files):
+        weg = str(self.set.value("feedback/weg", "auto"))
+        if weg == "outlook":
+            return False, ""
+        errs = []
+        if str(self.set.value("feedback/smtp_host", "")).strip():
+            ok, e = self.fb_smtp(subj, body, files)
+            if ok:
+                return True, "über den Mailserver"
+            errs.append("Mailserver: " + e)
+        ok, e = self.fb_direct(subj, body, files)
+        if ok:
+            return True, "Direktversand ohne Konto (%s) - landet oft im JUNK-Ordner oder in der Quarantäne, bitte dort nachsehen" % e
+        errs.append("Direktversand: " + e)
+        return False, "\n".join(errs)
+
+    def fb_outlook_com(self, subj, body, files):
+        # Outlook ueber Qt (QAxObject), laeuft im Programm selbst
+        ax = importlib.import_module("PySide6.QtAxContainer")
+        o = ax.QAxObject("Outlook.Application")
+        if o.isNull():
+            return False, "Outlook nicht gefunden"
+        errs = []
+        o.exception.connect(lambda c, src, d, h: errs.append(d or src))
+        m = o.querySubObject("CreateItem(int)", 0)
+        if m is None or m.isNull():
+            return False, errs[0] if errs else "E-Mail konnte nicht angelegt werden"
+        m.exception.connect(lambda c, src, d, h: errs.append(d or src))
+        m.setProperty("To", self.fb_to())
+        m.setProperty("Subject", subj)
+        m.setProperty("Body", body)
+        att = m.querySubObject("Attachments")
+        for p in files:
+            if att is not None:
+                att.exception.connect(lambda c, src, d, h: errs.append(d or src))
+                att.dynamicCall("Add(const QVariant&)", os.path.abspath(p).replace("/", "\\"))
+        if errs:
+            return False, errs[0]
+        if str(self.set.value("feedback/outlook", "zeigen")) != "still":
+            # 4.16.9: fertige E-Mail in Outlook zeigen, der Anwender klickt selbst auf Senden - stilles Senden
+            #         blockiert Outlook im Firmennetz (E-Mail blieb in den Entwuerfen haengen)
+            self._fb_ol = o
+            QTimer.singleShot(1800000, lambda: setattr(self, "_fb_ol", None))
+            m.dynamicCall("Display()")
+            if errs:
+                return False, errs[0]
+            try:
+                insp = m.querySubObject("GetInspector")
+                if insp is not None and not insp.isNull():
+                    insp.dynamicCall("Activate()")
+            except Exception:
+                pass
+            return True, "OFFEN"
+        m.dynamicCall("Send()")
+        if errs:
+            return False, errs[0]
+        # 4.16.8: Outlook offen halten und warten, bis die E-Mail den Postausgang verlassen hat
+        self._fb_ol = o
+        QTimer.singleShot(180000, lambda: setattr(self, "_fb_ol", None))
+        note = ""
+        try:
+            ns = o.querySubObject("GetNamespace(const QString&)", "MAPI")
+            if ns is not None and not ns.isNull():
+                ns.dynamicCall("SendAndReceive(bool)", False)
+                items = ns.querySubObject("GetDefaultFolder(int)", 4).querySubObject("Items")      # 4 = Postausgang
+                t0, n = time.time(), 1
+                while time.time() - t0 < 30:
+                    n = int(items.property("Count") or 0)
+                    if n == 0:
+                        break
+                    QApplication.processEvents(QEventLoop.ExcludeUserInputEvents)
+                    time.sleep(0.5)
+                note = "verschickt, Postausgang ist leer" if n == 0 else \
+                    "ACHTUNG: liegt noch im Postausgang von Outlook - Outlook öffnen und 'Senden/Empfangen' drücken"
+        except Exception as ex:
+            note = "an Outlook übergeben (Postausgang nicht prüfbar: %s)" % str(ex)[:60]
+        return True, note
+
+    def fb_mapi(self, subj, body, files):
+        # Simple MAPI von Windows (mapi32.dll): sendet ueber das Standard-Mailprogramm, ohne Fenster
+        import ctypes
+        from ctypes import wintypes
+
+        class Recip(ctypes.Structure):
+            _fields_ = [("ulReserved", wintypes.ULONG), ("ulRecipClass", wintypes.ULONG), ("lpszName", ctypes.c_wchar_p),
+                        ("lpszAddress", ctypes.c_wchar_p), ("ulEIDSize", wintypes.ULONG), ("lpEntryID", ctypes.c_void_p)]
+
+        class FileD(ctypes.Structure):
+            _fields_ = [("ulReserved", wintypes.ULONG), ("flFlags", wintypes.ULONG), ("nPosition", wintypes.ULONG),
+                        ("lpszPathName", ctypes.c_wchar_p), ("lpszFileName", ctypes.c_wchar_p), ("lpFileType", ctypes.c_void_p)]
+
+        class Msg(ctypes.Structure):
+            _fields_ = [("ulReserved", wintypes.ULONG), ("lpszSubject", ctypes.c_wchar_p), ("lpszNoteText", ctypes.c_wchar_p),
+                        ("lpszMessageType", ctypes.c_wchar_p), ("lpszDateReceived", ctypes.c_wchar_p),
+                        ("lpszConversationID", ctypes.c_wchar_p), ("flFlags", wintypes.ULONG),
+                        ("lpOriginator", ctypes.POINTER(Recip)), ("nRecipCount", wintypes.ULONG),
+                        ("lpRecips", ctypes.POINTER(Recip)), ("nFileCount", wintypes.ULONG), ("lpFiles", ctypes.POINTER(FileD))]
+        dll = ctypes.WinDLL("mapi32.dll")
+        fn = getattr(dll, "MAPISendMailW", None)
+        if fn is None:
+            return False, "MAPISendMailW fehlt (kein MAPI-Mailprogramm)"
+        fn.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.POINTER(Msg), wintypes.ULONG, wintypes.ULONG]
+        fn.restype = wintypes.ULONG
+        rc = Recip(0, 1, self.fb_to(), "SMTP:" + self.fb_to(), 0, None)
+        fl = (FileD * max(1, len(files)))()
+        for i, p in enumerate(files):
+            fl[i] = FileD(0, 0, 0xFFFFFFFF, os.path.abspath(p).replace("/", "\\"), os.path.basename(p), None)
+        msg = Msg(0, subj, body, None, None, None, 0, None, 1, ctypes.pointer(rc), len(files),
+                  ctypes.cast(fl, ctypes.POINTER(FileD)) if files else None)
+        zeigen = str(self.set.value("feedback/outlook", "zeigen")) != "still"
+        r = fn(None, None, ctypes.byref(msg), 0x1 | (0x8 if zeigen else 0), 0)      # MAPI_LOGON_UI, MAPI_DIALOG = Fenster zeigen
+        if r == 0:
+            return True, "im E-Mail-Fenster gesendet" if zeigen else \
+                "an das Standard-Mailprogramm übergeben - bitte dort in 'Gesendete Elemente' / 'Postausgang' nachsehen"
+        codes = {1: "abgebrochen", 2: "allgemeiner Fehler (kein MAPI-Mailprogramm als Standard?)", 3: "Anmeldung fehlgeschlagen",
+                 11: "Anhang nicht gefunden", 12: "Anhang nicht lesbar", 14: "Empfänger unbekannt", 26: "nicht unterstützt"}
+        return False, "Code %d - %s" % (r, codes.get(r, "Fehler"))
+
+    def fb_direct(self, subj, body, files):
+        # ohne Konto direkt an den Mailserver der Empfaenger-Domain (Microsoft 365: <domain>.mail.protection.outlook.com)
+        import smtplib, mimetypes, socket
+        from email.message import EmailMessage
+        from email.utils import formatdate, make_msgid
+        to = self.fb_to()
+        dom = to.split("@")[-1]
+        hosts = [h for h in (str(self.set.value("feedback/mx", "")).strip(), dom.replace(".", "-") + ".mail.protection.outlook.com",
+                             "mail." + dom, "mx." + dom) if h]
+        von = str(self.set.value("feedback/smtp_von", "")).strip() or "pa-schematic-feedback@" + dom
+        m = EmailMessage()
+        m["From"], m["To"], m["Subject"], m["Date"], m["Message-ID"] = von, to, subj, formatdate(localtime=True), make_msgid(domain=dom)
+        m.set_content(body)
+        for p in files:
+            ct = (mimetypes.guess_type(p)[0] or "application/octet-stream").split("/", 1)
+            with open(p, "rb") as fh:
+                m.add_attachment(fh.read(), maintype=ct[0], subtype=ct[1], filename=os.path.basename(p))
+        last = "kein Mailserver erreichbar"
+        for h in hosts:
+            try:
+                s_ = smtplib.SMTP(h, 25, timeout=12, local_hostname=socket.gethostname() or "pa-schematic")
+                s_.ehlo()
+                if s_.has_extn("starttls"):
+                    s_.starttls()
+                    s_.ehlo()
+                s_.send_message(m)
+                s_.quit()
+                return True, "%s, Absender %s" % (h, von)
+            except Exception as ex:
+                last = "%s: %s" % (h, str(ex)[:120])
+        return False, last
+
+    def fb_smtp(self, subj, body, files):
+        import smtplib, mimetypes
+        from email.message import EmailMessage
+        try:
+            host = str(self.set.value("feedback/smtp_host", "")).strip()
+            port = int(fnum(self.set.value("feedback/smtp_port", 587), 587))
+            user = str(self.set.value("feedback/smtp_user", "")).strip()
+            pw = str(self.set.value("feedback/smtp_pass", ""))
+            von = str(self.set.value("feedback/smtp_von", "") or user or self.fb_to()).strip()
+            m = EmailMessage()
+            m["From"], m["To"], m["Subject"] = von, self.fb_to(), subj
+            m.set_content(body)
+            for p in files:
+                ct = (mimetypes.guess_type(p)[0] or "application/octet-stream").split("/", 1)
+                with open(p, "rb") as fh:
+                    m.add_attachment(fh.read(), maintype=ct[0], subtype=ct[1], filename=os.path.basename(p))
+            if port == 465:
+                s = smtplib.SMTP_SSL(host, port, timeout=60)
+            else:
+                s = smtplib.SMTP(host, port, timeout=60)
+                s.ehlo()
+                if s.has_extn("starttls"):
+                    s.starttls()
+                    s.ehlo()
+            if user:
+                s.login(user, pw)
+            s.send_message(m)
+            s.quit()
+            return True, ""
+        except Exception as ex:
+            return False, str(ex)[:200]
+
+    def fb_zip(self, subj, body, files):
+        home = os.path.expanduser("~")
+        d = os.path.join(home, "Desktop") if os.path.isdir(os.path.join(home, "Desktop")) else home
+        z = os.path.join(d, "PA_Schematic_Feedback_%s.zip" % datetime.datetime.now().strftime("%Y%m%d_%H%M"))
+        with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("Feedback.txt", "An: %s\nBetreff: %s\n\n%s" % (self.fb_to(), subj, body))
+            for p, n in files:
+                if os.path.isfile(p):
+                    zf.write(p, n)
+        return z
+
+
+class Main(FeatMixin, FeedbackMixin, QMainWindow):
     @property
     def exporting(self):
         return self.__dict__.get("_exporting", False)
@@ -18569,6 +19113,7 @@ class Main(FeatMixin, QMainWindow):
             self.act(x, title + " CSV ...", lambda key=key: self.export_csv(key))
         self.act(m, "JSON importieren ...", self.json_import, "Ctrl+Shift+I")
         self.act(m, "Stardraw importieren (.s07) ...", self.sd_import)
+        self.act(m, "PDF importieren (jede Seite als Blatt) ...", lambda: self.pdf_import())
         self.act(m, "Drucken ...", self.print_doc, "Ctrl+Shift+P")
         g = m.addMenu("Rack im Ausdruck")
         self.act(g, "Rack mitdrucken (Vorderseite, Rückseite, Stückliste mit Kabeln)", lambda v: self.t_print("rack", v),
@@ -20925,8 +21470,27 @@ class Main(FeatMixin, QMainWindow):
             return
         if not path:
             path, _ = QFileDialog.getOpenFileName(self, "Öffnen", self.set.value("dir", ""),
-                                                  "PA Schematic (*.%s);;JSON (*.json);;Alle Dateien (*)" % EXT)
+                                                  "Alle lesbaren Dateien (*.%s *.json *.pdf *.s07);;PA Schematic (*.%s);;"
+                                                  "JSON (*.json);;PDF (*.pdf);;Stardraw Design 7 (*.s07);;Alle Dateien (*)" % (EXT, EXT))
         if not path:
+            return
+        low = path.lower()
+        head = b""
+        try:
+            with open(path, "rb") as fh:
+                head = fh.read(8)
+        except Exception:
+            pass
+        if low.endswith(".pdf") or head.startswith(b"%PDF"):    # PDF: jede Seite als Blatt (4.16.10)
+            self.saved = self.undo[-1] if self.undo else self.saved
+            self.pdf_import(path, "open")
+            return
+        if low.endswith(".s07"):
+            self.saved = self.undo[-1] if self.undo else self.saved
+            self.sd_import(path, "open")
+            return
+        if low.endswith((".png", ".jpg", ".jpeg", ".bmp")):
+            self.add_image(path)
             return
         if path.lower().endswith(".json"):                      # JSON: Projekt, EasySchematic oder Vorlagen
             self.saved = self.undo[-1] if self.undo else self.saved   # schon gefragt (ask_save oben)
@@ -20935,6 +21499,10 @@ class Main(FeatMixin, QMainWindow):
         try:
             with open(path, encoding="utf-8") as f:
                 doc = json.load(f)
+        except UnicodeDecodeError:
+            QMessageBox.critical(self, APP, "Das ist keine PA-Schematic-Datei:\n%s\n\nGeöffnet werden .%s, .json, .pdf "
+                                 "(jede Seite als Blatt), .s07 (Stardraw) und Bilder." % (path, EXT))
+            return
         except Exception as ex:
             QMessageBox.critical(self, APP, "Datei konnte nicht gelesen werden:\n%s" % ex)
             return
@@ -22077,12 +22645,13 @@ class Main(FeatMixin, QMainWindow):
                     self.commit()
                     self.refresh_all()
                     self.fit()
-            elif art in ("stardraw", "json"):
+            elif art in ("stardraw", "json", "pdf"):
                 n0 = len(self.sheets)
-                (self.sd_import if art == "stardraw" else self.json_import)(None, "add")
+                {"stardraw": self.sd_import, "json": self.json_import, "pdf": self.pdf_import}[art](None, "add")
                 self.store_cur()
                 s0 = self.sheets[0]
-                if len(self.sheets) > n0 and n0 == 1 and not (s0["devices"] or s0["wires"] or s0.get("rooms") or s0.get("texts")):
+                if len(self.sheets) > n0 and n0 == 1 and not (s0["devices"] or s0["wires"] or s0.get("rooms") or s0.get("texts")
+                                                                or s0.get("images")):
                     del self.sheets[0]                          # das leere erste Blatt des neuen Plans wird nicht gebraucht
                     self._shown = set()
                     self.cur = 0
@@ -28479,6 +29048,119 @@ class Main(FeatMixin, QMainWindow):
         ModuleManager(self).exec()
 
     # ---- JSON importieren und exportieren --------------------------------------------------------
+    def pdf_import(self, path=None, mode=None):
+        # 4.16.10: PDF importieren - jede Seite wird ein Blatt mit der Seite als Bild (Unterlage zum Weiterzeichnen)
+        if not path:
+            path, _ = QFileDialog.getOpenFileName(self, "PDF importieren", self.set.value("dir", ""), "PDF (*.pdf);;Alle Dateien (*)")
+        if not path:
+            return None
+        try:
+            from PySide6.QtPdf import QPdfDocument
+        except Exception as ex:
+            QMessageBox.critical(self, "PDF importieren", "Das PDF-Modul von Qt fehlt in dieser Installation:\n%s\n\n"
+                                 "Abhilfe: das aktuelle Setup installieren." % ex)
+            return None
+        pdf = QPdfDocument(None)
+        pdf.load(path)
+        n = pdf.pageCount()
+        if n <= 0:
+            QMessageBox.critical(self, "PDF importieren", "Das PDF ließ sich nicht lesen (beschädigt oder mit Kennwort geschützt):"
+                                 "\n%s" % path)
+            return None
+        if n > 60 and QMessageBox.question(self, "PDF importieren", "Das PDF hat %d Seiten. Es werden die ersten 60 "
+                                           "übernommen. Weiter?" % n) != QMessageBox.Yes:
+            return None
+        n = min(n, 60)
+        empty = not any(sh["devices"] or sh["rooms"] or sh["texts"] or sh.get("images") for sh in (self.store_cur() or self.sheets))
+        if mode is None and empty:
+            mode = "open"
+        if mode is None:
+            mb = QMessageBox(QMessageBox.Question, "PDF importieren", "PDF mit %d Seite%s.\n\nAls neues Projekt öffnen oder die "
+                             "Seiten als Blätter zum aktuellen Projekt hinzufügen?" % (n, "" if n == 1 else "n"), parent=self)
+            b_open = mb.addButton("Als neues Projekt öffnen", QMessageBox.AcceptRole)
+            b_add = mb.addButton("Blätter hinzufügen", QMessageBox.AcceptRole)
+            mb.addButton("Abbrechen", QMessageBox.RejectRole)
+            mb.exec()
+            mode = "open" if mb.clickedButton() is b_open else "add" if mb.clickedButton() is b_add else None
+        if mode is None or (mode == "open" and not self.ask_save()):
+            return None
+        base = os.path.splitext(os.path.basename(path))[0]
+        prog = QProgressDialog("PDF wird gelesen ...", "Abbrechen", 0, n, self)
+        prog.setWindowTitle(APP)
+        prog.setWindowModality(Qt.ApplicationModal)
+        prog.setMinimumDuration(300)
+        sheets, imgs = [], {}
+        for i in range(n):
+            prog.setValue(i)
+            QApplication.processEvents()
+            if prog.wasCanceled():
+                break
+            sz = pdf.pagePointSize(i)
+            if sz.width() <= 0:
+                continue
+            quer = sz.width() >= sz.height()
+            wpx = 3000 if quer else 2100                        # scharf genug zum Hineinzoomen
+            im = pdf.render(i, QSize(wpx, int(wpx * sz.height() / sz.width())))
+            if im.isNull():
+                continue
+            bg = QImage(im.size(), QImage.Format_RGB32)         # weisser Grund statt durchsichtig
+            bg.fill(QColor("#FFFFFF"))
+            p = QPainter(bg)
+            p.drawImage(0, 0, im)
+            p.end()
+            ba = QByteArray()
+            buf = QBuffer(ba)
+            buf.open(QIODevice.WriteOnly)
+            bg.save(buf, "PNG")
+            if ba.size() > 2_500_000:                           # Fotos / Scans: als JPG kleiner
+                ba = QByteArray()
+                buf = QBuffer(ba)
+                buf.open(QIODevice.WriteOnly)
+                bg.save(buf, "JPG", 88)
+            raw = bytes(ba.data())
+            key = hashlib.sha1(raw).hexdigest()[:12]
+            imgs[key] = base64.b64encode(raw).decode("ascii")
+            sh = self.new_sheet("%s%s" % (base[:40], (" S. %d" % (i + 1)) if n > 1 else ""))
+            sc = 100.0 * (2400.0 if quer else 1700.0) / wpx     # Seite etwa so breit wie ein A3-Blatt im Plan
+            sh["images"] = [{"id": nid(), "img": key, "x": 0.0, "y": 0.0, "scale": sc, "opa": 100.0}]
+            try:
+                txt = pdf.getAllText(i).text().strip()
+                if txt:
+                    sh["pdf_text"] = txt[:20000]                # Text der Seite fuer die Suche / spaetere Auswertung
+            except Exception:
+                pass
+            sheets.append(sh)
+        prog.setValue(n)
+        pdf.close()
+        if not sheets:
+            QMessageBox.warning(self, "PDF importieren", "Aus dem PDF ließ sich keine Seite übernehmen.")
+            return None
+        if mode == "open":
+            prj = self.new_prj()
+            prj["title"] = base
+            self.path = None
+            self.snaps, self.snaps_dirty = [], False
+            self.load_doc({"project": prj, "sheets": sheets, "cur": 0, "images": imgs})
+            self.undo, self.redo = [self.snapshot()], []
+            self.saved = None
+            self.refresh_all()
+            self.fit()
+        else:
+            self.images.update(imgs)
+            self.store_cur()
+            n0 = len(self.sheets)
+            self.sheets.extend(sheets)
+            self.cur = n0
+            self.show_sheet()
+            self.commit()
+            self.refresh_all()
+            self.fit()
+        self.set.setValue("dir", os.path.dirname(path))
+        self.statusBar().showMessage("PDF importiert: %d Seite%s als Blatt mit Bild. Geräte und Leitungen lassen sich darauf "
+                                     "zeichnen; das Bild anklicken: Größe und Deckkraft in den Eigenschaften." % (
+                                         len(sheets), "" if len(sheets) == 1 else "n"), 15000)
+        return len(sheets)
+
     def sd_import(self, path=None, mode=None):
         # Stardraw Design 7 (.s07) oeffnen: als normales Blockschaltbild bearbeiten und als .paschem speichern
         if not path:
@@ -30145,7 +30827,7 @@ class Main(FeatMixin, QMainWindow):
         QApplication.quit()
 
     def dragEnterEvent(self, e):
-        if any(u.toLocalFile().lower().endswith(("." + UPD_EXT, "." + EXT, ".json")) for u in e.mimeData().urls()):
+        if any(u.toLocalFile().lower().endswith(("." + UPD_EXT, "." + EXT, ".json", ".pdf", ".s07")) for u in e.mimeData().urls()):
             e.acceptProposedAction()
 
     def dropEvent(self, e):
@@ -30159,6 +30841,12 @@ class Main(FeatMixin, QMainWindow):
                 break
             if f.lower().endswith(".json"):
                 QTimer.singleShot(0, lambda f=f: self.json_import(f))
+                break
+            if f.lower().endswith(".pdf"):
+                QTimer.singleShot(0, lambda f=f: self.pdf_import(f))
+                break
+            if f.lower().endswith(".s07"):
+                QTimer.singleShot(0, lambda f=f: self.sd_import(f))
                 break
         e.acceptProposedAction()
 
@@ -30273,12 +30961,12 @@ def splash_pixmap(title, sub, version, dpr=1.0):
 # ============================================================================
 LIC_PRODUKT = "PY-PASCHEMATIC"
 LIC_KEY_PARTS = [
-    "0000000000000000",   # Teil C
-    "0000000000000000",   # Teil A
-    "0000000000000000",   # Teil D
-    "0000000000000000",   # Teil B
+    "c7214eba3482ea94",   # Teil D
+    "8c264f1d61ae0d44",   # Teil B
+    "771b72dc4a05ed00",   # Teil A
+    "6e01852536495748",   # Teil C
 ]
-LIC_KEY_ORDER = [2, 4, 1, 3]  # Plaetze von A, B, C, D (ab 1)
+LIC_KEY_ORDER = [3, 2, 4, 1]  # Plaetze von A, B, C, D (ab 1)
 LIC_UNLIMITED = "9999-12-31"
 LIC_WARN_DAYS = 30
 _lic_state = {"ok": False, "text": "nicht geprüft", "info": {}}

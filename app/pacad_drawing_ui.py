@@ -1749,6 +1749,11 @@ class DrawingDialog(QDialog):
             bt.clicked.connect(lambda _=False, e=ext: self.export(e))
             hb4.addWidget(bt)
         v4.addLayout(hb4)
+        try:                                           # PA SchemaCAD 2.1.0: print the drawing (all sheets / this sheet / preview)
+            import schemacad_print as _SP
+            _SP.install_drawing(self, v4)
+        except ImportError:
+            pass
         left.addWidget(g4)
         left.addStretch(1)
         ok = QPushButton("Speichern und schließen" if getattr(self.doc, "standalone", False) else "Übernehmen und schließen")

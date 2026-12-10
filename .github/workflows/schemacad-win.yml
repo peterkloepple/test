@@ -1,4 +1,4 @@
-# PA SchemaCAD 2.0.2 - echtes Windows-Programm bauen und pruefen: PA_SchemaCAD.exe (PyInstaller) + Setup (NSIS),
+# PA SchemaCAD 2.1.0 - echtes Windows-Programm bauen und pruefen: PA_SchemaCAD.exe (PyInstaller) + Setup (NSIS),
 # dann wie beim Nutzer installieren und testen - ohne Python auf dem Zielrechner. Autor: T. Pfeiffer
 name: PA SchemaCAD EXE bauen und testen
 on:
@@ -68,7 +68,7 @@ jobs:
           rem unsignierte Werkzeuge fuer die Lieferung sichern (die Kette signiert sie mit dem Testzertifikat)
           copy kt\Entwicklung\*.exe out\entw\
           powershell -c "Compress-Archive -Path kt\Entwicklung\nsis -DestinationPath out\entw\nsis.zip"
-          copy setup_sc\out\PA_SchemaCAD_Setup_v2.0.2.exe kt\
+          copy setup_sc\out\PA_SchemaCAD_Setup_v2.1.0.exe kt\
           dir kt\Entwicklung out\entw
       - name: Signierkette mit Testzertifikat (Produkt-Key, Neubau, Installation, PowerShell, Panda-ZIP)
         shell: cmd
@@ -76,7 +76,7 @@ jobs:
           python tests\sign_chain.py kt out
           set E=%ERRORLEVEL%
           rem fuer den Programmtest: signiertes Setup ohne Schluessel, Standardordner
-          start /wait "" kt\ohne_key\PA_SchemaCAD_Setup_v2.0.2.exe /S /D=%LOCALAPPDATA%\Programs\PA SchemaCAD
+          start /wait "" kt\ohne_key\PA_SchemaCAD_Setup_v2.1.0.exe /S /D=%LOCALAPPDATA%\Programs\PA SchemaCAD
           dir "%LOCALAPPDATA%\Programs\PA SchemaCAD"
           exit /b 0
       - name: Software-OpenGL (der Testrechner hat keine Grafikkarte)
@@ -120,7 +120,7 @@ jobs:
           (Get-Item $exe).VersionInfo | Format-List FileVersion, ProductName, CompanyName | Out-File -Append out\start.txt
           (Get-AuthenticodeSignature $exe) | Format-List Status, SignerCertificate | Out-File -Append out\start.txt
           "{0:N0} MB installiert" -f ((Get-ChildItem "$env:LOCALAPPDATA\Programs\PA SchemaCAD" -Recurse | Measure-Object Length -Sum).Sum / 1MB) | Out-File -Append out\start.txt
-          (Get-Item setup_sc\out\PA_SchemaCAD_Setup_v2.0.2.exe).Length / 1MB | Out-File -Append out\start.txt
+          (Get-Item setup_sc\out\PA_SchemaCAD_Setup_v2.1.0.exe).Length / 1MB | Out-File -Append out\start.txt
       - name: Ergebnis ablegen
         if: always()
         shell: bash
@@ -129,6 +129,6 @@ jobs:
           mkdir res && cd res && git init -q -b schemacad-exe-results && git remote add origin "$URL"
           cp -r ../out/* . 2>/dev/null || echo "kein out" > log.txt
           rm -rf daten
-          mkdir -p setup && [ -f ../setup_sc/out/PA_SchemaCAD_Setup_v2.0.2.exe ] && split -b 90m ../setup_sc/out/PA_SchemaCAD_Setup_v2.0.2.exe setup/setup.part_ || true
+          mkdir -p setup && [ -f ../setup_sc/out/PA_SchemaCAD_Setup_v2.1.0.exe ] && split -b 90m ../setup_sc/out/PA_SchemaCAD_Setup_v2.1.0.exe setup/setup.part_ || true
           git config user.name "T. Pfeiffer"; git config user.email "noreply@github.com"
           git add -A && git commit -q -m "EXE-Test ${GITHUB_SHA::7}" && git push -q -f origin schemacad-exe-results

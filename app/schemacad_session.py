@@ -16,7 +16,7 @@ import shutil
 from PySide6.QtCore import QTimer, QSettings
 from PySide6.QtWidgets import QMessageBox, QCheckBox
 
-VERSION = "2.0.2"
+VERSION = "2.1.0"
 
 
 def prog_dir():

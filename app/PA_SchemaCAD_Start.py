@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # ==========================================================================
 # PA SchemaCAD - Starter
-# Version : 2.0.2
+# Version : 2.1.0
 # Autor   : T. Pfeiffer
 # Copyright (c) 2026 T. Pfeiffer. Alle Rechte vorbehalten. Nutzung nur mit Lizenz von T. Pfeiffer (LIZENZ.txt).
 # Diese Datei wird zur EXE (PA_SchemaCAD.exe, PA_SchemaCAD_EXE_bauen.bat) und wird auch
@@ -27,7 +27,7 @@ import traceback
 import importlib.abc
 import importlib.util
 
-STARTER_VERSION = "2.0.2"
+STARTER_VERSION = "2.1.0"
 
 if False:  # noqa - only for PyInstaller: collect everything the program needs
     import pacad_model, pacad_sketch, pacad_sketch_ui, pacad_drawing, pacad_drawing_ui  # noqa

@@ -21,7 +21,7 @@ from PySide6.QtGui import QDrag, QFont, QBrush, QColor
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLineEdit, QTreeWidget, QTreeWidgetItem, QPushButton,
                                QDockWidget, QTabWidget, QMenu, QMessageBox, QInputDialog, QApplication, QLabel)
 
-VERSION = "2.0.2"
+VERSION = "2.1.0"
 ROLE_KIND = Qt.UserRole + 1          # "prof", "mat", "stamp", "part", "section"
 ROLE_DATA = Qt.UserRole + 2
 

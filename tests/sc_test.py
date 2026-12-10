@@ -46,7 +46,7 @@ def go():
         check("Titel PA SchemaCAD", w.windowTitle().startswith("PA SchemaCAD 2."), w.windowTitle())
         w.grab().save(os.path.join(OUT, "01_konstruktion.png"))
         from PySide6.QtCore import Qt as _Qt
-        check("Schaltplan-Teil ist PA Schematic 4.16.4 (Stardraw, JSON, Einstellungen, Media Flow-Projekte)", w.kern_ver == "4.16.4" and hasattr(w.sch, "sd_import")
+        check("Schaltplan-Teil ist PA Schematic 4.16.10 (Stardraw, JSON, PDF-Import, Feedback, Media Flow-Projekte)", w.kern_ver == "4.16.10" and hasattr(w.sch, "pdf_import") and hasattr(w.sch, "sd_import")
               and hasattr(w.sch, "json_import") and any("Einstellungen" in a_.text() for a_ in w.sch.menuBar().actions()), w.kern_ver)
         L = w.lib
         check("Bibliothek in der Konstruktion: zwei Reiter, Schematic-Bibliothek darin", L is not None and L.tabs.count() == 2 and L.panel is not None
@@ -190,7 +190,49 @@ def go():
         check("DWG/DXF mit 6 Blaettern -> Zeichnung mit 6 Blaettern und Namen", dz is not None and len(dz.sheets) == 6 and
               "Blatt 04" in dz.cb_sheet.itemText(3), [dz.cb_sheet.itemText(i_) for i_ in range(dz.cb_sheet.count())] if dz else None)
         if dz is not None:
-            dz.goto_sheet(3); pump(5); dz.grab().save(os.path.join(OUT, "09_dwg_blatt4.png")); dz.reject()
+            dz.goto_sheet(3); pump(5); dz.grab().save(os.path.join(OUT, "09_dwg_blatt4.png"))
+        # 2.1.0: Drucken und Feedback
+        import schemacad_print as SP
+        from PySide6.QtPrintSupport import QPrinter
+        import pypdfium2
+        def npages(p_):
+            d_ = pypdfium2.PdfDocument(p_); n_ = len(d_); d_.close(); return n_
+        def printer(name_):
+            pr_ = QPrinter(QPrinter.HighResolution); pr_.setOutputFormat(QPrinter.PdfFormat)
+            pr_.setOutputFileName(os.path.join(OUT, name_ + ".pdf")); SP.TEST["printer"] = pr_
+            return os.path.join(OUT, name_ + ".pdf")
+        fm = [a_.menu() for a_ in w.cad.menuBar().actions() if a_.menu() and a_.text().replace("&", "") == "Datei"][0]
+        check("Datei > Drucken und Projekt drucken (Konstruktion), Knopf in der Projektansicht",
+              any(a_.text().startswith("Drucken") for a_ in fm.actions()) and any(a_.text().startswith("Projekt drucken") for a_ in fm.actions())
+              and getattr(w.cad.pbrowser, "b_print", None) is not None)
+        if dz is not None:
+            o_ = printer("druck_zeichnung"); n_ = SP.print_drawing(dz)
+            check("Zeichnung mit 6 Blaettern drucken", n_ == 6 and npages(o_) == 6, n_)
+            dz.show(); pump(8)
+            check("Feedback-Knopf im Zeichnungsfenster", dz in w.feedback.buttons and w.feedback.buttons[dz].isVisible())
+            dz.grab().save(os.path.join(OUT, "10_zeichnung_feedback.png")); dz.hide()
+        ws_ = C.PRJ.active().ws()
+        shutil.copy(p6, os.path.join(ws_, "Sechs.dxf")); C.PRJ.active().add_file(os.path.join(ws_, "Sechs.dxf"))
+        dlg_ = SP.PrintDialog(w, "project"); dlg_.show(); pump(8); dlg_.grab().save(os.path.join(OUT, "11_druckfenster.png"))
+        names_ = [t_ for _j, t_ in dlg_.jobs()]
+        o_ = printer("druck_projekt"); dlg_.go("print"); dlg_.hide()
+        check("Projekt drucken: alles Druckbare gewaehlt und gedruckt", "Sechs.dxf" in names_ and os.path.isfile(o_) and npages(o_) >= 6, (names_, npages(o_) if os.path.isfile(o_) else 0))
+        SP.HOOK["ask"] = "print"; o_ = printer("druck_export"); w.show_mode("cad")
+        C.MainWindow._run_dialog = lambda self_, d_: True
+        if w.cad.shape is None:
+            w.cad.add_feature("Vierkantrohr"); pump(15)
+        w.cad.export_bom("pdf")
+        for _i in range(40): pump(5)
+        check("Export > Drucken (Stueckliste)", os.path.isfile(o_) and npages(o_) >= 1)
+        SP.HOOK["ask"] = None
+        fb_ = w.feedback
+        op_ = []
+        w.S.FeedbackDialog.exec = lambda self_: op_.append(self_) or 0
+        fb_.b_top.click(); pump(3)
+        check("Feedback-Knopf oben (beide Bereiche), oeffnet das Feedback-Fenster", fb_.ok and fb_.b_top.isVisible() and len(op_) == 1)
+        w.grab().save(os.path.join(OUT, "12_feedback_oben.png"))
+        if dz is not None:
+            dz.reject()
     except Exception:
         BAD.append("Ablauf"); print("FAIL Ablauf\n" + traceback.format_exc()[-2500:], flush=True)
     print("ERGEBNIS:", ("FEHLER: %s" % BAD) if BAD else "ALLES IN ORDNUNG", "| Meldungen:", MSGS[:6], flush=True)

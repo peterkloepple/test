@@ -37,6 +37,9 @@ KIND_DIR = {"teil": "Bauteile", "bg": "Baugruppen", "zng": "Zeichnungen", "skz":
 #   logged_in() -> bool, login(parent) -> bool, projects(parent) -> [{"id","nr","name","n","info"}] (raises on errors),
 #   open(entry, parent) -> path of the local project file (created on first use) or None
 MEDIAFLOW = None
+# PA SchemaCAD 2.1.0: printing. The program sets PRINT to a callable (parent, paths=None): paths = these files are
+# ticked in the print window, None = everything of the active project
+PRINT = None
 MF_TITLE = "Media Flow-Projekte"
 
 
@@ -149,7 +152,7 @@ def classify(path):
         return "teil"
     if e in (".pdf", ".svg", ".png"):
         return "zng"
-    if e in (".dwg", ".dxf"):
+    if e in (".dwg", ".dxf", ".pacadzng"):
         return "zng"
     if e in (".step", ".stp", ".iges", ".igs", ".stl", ".brep", ".3mf", ".amf", ".wrl"):
         return "teil"
@@ -165,7 +168,7 @@ def classify(path):
 
 
 SCAN_EXT = (".pacad", ".pacadasm", ".dwg", ".dxf", ".pdf", ".step", ".stp", ".iges", ".igs", ".stl", ".ipt", ".iam", ".idw", ".ipn",
-            ".paschem")
+            ".paschem", ".pacadzng")
 
 
 class Project:
@@ -817,6 +820,11 @@ class ProjectsDialog(QDialog):
             b = QPushButton(txt)
             b.clicked.connect(fn)
             h.addWidget(b)
+        if PRINT is not None:                           # PA SchemaCAD 2.1.0
+            b = QPushButton("Aktives Projekt drucken ...")
+            b.setToolTip("Alles im aktiven Projekt drucken - im Druckfenster einzeln wählbar")
+            b.clicked.connect(lambda: PRINT(self, None))
+            h.addWidget(b)
         h.addStretch(1)
         self.cb_ask = QCheckBox("Beim Start fragen")
         self.cb_ask.setToolTip("Beim Programmstart fragen, in welchem Projekt gearbeitet wird (v5.5.0)")
@@ -1184,6 +1192,7 @@ class ProjectBrowser(QWidget):
             b.setToolTip(tip)
             b.clicked.connect(fn)
             h.addWidget(b)
+        self.head = h
         v.addLayout(h)
         self.e_find = QLineEdit()
         self.e_find.setPlaceholderText("Suchen ...")
@@ -1273,6 +1282,24 @@ class ProjectBrowser(QWidget):
                 c.setToolTip(0, pr.abs(lib.get("path", "")))
             self.tree.addTopLevelItem(lg)
 
+    def add_print(self):
+        """PA SchemaCAD 2.1.0: printer button in the head of the project view"""
+        if getattr(self, "b_print", None) is not None or PRINT is None:
+            return
+        b = QToolButton()
+        b.setText("Drucken")
+        b.setToolTip("Drucken: markierte Dateien - ohne Markierung alles im Projekt (Zeichnungen, Pläne, PDF, Bauteile ...), "
+                     "im Druckfenster einzeln wählbar")
+        b.clicked.connect(self.print_sel)
+        self.head.addWidget(b)
+        self.b_print = b
+
+    def print_sel(self, all_=False):
+        if PRINT is None:
+            return
+        sel = [] if all_ is True else self._sel_files()
+        PRINT(self, sel or None)
+
     @staticmethod
     def _sketches(path):
         try:
@@ -1311,6 +1338,9 @@ class ProjectBrowser(QWidget):
             if p.lower().endswith(".pacad"):
                 m.addAction("Zeichnung ableiten ...", lambda: self.host.open_project_file(p, drawing=True))
             m.addAction("Im Ordner anzeigen", lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(os.path.dirname(p))))
+            if PRINT is not None:
+                n_ = len(self._sel_files())
+                m.addAction("Drucken ..." if n_ < 2 else "Drucken ... (%d markierte Dateien)" % n_, self.print_sel)
             m.addSeparator()
             m.addAction("Kategorie ändern / anderem Projekt zuordnen ...", lambda: self.assign(p))
             m.addAction("Aus Projekt entfernen", self.remove_sel)
@@ -1322,6 +1352,8 @@ class ProjectBrowser(QWidget):
         m.addAction("Neu einlesen", self.refresh)
         m.addAction("Projekte ...", self.host.projects_dialog)
         m.addAction("Projekt packen (ZIP) ...", lambda: pack_dialog(self, PRJ.active()))
+        if PRINT is not None:
+            m.addAction("Alles im Projekt drucken ...", lambda: self.print_sel(True))
         m.addAction("Arbeitsbereich öffnen", lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(PRJ.active().ws())))
         m.exec(self.tree.viewport().mapToGlobal(pos))
 

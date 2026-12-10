@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-# PA SchemaCAD - PA_SchemaCAD_v2.0.2.py
-# Version : 2.0.2
+# PA SchemaCAD - PA_SchemaCAD_v2.1.0.py
+# Version : 2.1.0
 # Author  : T. Pfeiffer
 # Copyright (c) 2026 T. Pfeiffer. Alle Rechte vorbehalten. Nutzung nur mit Lizenz von T. Pfeiffer (LIZENZ.txt).
 # Purpose : ONE program from PA CAD and PA Schematic. Both run complete in one window:
@@ -29,6 +29,10 @@
 #           v2.0.2: code signing: PA_SchemaCAD.exe, setup and uninstaller can carry a valid signature (Entwicklung\
 #                   PA_Signieren), the product key survives the signature, own PyInstaller bootloader
 #                   (fewer false alarms of virus scanners such as Panda)
+#           v2.1.0: Schaltplan part = PA Schematic 4.16.10 (PDF import, Feedback ...); printing (schemacad_print.py):
+#                   Datei > Drucken, print window with everything of the project, drawings (also from PDF) print
+#                   from their window, every export can be printed; Feedback button everywhere
+#                   (schemacad_feedback.py): bar on top, every larger window, Strg+F12
 # Start   : PA_SchemaCAD.exe [file]   (development: python PA_SchemaCAD_Start.py [file])
 import os
 import re
@@ -40,7 +44,7 @@ import zipfile
 import tempfile
 import importlib.util
 
-VERSION = "2.0.2"
+VERSION = "2.1.0"
 APP = "PA SchemaCAD"
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.environ.setdefault("PA_CAD_VERSION", VERSION)
@@ -345,6 +349,18 @@ class SchemaCAD(QMainWindow):
         self.mfp = MFP.install(self)
         import schemacad_session as SES               # v2.0.1: continue at the same place after a crash
         self.session = SES.Session(self)
+        try:
+            import schemacad_print as SPR             # v2.1.0: Drucken (Datei menus, project view, drawing, every export)
+            self.printing = SPR.install(self)
+        except Exception as e:
+            self.printing = None
+            print("Drucken:", e)
+        try:
+            import schemacad_feedback as FBK          # v2.1.0: Feedback button everywhere
+            self.feedback = FBK.install(self)
+        except Exception as e:
+            self.feedback = None
+            print("Feedback:", e)
         self.resize(1500, 950)
 
     # ---- workspaces

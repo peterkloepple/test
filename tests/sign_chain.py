@@ -1,14 +1,14 @@
-# PA SchemaCAD 2.0.2 - Windows-Test der ganzen Signierkette mit Testzertifikat. Autor: T. Pfeiffer
+# PA SchemaCAD 2.1.0 - Windows-Test der ganzen Signierkette mit Testzertifikat. Autor: T. Pfeiffer
 # Aufruf: python tests\sign_chain.py <kt-ordner> <out-ordner>
 #   kt\Entwicklung: PA_Signieren.exe, Produktkey_eintragen.exe, nsis\, setup_bau\
-#   kt\PA_SchemaCAD_Setup_v2.0.2.exe: unsigniertes Setup ohne Key (frisch gebaut)
+#   kt\PA_SchemaCAD_Setup_v2.1.0.exe: unsigniertes Setup ohne Key (frisch gebaut)
 import os, sys, shutil, subprocess, zipfile, importlib.util
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pa_sign as P
 
 KT, OUT = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 E = os.path.join(KT, "Entwicklung")
-SETUP = os.path.join(KT, "PA_SchemaCAD_Setup_v2.0.2.exe")
+SETUP = os.path.join(KT, "PA_SchemaCAD_Setup_v2.1.0.exe")
 KA = "1111111111111111aaaaaaaaaaaaaaaa2222222222222222bbbbbbbbbbbbbbbb"
 KB = "3333333333333333cccccccccccccccc4444444444444444dddddddddddddddd"
 res = []
@@ -112,7 +112,7 @@ for f in ("PA_SchemaCAD.exe", "Deinstallieren.exe"):
 with open(SETUP, "rb") as fh:
     raw = fh.read()
 os.makedirs(os.path.join(KT, "u"), exist_ok=True)
-us = os.path.join(KT, "u", "PA_SchemaCAD_Setup_v2.0.2.exe")
+us = os.path.join(KT, "u", "PA_SchemaCAD_Setup_v2.1.0.exe")
 kb_src = P.key_read(raw)
 with open(us, "wb") as fh:
     fh.write(P.key_attach(P.key_strip(raw), kb_src))
@@ -144,7 +144,7 @@ check("Fehlalarm-ZIP mit Passwort panda", rc == 0 and ok)
 # 10. signed setup WITHOUT key for the program test (licence check stays off)
 k2 = os.path.join(KT, "ohne_key")
 os.makedirs(k2, exist_ok=True)
-s2 = os.path.join(k2, "PA_SchemaCAD_Setup_v2.0.2.exe")
+s2 = os.path.join(k2, "PA_SchemaCAD_Setup_v2.1.0.exe")
 with open(s2, "wb") as fh:
     fh.write(P.key_strip(raw))
 rc, t = tool("PA_Signieren.exe", "datei", s2)

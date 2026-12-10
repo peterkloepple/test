@@ -1,8 +1,8 @@
 ﻿; ============================================================================
 ; PA SchemaCAD - Setup
-; Version : 2.0.2 (Setup 2.0.2)
+; Version : 2.1.0 (Setup 2.1.0)
 ; Autor   : T. Pfeiffer
-; Baut PA_SchemaCAD_Setup_v2.0.2.exe: das Windows-Programm PA_SchemaCAD.exe (alles eingebaut:
+; Baut PA_SchemaCAD_Setup_v2.1.0.exe: das Windows-Programm PA_SchemaCAD.exe (alles eingebaut:
 ; Qt, VTK, OpenCascade, DWG-Konverter, Schaltplan-Teil - kein Python, keine andere Software noetig),
 ; Beispiele, Handbuch, Verknuepfungen, Dateizuordnung, Deinstallation.
 ; Die EXE (Ordner dist\PA_SchemaCAD) baut build_exe.py mit PyInstaller auf einem Windows-Rechner.
@@ -20,8 +20,8 @@ ManifestDPIAware true
 RequestExecutionLevel user
 
 !define APP      "PA SchemaCAD"
-!define VER      "2.0.2"
-!define SETUPVER "2.0.2"
+!define VER      "2.1.0"
+!define SETUPVER "2.1.0"
 !define AUTHOR   "T. Pfeiffer"
 !define UNKEY    "Software\Microsoft\Windows\CurrentVersion\Uninstall\PA SchemaCAD"
 !define SKEY     "Software\PA SchemaCAD Setup"
@@ -43,7 +43,7 @@ InstallDirRegKey HKCU "${SKEY}" "Programm"
 ShowInstDetails show
 ShowUninstDetails show
 
-VIProductVersion "2.0.2.0"
+VIProductVersion "2.1.0.0"
 VIAddVersionKey /LANG=1031 "ProductName" "${APP}"
 VIAddVersionKey /LANG=1031 "ProductVersion" "${VER}"
 VIAddVersionKey /LANG=1031 "FileVersion" "${VER}"
