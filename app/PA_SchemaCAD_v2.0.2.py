@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-# PA SchemaCAD - PA_SchemaCAD_v2.0.1.py
-# Version : 2.0.1
+# PA SchemaCAD - PA_SchemaCAD_v2.0.2.py
+# Version : 2.0.2
 # Author  : T. Pfeiffer
 # Copyright (c) 2026 T. Pfeiffer. Alle Rechte vorbehalten. Nutzung nur mit Lizenz von T. Pfeiffer (LIZENZ.txt).
 # Purpose : ONE program from PA CAD and PA Schematic. Both run complete in one window:
@@ -26,6 +26,9 @@
 #                   continue at the same place, with the unsaved changes (schemacad_session.py); window layouts are
 #                   restored with a crash marker (Konstruktion) and the Schaltplan part keeps its own layout in
 #                   PA SchemaCAD (no longer the one of the single PA Schematic); native crashes go to absturz.log
+#           v2.0.2: code signing: PA_SchemaCAD.exe, setup and uninstaller can carry a valid signature (Entwicklung\
+#                   PA_Signieren), the product key survives the signature, own PyInstaller bootloader
+#                   (fewer false alarms of virus scanners such as Panda)
 # Start   : PA_SchemaCAD.exe [file]   (development: python PA_SchemaCAD_Start.py [file])
 import os
 import re
@@ -37,7 +40,7 @@ import zipfile
 import tempfile
 import importlib.util
 
-VERSION = "2.0.1"
+VERSION = "2.0.2"
 APP = "PA SchemaCAD"
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.environ.setdefault("PA_CAD_VERSION", VERSION)

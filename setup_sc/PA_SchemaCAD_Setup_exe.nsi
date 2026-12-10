@@ -1,13 +1,17 @@
 ﻿; ============================================================================
 ; PA SchemaCAD - Setup
-; Version : 2.0.1 (Setup 2.0.1)
+; Version : 2.0.2 (Setup 2.0.2)
 ; Autor   : T. Pfeiffer
-; Baut PA_SchemaCAD_Setup_v2.0.1.exe: das Windows-Programm PA_SchemaCAD.exe (alles eingebaut:
+; Baut PA_SchemaCAD_Setup_v2.0.2.exe: das Windows-Programm PA_SchemaCAD.exe (alles eingebaut:
 ; Qt, VTK, OpenCascade, DWG-Konverter, Schaltplan-Teil - kein Python, keine andere Software noetig),
 ; Beispiele, Handbuch, Verknuepfungen, Dateizuordnung, Deinstallation.
 ; Die EXE (Ordner dist\PA_SchemaCAD) baut build_exe.py mit PyInstaller auf einem Windows-Rechner.
 ; Alle Ordner sind waehlbar. Laeuft ohne Administratorrechte.
-; Bauen: makensis PA_SchemaCAD_Setup.nsi
+; Bauen: makensis PA_SchemaCAD_Setup_exe.nsi
+; 2.0.2: Code-Signatur. Mit /DSIGNINC=<datei.nsh> signieren !finalize und !uninstfinalize Setup und Deinstaller
+;        (PA_Signieren erzeugt die Datei). Der Produkt-Key steht VOR der Signatur (siehe KeyFromSetup).
+;        Setup.exe /S /AUSPACKEN=<ordner> legt nur die Dateien ab (Programm + payload\app), fuer den
+;        Neubau des Setups mit signierter PA_SchemaCAD.exe auf dem eigenen PC - sonst wird nichts veraendert.
 ; ============================================================================
 Unicode true
 SetCompressor /SOLID lzma
@@ -16,14 +20,18 @@ ManifestDPIAware true
 RequestExecutionLevel user
 
 !define APP      "PA SchemaCAD"
-!define VER      "2.0.1"
-!define SETUPVER "2.0.1"
+!define VER      "2.0.2"
+!define SETUPVER "2.0.2"
 !define AUTHOR   "T. Pfeiffer"
 !define UNKEY    "Software\Microsoft\Windows\CurrentVersion\Uninstall\PA SchemaCAD"
 !define SKEY     "Software\PA SchemaCAD Setup"
 !define PAY      "payload"
 !ifndef DIST
   !define DIST     "dist\PA_SchemaCAD"
+!endif
+
+!ifdef SIGNINC
+  !include "${SIGNINC}"
 !endif
 
 Name "${APP} ${VER}"
@@ -35,7 +43,7 @@ InstallDirRegKey HKCU "${SKEY}" "Programm"
 ShowInstDetails show
 ShowUninstDetails show
 
-VIProductVersion "2.0.1.0"
+VIProductVersion "2.0.2.0"
 VIAddVersionKey /LANG=1031 "ProductName" "${APP}"
 VIAddVersionKey /LANG=1031 "ProductVersion" "${VER}"
 VIAddVersionKey /LANG=1031 "FileVersion" "${VER}"
@@ -55,6 +63,8 @@ Var PROJ
 Var SMFOLDER
 Var hDaten
 Var hProj
+Var AUSPACK
+Var PAYOUT
 
 ; ---------------------------------------------------------------- Aussehen
 !define MUI_ICON "res\PA_SchemaCAD.ico"
@@ -155,6 +165,20 @@ FunctionEnd
 
 ; ---------------------------------------------------------------- Start
 Function .onInit
+  StrCpy $PAYOUT ""
+  ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "/AUSPACKEN=" $R1
+  ${IfNot} ${Errors}
+  ${AndIf} $R1 != ""
+    StrCpy $AUSPACK $R1
+    SetSilent silent
+    StrCpy $INSTDIR "$AUSPACK\Programm"
+    StrCpy $PAYOUT "$AUSPACK\payload\app"
+    StrCpy $PROJ "$AUSPACK\payload\app"
+    StrCpy $DATEN "$AUSPACK\daten"
+    Return
+  ${EndIf}
   ; Vorschlaege: letzte Wahl des Setups, sonst Standard (wie bisher Dokumente\PA SchemaCAD)
   ReadRegStr $DATEN HKCU "${SKEY}" "Daten"
   ${If} $DATEN == ""
@@ -280,9 +304,15 @@ Section "Programm ${APP} ${VER}" SEC_PROG
   SetOutPath "$INSTDIR"
   IfFileExists "$INSTDIR\pacad_key.alt" 0 +2
     Rename "$INSTDIR\pacad_key.alt" "$INSTDIR\pacad_key.py"
+  ${If} $AUSPACK != ""
+    SetOutPath "$PAYOUT"                            ; 2.0.2: nur auspacken - Zusatzdateien getrennt ablegen
+  ${EndIf}
   File "${PAY}\app\PA_SchemaCAD.ico"
   File "${PAY}\app\LIZENZ.txt"
   File "${PAY}\app\Lizenzvertrag_T_Pfeiffer_v1.1.0.pdf"
+  ${If} $AUSPACK != ""
+    Return                                          ; keine Ordner, kein Schluessel, keine Registry
+  ${EndIf}
   CreateDirectory "$DATEN\Programm"
   CreateDirectory "$PROJ"
 
@@ -314,29 +344,54 @@ SectionEnd
 
 Section "Handbuch (PDF)" SEC_HB
   SetOutPath "$INSTDIR"
+  ${If} $AUSPACK != ""
+    SetOutPath "$PAYOUT"
+  ${EndIf}
   File "${PAY}\app\PA_SchemaCAD_Handbuch.pdf"
 SectionEnd
 
-;  v7.6.0: Entwicklung\Produktkey_eintragen.bat appends pacad_key.py with the product key to a copy
-;  of this setup:  <pacad_key.py> <10 digits: 1000000000 + length> "PFAKEY01".  NSIS ignores data
-;  behind its own block, so the setup stays valid; here the file is written into the installation
-;  and into an already installed update of the same version (otherwise the starter would keep that one).
+;  v7.6.0: Entwicklung\Produktkey_eintragen appends pacad_key.py with the product key to the setup:
+;  <pacad_key.py> <10 digits: 1000000000 + length> "PFAKEY01".  NSIS ignores data behind its own block.
+;  2.0.2: a signed setup has the Authenticode signature (certificate table) BEHIND the key block. The end of
+;  the key block is then the file offset of the certificate table (PE header, data directory 4); the
+;  tool pads the key so that this end is 8-byte aligned (signtool adds no fill bytes), up to 7 zero bytes
+;  are skipped anyway. Written into the installation and an already installed update of the same version.
 Function KeyFromSetup
   ClearErrors
   FileOpen $3 "$EXEPATH" r
   IfErrors kfs_done
-  FileSeek $3 -8 END
-  FileRead $3 $4 8
-  StrCmp $4 "PFAKEY01" 0 kfs_close
-  FileSeek $3 -18 END
+  FileSeek $3 0 END $9                              ; $9 = end of the data (file size)
+  FileSeek $3 60 SET
+  Call ReadU32
+  Pop $0                                            ; e_lfanew
+  IntOp $0 $0 + 152                                 ; PE32: certificate table entry of the data directory
+  FileSeek $3 $0 SET
+  Call ReadU32
+  Pop $1                                            ; file offset of the signature (0 = not signed)
+  IntCmp $1 0 kfs_end_ok kfs_end_ok
+    IntCmp $1 $9 0 0 kfs_end_ok
+    StrCpy $9 $1
+  kfs_end_ok:
+  StrCpy $2 0
+  kfs_find:
+    IntOp $6 $9 - 8
+    FileSeek $3 $6 SET
+    FileRead $3 $4 8
+    StrCmp $4 "PFAKEY01" kfs_found
+    IntOp $9 $9 - 1                                 ; fill bytes in front of the signature
+    IntOp $2 $2 + 1
+    IntCmp $2 8 kfs_close kfs_find kfs_close
+  kfs_found:
+  IntOp $6 $9 - 18
+  FileSeek $3 $6 SET
   FileRead $3 $5 10
   IntOp $5 $5 - 1000000000
   IntCmp $5 0 kfs_close kfs_close
   IntCmp $5 65536 kfs_ok kfs_ok kfs_close
   kfs_ok:
-  IntOp $6 $5 + 18
-  IntOp $6 0 - $6
-  FileSeek $3 $6 END
+  IntOp $6 $9 - 18
+  IntOp $6 $6 - $5
+  FileSeek $3 $6 SET
   FileOpen $7 "$INSTDIR\pacad_key.py" w
   kfs_loop:
     FileReadByte $3 $8
@@ -353,16 +408,39 @@ Function KeyFromSetup
   kfs_done:
 FunctionEnd
 
+; 4 bytes little endian from file handle $3 -> value on the stack (Call ReadU32 / Pop $x)
+Function ReadU32
+  Push $R5
+  Push $R6
+  FileReadByte $3 $R5
+  FileReadByte $3 $R6
+  IntOp $R6 $R6 << 8
+  IntOp $R5 $R5 | $R6
+  FileReadByte $3 $R6
+  IntOp $R6 $R6 << 16
+  IntOp $R5 $R5 | $R6
+  FileReadByte $3 $R6
+  IntOp $R6 $R6 << 24
+  IntOp $R5 $R5 | $R6
+  Pop $R6
+  Exch $R5
+FunctionEnd
+
 Function StartApp
   Exec '"$INSTDIR\PA_SchemaCAD.exe"'
 FunctionEnd
 
 SectionGroup "Verknüpfungen" SEC_LNK
   Section "Symbol auf dem Desktop" SEC_DESK
+    StrCmp $AUSPACK "" 0 desk_end
     SetOutPath "$INSTDIR"
     CreateShortcut "$DESKTOP\PA SchemaCAD.lnk" "$INSTDIR\PA_SchemaCAD.exe" "" "$INSTDIR\PA_SchemaCAD.exe" 0 SW_SHOWNORMAL "" "PA SchemaCAD ${VER}"
+    desk_end:
   SectionEnd
   Section "Dateien .pacad, .pacadasm, .pacadprj und .pscupdate mit PA SchemaCAD öffnen" SEC_ASSOC
+    ${If} $AUSPACK != ""
+      Return
+    ${EndIf}
     StrCpy $3 '"$INSTDIR\PA_SchemaCAD.exe" "%1"'
     !macro Zuordnung EXT CLS TXT
       WriteRegStr HKCU "Software\Classes\${EXT}" "" "${CLS}"
@@ -382,6 +460,10 @@ SectionGroupEnd
 
 ; immer zuletzt: Startmenue und Eintrag in Apps und Features
 Section "-Abschluss"
+  ${If} $AUSPACK != ""
+    DetailPrint "Ausgepackt nach $AUSPACK"
+    Return
+  ${EndIf}
   !insertmacro MUI_STARTMENU_WRITE_BEGIN SM
     CreateDirectory "$SMPROGRAMS\$SMFOLDER"
     SetOutPath "$INSTDIR"

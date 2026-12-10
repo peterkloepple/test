@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # PA SchemaCAD - Produktkey_eintragen.py
-# Version : 1.1.1
+# Version : 1.2.0
 # Author  : T. Pfeiffer
 # Copyright (c) 2026 T. Pfeiffer. Alle Rechte vorbehalten. Nutzung nur mit Lizenz von T. Pfeiffer (LIZENZ.txt).
 # Purpose : maker's tool - writes the product key for PY-SCHEMACAD into pacad_key.py (four swapped parts) and
@@ -11,6 +11,8 @@
 #           3. writes the key into an existing installation on this computer (program folder and an
 #              already installed update of the same version), so nothing has to be reinstalled.
 #           Without the key the licence key check of PA SchemaCAD is not active.
+#           1.2.0: the key block stands IN FRONT of a code signature; a signed setup is signed again after
+#                  the key is written (certificate of PA_Signieren, same folder) - the signature stays valid.
 # Start   : Produktkey_eintragen.exe or .bat  (or: python Produktkey_eintragen.py [product key] [folder])
 import os
 import re
@@ -20,7 +22,9 @@ import json
 import zipfile
 import hashlib
 
-VERSION = "1.1.1"
+import pa_sign as P
+
+VERSION = "1.2.0"
 MAGIC = b"PFAKEY01"
 
 
@@ -48,29 +52,17 @@ def newest(pattern, rx):
     return best
 
 
-def strip_key(data):
-    """setup bytes without an already attached product key"""
-    if data.endswith(MAGIC):
-        try:
-            n = int(data[-18:-8]) - 1000000000
-            if 0 < n < 65536:
-                return data[:-(18 + n)]
-        except ValueError:
-            pass
-    return data
-
-
 def setup_with_key(src_exe, keysrc, out_exe):
+    """setup with the key block (in front of a signature); returns True if the original was signed"""
     with open(src_exe, "rb") as f:
-        data = strip_key(f.read())
-    pay = keysrc.encode("utf-8")
+        raw = f.read()
+    was_signed = P.signed_end(raw) != len(raw)
+    data = P.key_attach(P.key_strip(raw), keysrc)
     tmp = out_exe + ".neu"
     with open(tmp, "wb") as f:
         f.write(data)
-        f.write(pay)
-        f.write(b"%010d" % (1000000000 + len(pay)))
-        f.write(MAGIC)
     os.replace(tmp, out_exe)
+    return was_signed
 
 
 def write_file(path, src):
@@ -139,18 +131,9 @@ def main():
     elif os.path.isfile(os.path.join(root, "Programm", "pacad_key.py")):
         with open(os.path.join(root, "Programm", "pacad_key.py"), encoding="utf-8") as fh:
             base = fh.read()
-    if base is None and st:                      # setup that already carries a key
+    if base is None and st:                      # setup that already carries a key (also when signed)
         with open(st[1], "rb") as fh:
-            fh.seek(0, 2)
-            n_ = fh.tell()
-            fh.seek(max(0, n_ - 70000))
-            tail = fh.read()
-        if tail.endswith(MAGIC):
-            try:
-                n = int(tail[-18:-8]) - 1000000000
-                base = tail[-(18 + n):-18].decode("utf-8")
-            except ValueError:
-                pass
+            base = P.key_read(fh.read())
     if base is None:                             # built-in copy of pacad_key.py of this version
         import base64
         import zlib
@@ -180,13 +163,21 @@ def main():
     # 2. setup with the key (the setup in the folder is replaced, like with the other programs)
     if st:
         out = st[1]
-        setup_with_key(st[1], src, out)
+        was_signed = setup_with_key(st[1], src, out)
+        sig = ""
+        if was_signed or P.cfg_load().get("thumb"):
+            try:
+                P.sign(out)
+                ok_, txt = P.verify(out)
+                sig = "\n   Signatur: " + txt
+            except Exception as e:
+                sig = ("\n   ACHTUNG: nicht neu signiert (%s).\n   Das Setup ist jetzt OHNE Signatur - SimplySign verbinden und "
+                       "Entwicklung\\PA_Signieren > 4 Datei signieren." % e)
         with open(out, "rb") as f:
-            f.seek(-18, 2)
-            tail = f.read()
-        ok = tail.endswith(MAGIC)
-        print("2. Setup neu gebaut (mit Produkt-Key): %s (%.1f MB)%s" % (os.path.basename(out), os.path.getsize(out) / 1e6,
-                                                                   "" if ok else "  - FEHLER beim Schreiben"))
+            got = P.key_read(f.read())
+        ok = got is not None and got.rstrip("\n") == src.rstrip("\n")
+        print("2. Setup neu gebaut (mit Produkt-Key): %s (%.1f MB)%s%s" % (os.path.basename(out), os.path.getsize(out) / 1e6,
+                                                                     "" if ok else "  - FEHLER beim Schreiben", sig))
         if not ok:
             return 1
     else:
