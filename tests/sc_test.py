@@ -225,6 +225,8 @@ def go():
         for _i in range(40): pump(5)
         check("Export > Drucken (Stueckliste)", os.path.isfile(o_) and npages(o_) >= 1)
         SP.HOOK["ask"] = None
+        vi_ = SP.view_image(w.cad.viewer); vi_.save(os.path.join(OUT, "13_druck_3d.png"))
+        check("3D-Ansicht als Druckbild (nicht schwarz)", not SP._dark(vi_), (vi_.width(), vi_.height()))
         fb_ = w.feedback
         op_ = []
         w.S.FeedbackDialog.exec = lambda self_: op_.append(self_) or 0

@@ -495,7 +495,11 @@ class SchemaCAD(QMainWindow):
                 png = self._to_png(path)
             elif self.mode == "cad":
                 png = os.path.join(tempfile.gettempdir(), "PA_SchemaCAD_Ansicht.png")
-                self.cad.viewer.grab().save(png)
+                try:
+                    import schemacad_print as SPR
+                    SPR.view_image(self.cad.viewer).save(png)
+                except Exception:
+                    self.cad.viewer.grab().save(png)
         except Exception as e:
             QApplication.restoreOverrideCursor()
             QMessageBox.warning(self, APP, "Die Zeichnung ließ sich nicht umwandeln:\n%s" % e)

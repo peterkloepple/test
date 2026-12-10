@@ -362,6 +362,53 @@ def capture(fn):
     return [p for p in got if os.path.isfile(p) and os.path.getsize(p) > 0]
 
 
+def _dark(img):
+    """True if the picture is (nearly) all black - a 3D window grabbed the wrong way"""
+    if img.isNull():
+        return True
+    w, h = img.width(), img.height()
+    for i in range(1, 12):
+        for k in range(1, 12):
+            c = img.pixelColor(w * i // 12, h * k // 12)
+            if c.red() + c.green() + c.blue() > 40:
+                return False
+    return True
+
+
+def view_image(viewer):
+    """the 3D view as picture, read from the 3D window itself (a plain widget grab is black on Windows)"""
+    try:
+        from vtkmodules.vtkRenderingCore import vtkWindowToImageFilter
+        from vtkmodules.vtkIOImage import vtkPNGWriter
+        rw = viewer.vtk.GetRenderWindow()
+        rw.Render()
+        f = vtkWindowToImageFilter()
+        f.SetInput(rw)
+        f.ReadFrontBufferOff()
+        f.Update()
+        p = os.path.join(tmp_dir(), "ansicht_3d.png")
+        wr = vtkPNGWriter()
+        wr.SetFileName(p)
+        wr.SetInputConnection(f.GetOutputPort())
+        wr.Write()
+        img = QImage(p)
+        if not _dark(img):
+            return img
+    except Exception as e:
+        print("3D-Bild:", e)
+    img = viewer.grab().toImage()
+    if _dark(img):
+        try:
+            scr = viewer.screen()
+            g = viewer.mapToGlobal(viewer.rect().topLeft())
+            img2 = scr.grabWindow(0, g.x() - scr.geometry().x(), g.y() - scr.geometry().y(), viewer.width(), viewer.height()).toImage()
+            if not _dark(img2):
+                return img2
+        except Exception:
+            pass
+    return img
+
+
 class Maker:
     """turns a job into a PDF. win = the PA SchemaCAD window (cad, sch, C)"""
 
@@ -373,8 +420,7 @@ class Maker:
 
     # ---- what is open
     def cad_view(self):
-        img = self.cad.viewer.grab().toImage()
-        return image_to_pdf(img, tmp_pdf("Ansicht_3D"), "%s - 3D-Ansicht" % self.cad_name())
+        return image_to_pdf(view_image(self.cad.viewer), tmp_pdf("Ansicht_3D"), "%s - 3D-Ansicht" % self.cad_name())
 
     def cad_name(self):
         d = self.cad.doc
@@ -399,9 +445,34 @@ class Maker:
     def cad_drawing(self):
         return self.shape_pdf(self.cad.shape, self.cad.doc.meta, self.cad_name())
 
+    def _snap(self):
+        try:
+            return self.sch.snapshot()
+        except Exception:
+            return None
+
+    def _keep_state(self, snap0):
+        """drawing a plan lets the Schaltplan part note values it works out (connection keys ...) in the plan - that is
+        no change by the user: the plan stays 'saved' / 'not changed' exactly as it was before printing"""
+        sch = self.sch
+        snap1 = self._snap()
+        if snap0 is None or snap1 is None or snap1 == snap0:
+            return
+        try:
+            if sch.undo and sch.undo[-1] == snap0:
+                sch.undo[-1] = snap1
+            if getattr(sch, "saved", None) == snap0:
+                sch.saved = snap1
+        except Exception:
+            pass
+
     def plan_now(self, lists=False):
         out = tmp_pdf(os.path.basename(self.sch.path) if getattr(self.sch, "path", None) else "Plan")
-        self.sch.export_pdf(out, lists=lists)
+        snap0 = self._snap()
+        try:
+            self.sch.export_pdf(out, lists=lists)
+        finally:
+            self._keep_state(snap0)
         return out
 
     def export(self, fn):
@@ -497,16 +568,25 @@ class Maker:
         if hasattr(S, "norm_doc"):
             doc = S.norm_doc(doc)
         keep = {k: getattr(sch, k) for k in ("path", "undo", "redo", "saved", "snaps", "snaps_dirty") if hasattr(sch, k)}
+        for k in ("undo", "redo", "snaps"):             # copies: nothing that happens in between may reach the real lists
+            if isinstance(keep.get(k), list):
+                keep[k] = list(keep[k])
+        was_loading = getattr(sch, "loading", False)
+        snap0 = self._snap()
         mine = json.loads(json.dumps(sch.doc()))
         out = tmp_pdf(path)
         try:
+            sch.loading = True                          # no undo steps while the other plan is shown
             sch.path = path
             sch.load_doc(doc)
             sch.export_pdf(out, lists=lists)
         finally:
             sch.load_doc(mine)
+            QApplication.processEvents()
+            sch.loading = was_loading
             for k, v in keep.items():
                 setattr(sch, k, v)
+            self._keep_state(snap0)
             try:
                 sch.refresh_all()
             except Exception:
