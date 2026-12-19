@@ -1,0 +1,21 @@
+{
+ "auto": true,
+ "dev": {
+  "fritzbox": {
+   "ip": "127.0.0.21",
+   "model": "FRITZ!Box 7590"
+  },
+  "printer": {
+   "ip": "127.0.0.25",
+   "model": "EPSON WF-7830 Series"
+  },
+  "speedport": {
+   "ip": "127.0.0.22",
+   "model": "Speedport Smart 4"
+  },
+  "switch": {
+   "ip": "127.0.0.26",
+   "model": "TP-Link JetStream 28-Port Gigabit Smart Switch TL-SG2428P"
+  }
+ }
+}

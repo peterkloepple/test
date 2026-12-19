@@ -1,0 +1,10 @@
+{
+  "model": "SG350-28P",
+  "ip": "127.0.0.26",
+  "community": "public",
+  "management": false,
+  "write_community": "private",
+  "poll_interval": 30,
+  "port_count": 28,
+  "poe_ports": 24
+}
