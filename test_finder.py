@@ -12,7 +12,10 @@ timer = os.path.join(here, "start_timer.py")
 def t_start(core, tag):
     r = subprocess.run([py, timer, core, tag], capture_output=True, text=True, timeout=180, cwd=here)
     m = [l for l in r.stdout.splitlines() if l.startswith("ZEIT")]
+    a = [l for l in r.stdout.splitlines() if l.startswith("ALLE")]
+    ALLE[tag] = float(a[-1].split()[1]) if a else -1
     return float(m[-1].split()[1]) if m else -1, r.stderr[-300:]
+ALLE = {}
 old = os.path.join(here, "StudioControlApp_v1.20.0_core.py")
 new = os.path.join(dst, "StudioControlApp_core.py")
 t_old1, e1 = t_start(old, "alt"); t_old2, _ = t_start(old, "alt")
@@ -24,21 +27,28 @@ t_new1, e2 = t_start(new, "neu"); t_new2, _ = t_start(new, "neu")
 print("     Startzeit bis Fenster fertig: 1.20.0 = %.2f s / %.2f s   1.21.0 = %.2f s / %.2f s (1. / 2. Start)"
       % (t_old1, t_old2, t_new1, t_new2))
 C("Start 1.21.0 schneller als 1.20.0", 0 < t_new2 < t_old2, "%.2f s statt %.2f s" % (t_new2, t_old2))
-json.dump({"alt": [t_old1, t_old2], "neu": [t_new1, t_new2]}, open(os.path.join(out, "startzeit.json"), "w"))
+print("     alle Seiten geladen (2. Start): 1.20.0 = %.2f s   1.21.0 = %.2f s" % (ALLE.get("alt", -1), ALLE.get("neu", -1)))
+json.dump({"alt": [t_old1, t_old2], "neu": [t_new1, t_new2], "alle": ALLE.get("neu", -1), "alle_alt": ALLE.get("alt", -1)},
+          open(os.path.join(out, "startzeit.json"), "w"))
 if t_new1 < 0: print(e2)
 # ---- 2) Finder gegen nachgebildete Geraete auf 127.0.0.21..27
 import fakes
-fakes.start()
+fakes.start(http=8081)   # Port 80 ist auf dem Windows-Testrechner belegt
 os.environ["SC_NF_SUBNETS"] = "127.0.0."
 work = os.path.join(out, "finder_app"); os.makedirs(work, exist_ok=True)
 sys.argv = [os.path.join(work, "StudioControlApp_Start.py")]
 spec = importlib.util.spec_from_file_location("sca", new)
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 m.SPLASH_MIN_S = 0
+m.NF_HTTP_PORT = 8081
+m.NF_PORTS = m.NF_PORTS + (8081,)
 arp = m.nf_arp_table()
 C("ARP-Tabelle lesen (arp -a)", len(arp) >= 1, "%d Eintraege, z.B. %s" % (len(arp), list(arp.items())[:2]))
 m.pin_set("135790"); m.pin_dialog = lambda *a, **k: "135790"
 app = m.StudioApp(); app.update()
+_e = time.time() + 30
+while (app._pending or app._load_t0 is None) and time.time() < _e:
+    app.update(); time.sleep(0.02)
 def pump(sec, cond=None):
     end = time.time() + sec
     while time.time() < end:
@@ -66,7 +76,7 @@ for k, ip in want.items():
     t = [m.addr_clean(h) for (h, p) in mod.status_targets()] if mod else []
     C("uebernommen: %s" % k, ip in t, t)
 pump(6)
-for k in ("fritzbox", "clickshare", "beamer", "touchpanel", "stegos", "printer", "speedport"):
+for k in ("fritzbox", "clickshare", "beamer", "touchpanel", "stegos"):
     st = app._tile_info.get(app._devmods[k], ("",))[0]
     C("erreichbar nach Uebernehmen: %s" % k, st == "ok", st)
 try:

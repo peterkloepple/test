@@ -45,13 +45,13 @@ def snmp(ip, descr, name):
                 s.sendto(_ber(0x30,_ber_int(1)+_ber(0x04,b"public")+p),a)
             except Exception as e: print("snmp err",e)
     threading.Thread(target=loop,daemon=True).start()
-def start(base="127.0.0."):
+def start(base="127.0.0.", http=80):
     tcp(base+"21",49000, lambda p: "<root><device><friendlyName>Fritz</friendlyName><modelName>FRITZ!Box 7590</modelName></device></root>")
-    tcp(base+"21",80, lambda p: "<html><title>FRITZ!Box</title></html>")
-    tcp(base+"22",80, lambda p: "<html><head><title>Speedport Smart 4</title></head></html>")
+    tcp(base+"21",http, lambda p: "<html><title>FRITZ!Box</title></html>")
+    tcp(base+"22",http, lambda p: "<html><head><title>Speedport Smart 4</title></head></html>")
     tcp(base+"23",4003)
     tcp(base+"24",10002)
-    tcp(base+"25",631); tcp(base+"25",9100); tcp(base+"25",80, lambda p:"<title>EPSON WF-7830 Series</title>")
+    tcp(base+"25",631); tcp(base+"25",9100); tcp(base+"25",http, lambda p:"<title>EPSON WF-7830 Series</title>")
     snmp(base+"25","EPSON Built-in 11b/g/n Print Server","EPSON123")
     snmp(base+"26","TP-Link JetStream 28-Port Gigabit Smart Switch TL-SG2428P","SW1")
     tcp(base+"27",41794); tcp(base+"27",5001)
