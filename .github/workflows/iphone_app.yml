@@ -1,4 +1,5 @@
-# PA Rechnung - iPhone/iPad-App bauen OHNE eigenen Mac  v1.2.7
+# PA Rechnung - iPhone/iPad-App bauen OHNE eigenen Mac  v1.3.0
+# v1.3.0: fertige App zusaetzlich als Release parechnung-ios-latest (PARechnung_iOS.ipa, direkter Download)
 # v1.2.7: Python-Bibliotheken ad-hoc signieren (EXPANDED_CODE_SIGN_IDENTITY=-), Sideloadly signiert spaeter neu
 # v1.2.6: reportlab + Pillow + charset-normalizer fest fuer iPhone arm64 (geht auch auf dem Intel-Mac)
 # v1.2.5: Intel-Mac (sofort frei) + Apple-Silicon parallel; Pillow wird fest fuer iPhone arm64 eingebaut
@@ -18,6 +19,9 @@ on:
   push:
     branches: [main]
     paths: ["PA_Rechnung/**", "PARechnung_iOS/**", ".github/workflows/**"]
+
+permissions:
+  contents: write
 
 concurrency:
   group: iphone-app
@@ -78,3 +82,25 @@ jobs:
           name: PA_Rechnung_iPhone_${{ matrix.os }}
           path: PARechnung_iOS/PA_Rechnung_unsigniert.ipa
           retention-days: 30
+
+  release:
+    needs: ipa
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: PA_Rechnung_iPhone_*
+          path: ipa
+      - name: Release aktualisieren
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          F="$(find ipa -name 'PA_Rechnung_unsigniert.ipa' | head -1)"
+          if [ -z "$F" ]; then echo "keine IPA gebaut"; exit 1; fi
+          cp "$F" PARechnung_iOS.ipa
+          ls -la PARechnung_iOS.ipa
+          gh release view parechnung-ios-latest -R "$REPO" >/dev/null 2>&1 || gh release create parechnung-ios-latest -R "$REPO" --target "$GITHUB_SHA" --title "PA Rechnung iOS" --notes "PA Rechnung fuer iPhone/iPad - unsignierte IPA fuer Sideloadly. Das Programm aktualisiert sich beim Abgleich vom PC."
+          gh release upload parechnung-ios-latest PARechnung_iOS.ipa -R "$REPO" --clobber
+          gh release edit parechnung-ios-latest -R "$REPO" --title "PA Rechnung iOS 1.2.1 (Build ${{ github.run_number }})"
