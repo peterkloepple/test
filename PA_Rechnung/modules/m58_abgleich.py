@@ -997,6 +997,83 @@ def m58_remember_server(base, info):
         m58_cfg_save(c)
 
 
+# ---------------------------------------------------------------------------- v6.5.5: all own network interfaces
+# The iPhone often has several: WLAN (en0), mobile data (pdp_ip0, carrier address 100.64.x - 100.127.x), personal hotspot
+# (bridge100, 172.20.10.1), VPN (utun). lan_ips() only saw the interface of the default route - on 5G that is the mobile
+# network, so the search looked for the PC in the network of the phone company. Now every interface is listed
+# (getifaddrs) and the search runs in WLAN and hotspot networks, never in the mobile network.
+def _m58_ifaces():
+    out = []
+    try:
+        import ctypes, ctypes.util
+
+        class _IfA(ctypes.Structure):
+            pass
+        _IfA._fields_ = [("next", ctypes.POINTER(_IfA)), ("name", ctypes.c_char_p), ("flags", ctypes.c_uint),
+                         ("addr", ctypes.c_void_p), ("mask", ctypes.c_void_p), ("dst", ctypes.c_void_p), ("data", ctypes.c_void_p)]
+        libc = ctypes.CDLL(ctypes.util.find_library("c") or None, use_errno=True)
+        head = ctypes.POINTER(_IfA)()
+        if libc.getifaddrs(ctypes.byref(head)) != 0:
+            return out
+        linux = sys.platform.startswith("linux")
+
+        def v4(p):
+            if not p:
+                return None
+            raw = ctypes.string_at(p, 8)
+            fam = raw[0] | (raw[1] << 8) if linux else raw[1]
+            return ".".join(str(b) for b in raw[4:8]) if fam == 2 else None
+        try:
+            cur = head
+            while cur:
+                e = cur.contents
+                ip = v4(e.addr)
+                if ip and e.flags & 1 and not e.flags & 8:
+                    out.append({"name": (e.name or b"").decode("utf-8", "replace"), "ip": ip, "mask": v4(e.mask) or "255.255.255.0"})
+                cur = e.next
+        finally:
+            libc.freeifaddrs(head)
+    except Exception:
+        pass
+    return out
+
+
+def _m58_mobilfunk(name, ip):
+    try:
+        a, b = (int(x) for x in ip.split(".")[:2])
+    except Exception:
+        return False
+    return name.startswith(("pdp_ip", "rmnet", "wwan")) or (a == 100 and 64 <= b <= 127)
+
+
+def _m58_lan_netze():
+    """networks to search in: WLAN, cable, hotspot - not mobile data, not VPN tunnels, not link-local"""
+    netze = []
+    for f in _m58_ifaces():
+        n, ip = f["name"], f["ip"]
+        if ip.startswith(("127.", "169.254.", "0.")) or n.startswith(("utun", "ipsec", "tun", "ppp", "awdl", "llw")) or _m58_mobilfunk(n, ip):
+            continue
+        netze.append(f)
+    if not netze:                                    # no interface list (old system): fall back to the old way
+        for ip in _m58_ips():
+            if not _m58_mobilfunk("", ip):
+                netze.append({"name": "", "ip": ip, "mask": "255.255.255.0"})
+    return netze
+
+
+def _m58_netz_hosts(f):
+    """addresses of the network of one interface (at most the /24 around it)"""
+    import ipaddress
+    try:
+        net = ipaddress.ip_network(f'{f["ip"]}/{f["mask"]}', strict=False)
+        if net.prefixlen < 24:
+            net = ipaddress.ip_network(f'{f["ip"]}/24', strict=False)
+        return [str(h) for h in net.hosts() if str(h) != f["ip"]], str(net.broadcast_address)
+    except Exception:
+        pre = f["ip"].rsplit(".", 1)[0]
+        return [f"{pre}.{i}" for i in range(1, 255) if f"{pre}.{i}" != f["ip"]], pre + ".255"
+
+
 M58_SUCH_INFO = {"ips": [], "sperre": 0, "versucht": 0, "udp_fehler": ""}
 
 
@@ -1011,10 +1088,19 @@ def m58_such_hinweis():
     """why the search found nothing - plain words for the device"""
     i = M58_SUCH_INFO
     ips = [x for x in i.get("ips") or [] if x.count(".") == 3]
+    if not ips and i.get("mobil"):
+        return ("Das iPhone ist gerade nicht im WLAN, sondern im Mobilfunknetz (5G/LTE, Adresse " + i["mobil"][0] + " gehört dem "
+                "Mobilfunkanbieter). Über das Mobilfunknetz findet es den PC nicht. iPhone ins selbe WLAN wie den PC bringen "
+                "(Kontrollzentrum: WLAN-Symbol muss blau sein, oben rechts das WLAN-Zeichen statt 5G) und erneut „PC suchen“. "
+                "Hängt der Laptop am Hotspot dieses iPhones, muss der Hotspot an sein und der Laptop damit verbunden.")
     if not ips:
         return ("Das Gerät hat keine Adresse im WLAN. WLAN einschalten und mit demselben WLAN verbinden wie der PC "
                 "(kein Gastnetz).")
     netz = ", ".join(x.rsplit(".", 1)[0] + ".x" for x in ips[:2])
+    if i.get("hotspot") and not (i.get("versucht") and i.get("sperre", 0) >= max(5, i["versucht"] // 3)):
+        return ("Der PC ist nicht im Hotspot dieses iPhones zu finden (Netz 172.20.10.x). Am Laptop prüfen: mit dem Hotspot "
+                "verbunden? PA Rechnung offen? Windows stuft einen Hotspot als „öffentliches Netz“ ein und sperrt dann den Zugang – "
+                "am PC unter Einstellungen › Handy-Verbindung prüfen „Windows-Firewall freigeben“ drücken.")
     if i.get("versucht") and i.get("sperre", 0) >= max(5, i["versucht"] // 3):
         return ("iOS lässt die App nicht ins lokale Netzwerk. Am iPhone: Einstellungen › Datenschutz & Sicherheit › "
                 "Lokales Netzwerk › PA Rechnung einschalten. Dann die App ganz schließen (nach oben wegwischen) und neu öffnen.")
@@ -1030,12 +1116,14 @@ def m58_discover(timeout=1.5, scan=True):
     2. if nobody answers (firewall, iPhone without broadcast): ask /sync/ping on every address of the own /24 network"""
     me = m58_me()
     found = {}
-    ips = _m58_ips()
+    netze = _m58_lan_netze()
+    alle = _m58_ifaces()
+    ips = [f["ip"] for f in netze]
     try:
         s_ = _m58_socket.socket(_m58_socket.AF_INET, _m58_socket.SOCK_DGRAM)
         s_.setsockopt(_m58_socket.SOL_SOCKET, _m58_socket.SO_BROADCAST, 1)
         s_.settimeout(0.3)
-        for t in {"255.255.255.255"} | {ip.rsplit(".", 1)[0] + ".255" for ip in ips}:
+        for t in {"255.255.255.255"} | {_m58_netz_hosts(f)[1] for f in netze}:
             try:
                 s_.sendto(M58_DISC_MSG, (t, M58_DISC_PORT))
             except OSError:
@@ -1057,7 +1145,9 @@ def m58_discover(timeout=1.5, scan=True):
         s_.close()
     except Exception:
         pass
-    M58_SUCH_INFO.update(ips=list(ips), sperre=0, versucht=0, udp_fehler=M58_SUCH_INFO.get("udp_fehler", ""))
+    M58_SUCH_INFO.update(ips=list(ips), sperre=0, versucht=0, udp_fehler=M58_SUCH_INFO.get("udp_fehler", ""),
+                         mobil=[f["ip"] for f in alle if _m58_mobilfunk(f["name"], f["ip"])] or [ip for ip in _m58_ips() if _m58_mobilfunk("", ip)],
+                         hotspot=[f["ip"] for f in netze if f["name"].startswith("bridge") or f["ip"].startswith("172.20.10.")])
     if not found and scan and ips:
         ports = {8780}
         for a in _m58_addr_list(m58_cfg()):
@@ -1065,9 +1155,8 @@ def m58_discover(timeout=1.5, scan=True):
             if m:
                 ports.add(int(m.group(1)))
         hosts = []
-        for ip in ips[:2]:
-            pre = ip.rsplit(".", 1)[0]
-            hosts += [f"http://{pre}.{i}:{pt}" for i in range(1, 255) for pt in sorted(ports) if f"{pre}.{i}" != ip]
+        for f in netze[:3]:
+            hosts += [f"http://{h_}:{pt}" for h_ in _m58_netz_hosts(f)[0] for pt in sorted(ports)]
 
         def probe(b):
             try:
