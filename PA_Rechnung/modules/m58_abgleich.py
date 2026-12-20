@@ -997,6 +997,33 @@ def m58_remember_server(base, info):
         m58_cfg_save(c)
 
 
+M58_SUCH_INFO = {"ips": [], "sperre": 0, "versucht": 0, "udp_fehler": ""}
+
+
+def _m58_such_fehler(e):
+    """count errors that mean: iOS (or the system) does not let the app into the local network"""
+    t = str(getattr(e, "reason", "") or e)
+    if any(k in t for k in ("No route to host", "Errno 65", "Operation not permitted", "Errno 1]", "Network is unreachable", "Errno 51", "Errno 13")):
+        M58_SUCH_INFO["sperre"] = M58_SUCH_INFO.get("sperre", 0) + 1
+
+
+def m58_such_hinweis():
+    """why the search found nothing - plain words for the device"""
+    i = M58_SUCH_INFO
+    ips = [x for x in i.get("ips") or [] if x.count(".") == 3]
+    if not ips:
+        return ("Das Gerät hat keine Adresse im WLAN. WLAN einschalten und mit demselben WLAN verbinden wie der PC "
+                "(kein Gastnetz).")
+    netz = ", ".join(x.rsplit(".", 1)[0] + ".x" for x in ips[:2])
+    if i.get("versucht") and i.get("sperre", 0) >= max(5, i["versucht"] // 3):
+        return ("iOS lässt die App nicht ins lokale Netzwerk. Am iPhone: Einstellungen › Datenschutz & Sicherheit › "
+                "Lokales Netzwerk › PA Rechnung einschalten. Dann die App ganz schließen (nach oben wegwischen) und neu öffnen.")
+    return (f"Im Netz {netz} (Adresse dieses Geräts: {ips[0]}) antwortet kein PC mit PA Rechnung. Am PC prüfen: Programm offen? "
+            "Einstellungen › Handy-Verbindung prüfen – dort steht die Adresse des PCs. Beginnt sie anders als hier "
+            f"({netz}), sind PC und Handy in verschiedenen Netzen (anderer Router, Repeater, Gastnetz). "
+            "Dann die Adresse des PCs unten bei „PC wird nicht gefunden? Adresse von Hand“ eintragen (z. B. http://192.168.178.20:8780), den Code vom PC eingeben und koppeln.")
+
+
 def m58_discover(timeout=1.5, scan=True):
     """v1.1.0: find PCs with PA Rechnung in the home network.
     1. UDP broadcast (port 8781) - answers within a second
@@ -1030,6 +1057,7 @@ def m58_discover(timeout=1.5, scan=True):
         s_.close()
     except Exception:
         pass
+    M58_SUCH_INFO.update(ips=list(ips), sperre=0, versucht=0, udp_fehler=M58_SUCH_INFO.get("udp_fehler", ""))
     if not found and scan and ips:
         ports = {8780}
         for a in _m58_addr_list(m58_cfg()):
@@ -1044,8 +1072,10 @@ def m58_discover(timeout=1.5, scan=True):
         def probe(b):
             try:
                 return b, _m58_json(b, "/sync/ping", timeout=0.8)
-            except Exception:
+            except Exception as e:
+                _m58_such_fehler(e)
                 return b, None
+        M58_SUCH_INFO["versucht"] = len(hosts)
         with _m58_cf.ThreadPoolExecutor(max_workers=64) as ex:
             for b, j in ex.map(probe, hosts):
                 if j and j.get("ok") and j.get("app") == "PA Rechnung" and j.get("dev") and j.get("dev") != me:
@@ -1546,7 +1576,12 @@ HOOK_POST["/api/sync/koppeln"] = lambda h, d: h._send(200, m58_pair(d))
 HOOK_POST["/api/sync/jetzt"] = lambda h, d: h._send(200, m58_sync_now("Knopf"))
 HOOK_GET["/api/sync/status"] = lambda h, qs: h._send(200, m58_status())
 HOOK_GET["/api/sync/gen"] = lambda h, qs: h._send(200, {"ok": True, "g": int(M58_RT.get("gen") or 0), "laeuft": M58_STATE["laeuft"]})
-HOOK_POST["/api/sync/suchen"] = lambda h, d: h._send(200, {"ok": True, "pcs": m58_discover()})
+def _m58_r_suchen(h, d):
+    pcs = m58_discover()
+    return h._send(200, {"ok": True, "pcs": pcs, "hinweis": "" if pcs else m58_such_hinweis(), "ips": M58_SUCH_INFO.get("ips") or []})
+
+
+HOOK_POST["/api/sync/suchen"] = _m58_r_suchen
 HOOK_POST["/api/sync/entkoppeln"] = lambda h, d: h._send(200, m58_unpair(d))
 HOOK_POST["/api/sync/konflikt_erledigt"] = lambda h, d: h._send(200, (x("UPDATE sync_konflikt SET erledigt=1 WHERE id=? OR ?", (int(d.get("id") or 0), 1 if d.get("alle") else 0)), m58_view())[1])
 HOOK_POST["/api/sync/beenden"] = lambda h, d: h._send(200, m58_app_quit(d))

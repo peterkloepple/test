@@ -134,6 +134,7 @@
       if (!SEL || !PCS.some(p => p.base === SEL)) { const ready = PCS.filter(p => p.pairing); SEL = (ready[0] || PCS[0] || {}).base || ""; }
       const e = $("#spcs"); if (e) { e.innerHTML = pcList(); bindSel(); }
       else toast(PCS.length ? `Gefunden: ${PCS.map(p => p.name).join(", ")}` : "Kein PC gefunden", !PCS.length);
+      if (!PCS.length && r.hinweis) modal("Kein PC gefunden", `<div class="small" style="line-height:1.5">${esc(r.hinweis)}</div>`, [{label: "OK", cls: "pri"}]);
       if (PCS.length && $("#scode")) $("#scode").focus();
     });
     on("spair", async () => {
