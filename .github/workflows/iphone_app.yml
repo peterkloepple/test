@@ -103,4 +103,4 @@ jobs:
           ls -la PARechnung_iOS.ipa
           gh release view parechnung-ios-latest -R "$REPO" >/dev/null 2>&1 || gh release create parechnung-ios-latest -R "$REPO" --target "$GITHUB_SHA" --title "PA Rechnung iOS" --notes "PA Rechnung fuer iPhone/iPad - unsignierte IPA fuer Sideloadly. Das Programm aktualisiert sich beim Abgleich vom PC."
           gh release upload parechnung-ios-latest PARechnung_iOS.ipa -R "$REPO" --clobber
-          gh release edit parechnung-ios-latest -R "$REPO" --title "PA Rechnung iOS 1.2.1 (Build ${{ github.run_number }})"
+          gh release edit parechnung-ios-latest -R "$REPO" --title "PA Rechnung iOS 1.3.0 (Build ${{ github.run_number }})"

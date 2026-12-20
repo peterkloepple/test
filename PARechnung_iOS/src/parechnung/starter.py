@@ -16,7 +16,8 @@ import sys
 import time
 import traceback
 
-STARTER_VERSION = "1.0.0"
+STARTER_VERSION = "1.1.0"
+NS = {}                           # namespace of the running program (m58_sync_now ...)
 
 
 def vt(v):
@@ -103,7 +104,28 @@ def _run(core, bundled):
     os.environ["PA_RECHNUNG_PORT"] = str(_free_port())
     sys.argv = [core, "--server"]
     g = runpy.run_path(core, run_name="pa_rechnung_core")
+    NS.clear()
+    NS.update(g)                  # v1.1.0: the app calls the sync directly (background, screen locked)
     return g["server_start"]()
+
+
+def abgleich(grund="Hintergrund", warten=25):
+    """run one sync with the PC from the app itself (screen locked, background refresh, back in front).
+    -> (ok, text). Waits up to <warten> s until the program is started."""
+    ende = time.time() + warten
+    while not NS.get("m58_sync_now") and time.time() < ende:
+        time.sleep(0.5)
+    fn, cfg = NS.get("m58_sync_now"), NS.get("m58_cfg")
+    if not fn:
+        return False, "Programm noch nicht gestartet"
+    try:
+        if cfg and not (cfg() or {}).get("token"):
+            return False, "nicht gekoppelt"
+        r = fn(grund) or {}
+        return bool(r.get("ok")), str(r.get("text") or r.get("error") or "")
+    except Exception as e:
+        traceback.print_exc()
+        return False, str(e)[:200]
 
 
 def start(bundled, prog_dir):
