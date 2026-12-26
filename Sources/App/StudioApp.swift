@@ -181,6 +181,27 @@ struct HomeView: View {
                     if updates.showUpdateBanner || updates.expiresSoon {
                         HomeBanner(showAbout: $showAbout)
                     }
+                    NavigationLink(value: "__pc") {
+                        HStack(spacing: 12) {
+                            Image(systemName: "desktopcomputer")
+                                .font(.title2)
+                                .frame(width: 44, height: 44)
+                                .background(Color.accentColor.opacity(0.2))
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Studio-PC").font(.headline)
+                                Text("Szenen, Endstufen mit Pegel, Kamera, Funktionen und Werkzeuge - alles vom Programm")
+                                    .font(.caption).foregroundColor(.secondary)
+                                    .multilineTextAlignment(.leading)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").foregroundColor(.secondary)
+                        }
+                        .padding(12)
+                        .background(Color(.secondarySystemGroupedBackground))
+                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                    }
+                    .buttonStyle(.plain)
                     Text("Geräte").font(.title3.bold()).padding(.horizontal, 4)
                     LazyVGrid(columns: cols, spacing: 12) {
                         ForEach(hub.visible, id: \.id) { d in
@@ -227,7 +248,9 @@ struct HomeView: View {
             .background(Color(.systemGroupedBackground))
             .navigationTitle("Studio")
             .navigationDestination(for: String.self) { id in
-                if let d = hub.all.first(where: { $0.id == id }) {
+                if id == "__pc" {
+                    PCView()
+                } else if let d = hub.all.first(where: { $0.id == id }) {
                     hub.detail(for: d)
                 }
             }
