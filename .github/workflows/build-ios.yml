@@ -16,18 +16,25 @@ on:
   push:
     branches: [ios-app]
   workflow_dispatch:
+    inputs:
+      mac:
+        description: "Bau-Rechner"
+        type: choice
+        default: macos-15-intel
+        options: [macos-15-intel, macos-15, macos-26]
+
+permissions:
+  contents: write
 
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-15-intel, macos-15, macos-26]
-    runs-on: ${{ matrix.os }}
+    # Nur EIN Rechner: die Apple-Silicon-Macs sind bei GitHub oft belegt, dann
+    # wird der ganze Lauf rot, obwohl die App fertig ist.
+    runs-on: ${{ inputs.mac || 'macos-15-intel' }}
     timeout-minutes: 30
     steps:
       - name: Quellcode holen
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Xcode-Version anzeigen
         run: xcodebuild -version
@@ -78,8 +85,18 @@ jobs:
           ls -la PA_AV_Toolbox_iOS_v2.0.0.ipa
 
       - name: IPA bereitstellen
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
-          name: PA_AV_Toolbox_iOS_v2.0.0_${{ matrix.os }}
+          name: PA_AV_Toolbox_iOS_v2.0.0
           path: PA_AV_Toolbox_iOS_v2.0.0.ipa
           retention-days: 30
+
+      - name: Als direkten Download unter Releases ablegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          T=toolbox-ios-v2.0.0
+          gh release view "$T" >/dev/null 2>&1 || gh release create "$T" --target "$GITHUB_SHA" --latest=false \
+            --title "PA AV Toolbox iOS v2.0.0" \
+            --notes "PA AV Toolbox fuer iPhone v2.0.0 - Autor: T. Pfeiffer. Unsignierte .ipa: herunterladen und mit Sideloadly installieren. Nutzung nur mit Lizenz."
+          gh release upload "$T" PA_AV_Toolbox_iOS_v2.0.0.ipa --clobber
