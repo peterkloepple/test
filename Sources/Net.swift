@@ -1,8 +1,8 @@
 // ===========================================================================
-//  Net.swift - PA AV Toolbox iOS v1.0.1
+//  Net.swift - PA AV Toolbox iOS v2.0.0
 //  Autor: T. Pfeiffer
-//  Low-Level-Netzwerk: TCP-Probe, TCP-Austausch, Reverse-DNS, NetBIOS,
-//  eigene IP, Adressbereiche, ICMP-Ping. Alles blockierend -> nur aus
+//  Low-Level-Netzwerk: TCP-Probe, TCP-Austausch, Reverse-DNS,
+//  eigene IP, Adressbereiche, Text-Helfer. Alles blockierend -> nur aus
 //  Hintergrund-Threads aufrufen.
 // ===========================================================================
 import Foundation
@@ -35,19 +35,33 @@ final class Counter {
     }
 }
 
-/// Parallele Abarbeitung mit fester Thread-Zahl (blockierende Sockets)
+/// Parallele Abarbeitung mit echten Threads. Die GCD-Warteschlangen von iOS
+/// begrenzen sich selbst auf rund 64 Threads und bleiben bei blockierenden
+/// Sockets stehen - deshalb hier eigene Threads.
 enum Par {
-    static func run<T>(_ items: [T], max: Int, stop: StopFlag, _ work: @escaping (T) -> Void) {
-        let q = OperationQueue()
-        q.maxConcurrentOperationCount = max
-        q.qualityOfService = .userInitiated
-        for it in items {
-            q.addOperation {
-                if stop.isSet { return }
-                work(it)
+    static func run<T>(_ items: [T], max maxThreads: Int, stop: StopFlag, _ work: @escaping (T) -> Void) {
+        if items.isEmpty { return }
+        let lock = NSLock()
+        var next = 0
+        let group = DispatchGroup()
+        let n = Swift.max(1, Swift.min(maxThreads, items.count))
+        for _ in 0..<n {
+            group.enter()
+            let t = Thread {
+                while !stop.isSet {
+                    lock.lock()
+                    let i = next
+                    next += 1
+                    lock.unlock()
+                    if i >= items.count { break }
+                    autoreleasepool { work(items[i]) }
+                }
+                group.leave()
             }
+            t.stackSize = 512 * 1024
+            t.start()
         }
-        q.waitUntilAllOperationsAreFinished()
+        group.wait()
     }
 }
 
@@ -181,6 +195,38 @@ enum Net {
         return out
     }
 
+    /// UDP/ICMP senden; Rueckgabe 0 = gesendet, sonst errno
+    static func sendTo(_ fd: Int32, _ data: [UInt8], _ ip: String, _ port: Int) -> Int32 {
+        guard port >= 0, port < 65536, var addr = makeAddr(ip, UInt16(port)) else { return EINVAL }
+        let n = withUnsafePointer(to: &addr) { ptr -> Int in
+            ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) { sp in
+                Darwin.sendto(fd, data, data.count, 0, sp, socklen_t(MemoryLayout<sockaddr_in>.size))
+            }
+        }
+        return n >= 0 ? 0 : errno
+    }
+
+    /// Paket mit Absender lesen; nil, wenn nichts da ist
+    static func recvFrom(_ fd: Int32, size: Int = 8192) -> (ip: String, data: [UInt8])? {
+        var buf = [UInt8](repeating: 0, count: size)
+        var sa = sockaddr_in()
+        var sl = socklen_t(MemoryLayout<sockaddr_in>.size)
+        let n = withUnsafeMutablePointer(to: &sa) { ptr -> Int in
+            ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) { sp in
+                Darwin.recvfrom(fd, &buf, size, MSG_DONTWAIT, sp, &sl)
+            }
+        }
+        if n <= 0 { return nil }
+        let ip = uintToIP(UInt32(bigEndian: sa.sin_addr.s_addr))
+        return (ip, Array(buf[0..<n]))
+    }
+
+    /// wartet, bis fd lesbar ist
+    static func readable(_ fd: Int32, _ seconds: Double) -> Bool {
+        var p = pollfd(fd: fd, events: Int16(POLLIN), revents: 0)
+        return poll(&p, 1, Int32(Swift.max(0, seconds) * 1000)) > 0
+    }
+
     // ----------------------------------------------------------------- TCP
     /// Nicht-blockierender Connect mit Timeout. Liefert fd (>=0) bei .open,
     /// der Aufrufer muss ihn schliessen.
@@ -303,43 +349,6 @@ enum Net {
         }
     }
 
-    /// NetBIOS-Name ueber NBSTAT-Abfrage (UDP 137), Eintrag <00> UNIQUE
-    static func netbiosName(_ ip: String, timeout: Double = 1.0) -> String {
-        guard var addr = makeAddr(ip, 137) else { return "" }
-        let fd = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)
-        if fd < 0 { return "" }
-        defer { Darwin.close(fd) }
-        var q: [UInt8] = [0x13, 0x37, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x20]
-        q.append(contentsOf: [0x43, 0x4B])                              // '*'
-        q.append(contentsOf: [UInt8](repeating: 0x41, count: 30))       // 15 x NUL
-        q.append(contentsOf: [0x00, 0x00, 0x21, 0x00, 0x01])            // NBSTAT, IN
-        let sent = withUnsafePointer(to: &addr) { ptr -> Int in
-            ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) { sp in
-                sendto(fd, q, q.count, 0, sp, socklen_t(MemoryLayout<sockaddr_in>.size))
-            }
-        }
-        if sent < 0 { return "" }
-        var p = pollfd(fd: fd, events: Int16(POLLIN), revents: 0)
-        if poll(&p, 1, Int32(timeout * 1000)) <= 0 { return "" }
-        var buf = [UInt8](repeating: 0, count: 1024)
-        let n = Darwin.recv(fd, &buf, buf.count, 0)
-        if n < 57 { return "" }
-        let cnt = Int(buf[56])
-        var off = 57
-        for _ in 0..<cnt {
-            if off + 18 > n { break }
-            let suffix = buf[off + 15]
-            let flags = (UInt16(buf[off + 16]) << 8) | UInt16(buf[off + 17])
-            if suffix == 0x00 && (flags & 0x8000) == 0 {
-                let s = String(decoding: buf[off..<(off + 15)], as: UTF8.self)
-                    .trimmingCharacters(in: .whitespaces)
-                if !s.isEmpty { return s }
-            }
-            off += 18
-        }
-        return ""
-    }
-
     static func resolveIPv4(_ host: String) -> String? {
         let h = host.trimmingCharacters(in: .whitespaces)
         if isIPv4(h) { return h }
@@ -351,75 +360,6 @@ enum Net {
         defer { freeaddrinfo(res) }
         guard let sa = r.pointee.ai_addr else { return nil }
         return ipString(sa)
-    }
-}
-
-// ===========================================================================
-//  ICMP-Ping ohne Root (SOCK_DGRAM / IPPROTO_ICMP, unter iOS erlaubt)
-// ===========================================================================
-final class Pinger {
-    private let ip: String
-    private var fd: Int32 = -1
-    private var seq: UInt16 = 0
-    private let ident = UInt16.random(in: 1...0xFFFE)
-
-    init?(ip: String) {
-        self.ip = ip
-        fd = socket(AF_INET, SOCK_DGRAM, IPPROTO_ICMP)
-        if fd < 0 { return nil }
-    }
-
-    deinit {
-        if fd >= 0 { Darwin.close(fd) }
-    }
-
-    static func checksum(_ b: [UInt8]) -> UInt16 {
-        var sum: UInt32 = 0
-        var i = 0
-        while i + 1 < b.count {
-            sum += (UInt32(b[i]) << 8) | UInt32(b[i + 1])
-            i += 2
-        }
-        if i < b.count { sum += UInt32(b[i]) << 8 }
-        while (sum >> 16) != 0 { sum = (sum & 0xFFFF) + (sum >> 16) }
-        return ~UInt16(sum & 0xFFFF)
-    }
-
-    /// Antwortzeit in ms oder nil bei Zeitueberschreitung
-    func ping(timeout: Double = 1.0) -> Double? {
-        guard var addr = Net.makeAddr(ip, 0) else { return nil }
-        seq &+= 1
-        var pkt = [UInt8](repeating: 0, count: 40)
-        pkt[0] = 8
-        pkt[4] = UInt8(ident >> 8); pkt[5] = UInt8(ident & 0xFF)
-        pkt[6] = UInt8(seq >> 8); pkt[7] = UInt8(seq & 0xFF)
-        for i in 8..<pkt.count { pkt[i] = UInt8(i & 0xFF) }
-        let ck = Pinger.checksum(pkt)
-        pkt[2] = UInt8(ck >> 8); pkt[3] = UInt8(ck & 0xFF)
-        let t0 = Date()
-        let sent = withUnsafePointer(to: &addr) { ptr -> Int in
-            ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) { sp in
-                sendto(fd, pkt, pkt.count, 0, sp, socklen_t(MemoryLayout<sockaddr_in>.size))
-            }
-        }
-        if sent < 0 { return nil }
-        var buf = [UInt8](repeating: 0, count: 1500)
-        while true {
-            let left = timeout - Date().timeIntervalSince(t0)
-            if left <= 0 { return nil }
-            var p = pollfd(fd: fd, events: Int16(POLLIN), revents: 0)
-            if poll(&p, 1, Int32(left * 1000)) <= 0 { return nil }
-            let n = Darwin.recv(fd, &buf, buf.count, 0)
-            if n <= 0 { return nil }
-            var off = 0
-            if (buf[0] >> 4) == 4 { off = Int(buf[0] & 0x0F) * 4 }    // IP-Header vorhanden
-            if n >= off + 8 && buf[off] == 0 {
-                let rseq = (UInt16(buf[off + 6]) << 8) | UInt16(buf[off + 7])
-                if rseq == seq {
-                    return Date().timeIntervalSince(t0) * 1000.0
-                }
-            }
-        }
     }
 }
 
@@ -518,7 +458,7 @@ enum Txt {
     static func writeCSV(name: String, title: String, headers: [String], rows: [[String]]) -> URL? {
         var s = "\u{FEFF}"
         s += csvField(title) + "\r\n"
-        s += "Eintraege gesamt: \(rows.count)\r\n\r\n"
+        s += "Einträge gesamt: \(rows.count)\r\n\r\n"
         s += headers.map(csvField).joined(separator: ";") + "\r\n"
         for r in rows { s += r.map(csvField).joined(separator: ";") + "\r\n" }
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)

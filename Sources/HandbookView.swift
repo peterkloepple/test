@@ -1,18 +1,11 @@
 // ===========================================================================
-//  HandbookView.swift - PA AV Toolbox iOS v1.0.1
+//  HandbookView.swift - PA AV Toolbox iOS v2.0.0
 //  Autor: T. Pfeiffer
-//  Zeigt das mitgelieferte Handbuch (PDF im App-Paket) mit PDFKit an:
+//  Zeigt Handbuch und Lizenzvertrag (PDF im App-Paket) mit PDFKit an:
 //  Blaettern, Zoomen, Inhaltsverzeichnis-Links, Teilen/Sichern.
 // ===========================================================================
 import SwiftUI
 import PDFKit
-
-enum Handbook {
-    static let resource = "PA_AV_Toolbox_iOS_Handbuch"
-    static var url: URL? {
-        return Bundle.main.url(forResource: resource, withExtension: "pdf")
-    }
-}
 
 struct PDFKitView: UIViewRepresentable {
     let url: URL
@@ -30,26 +23,25 @@ struct PDFKitView: UIViewRepresentable {
     func updateUIView(_ uiView: PDFView, context: Context) {}
 }
 
-struct HandbookView: View {
+struct PDFScreen: View {
+    let resource: String
+    let title: String
+
+    private var url: URL? { Bundle.main.url(forResource: resource, withExtension: "pdf") }
+
     var body: some View {
         Group {
-            if let u = Handbook.url {
-                PDFKitView(url: u)
-                    .ignoresSafeArea(edges: .bottom)
+            if let u = url {
+                PDFKitView(url: u).ignoresSafeArea(edges: .bottom)
             } else {
-                VStack(spacing: 8) {
-                    Image(systemName: "book.closed").font(.largeTitle).foregroundColor(.secondary)
-                    Text("Handbuch nicht im App-Paket gefunden").foregroundColor(.secondary)
-                }
+                Text("\(title) fehlt im App-Paket").foregroundColor(.secondary)
             }
         }
-        .navigationTitle("Handbuch")
+        .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
-                if let u = Handbook.url {
-                    ShareLink(item: u) { Image(systemName: "square.and.arrow.up") }
-                }
+                if let u = url { ShareLink(item: u) { Image(systemName: "square.and.arrow.up") } }
             }
         }
     }

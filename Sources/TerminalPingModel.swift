@@ -1,5 +1,5 @@
 // ===========================================================================
-//  TerminalPingModel.swift - PA AV Toolbox iOS v1.0.1
+//  TerminalPingModel.swift - PA AV Toolbox iOS v2.0.0
 //  Autor: T. Pfeiffer
 //  Terminal: TCP / UDP mit Telnet-Aushandlung (IAC -> WONT/DONT), Vorlagen.
 //  Ping: ICMP-Dauerping mit Statistik.
@@ -26,7 +26,7 @@ let PRESETS: [Preset] = [
     Preset(group: "Extron SIS", desc: "Firmware abfragen", cmd: "Q", port: "23", proto: "TCP", term: "keiner", hex: false),
     Preset(group: "Extron SIS", desc: "Info / Modell", cmd: "I", port: "23", proto: "TCP", term: "keiner", hex: false),
     Preset(group: "Extron SIS", desc: "Teilenummer", cmd: "N", port: "23", proto: "TCP", term: "keiner", hex: false),
-    Preset(group: "Extron SIS", desc: "Geraetename", cmd: "\\x1bCN\\r", port: "23", proto: "TCP", term: "keiner", hex: false),
+    Preset(group: "Extron SIS", desc: "Gerätename", cmd: "\\x1bCN\\r", port: "23", proto: "TCP", term: "keiner", hex: false),
     Preset(group: "Extron SIS", desc: "Verbose Mode 3", cmd: "\\x1b3CV\\r", port: "23", proto: "TCP", term: "keiner", hex: false),
     Preset(group: "Extron SIS", desc: "IP-Adresse", cmd: "\\x1bCI\\r", port: "23", proto: "TCP", term: "keiner", hex: false),
     Preset(group: "Q-SYS QRC", desc: "NoOp (Verbindungstest)", cmd: "{\"jsonrpc\":\"2.0\",\"method\":\"NoOp\",\"params\":{}}", port: "1710", proto: "TCP", term: "NUL", hex: false),
@@ -121,7 +121,7 @@ final class TermModel: ObservableObject {
         state = "Verbinde ..."
         ioQ.async {
             guard let addrIP = Net.resolveIPv4(host) else {
-                self.setState(false, "Adresse nicht aufloesbar: \(host)"); return
+                self.setState(false, "Adresse nicht auflösbar: \(host)"); return
             }
             if pr == "UDP" {
                 let s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)
@@ -132,7 +132,7 @@ final class TermModel: ObservableObject {
             } else {
                 let (s, r) = Net.connectFD(addrIP, p, timeout: 4.0)
                 if s < 0 {
-                    self.setState(false, r == .refused ? "Verbindung abgelehnt (Port zu)" : "Verbindung fehlgeschlagen (Zeitueberschreitung)")
+                    self.setState(false, r == .refused ? "Verbindung abgelehnt (Port zu)" : "Verbindung fehlgeschlagen (Zeitüberschreitung)")
                     return
                 }
                 self.lock.lock(); self.fd = s; self.alive = true; self.lock.unlock()
@@ -212,7 +212,7 @@ final class TermModel: ObservableObject {
         var payload: Data
         if hexSend {
             guard let h = Txt.parseHex(text) else {
-                add(.info, "--- Ungueltige Hex-Eingabe (Beispiel: 81 01 04 00 02 FF) ---"); return
+                add(.info, "--- Ungültige Hex-Eingabe (Beispiel: 81 01 04 00 02 FF) ---"); return
             }
             payload = h
         } else {
@@ -250,6 +250,11 @@ final class TermModel: ObservableObject {
     }
 
     func clear() { lines = [] }
+
+    func exportData() -> ExportData {
+        return ExportData(name: "Terminal", title: "Terminal \(proto) \(ip):\(port) - T. Pfeiffer",
+                          heads: ["Verlauf"], widths: [1], rows: lines.map { [$0.text] })
+    }
 }
 
 // ===========================================================================
@@ -265,10 +270,15 @@ final class PingModel: ObservableObject {
     @Published var avgMs: Double = 0
     @Published var maxMs: Double = 0
 
-    private let stop = StopFlag()
+    private var stop = StopFlag()
 
     init() {
         target = UserDefaults.standard.string(forKey: "ping_ip") ?? "192.168.1.1"
+    }
+
+    func exportData() -> ExportData {
+        return ExportData(name: "Ping", title: "Ping \(target) - gesendet \(sent), Verlust \(lossText) % - T. Pfeiffer",
+                          heads: ["Verlauf"], widths: [1], rows: lines.map { [$0.text] })
     }
 
     var lossText: String {
@@ -281,29 +291,46 @@ final class PingModel: ObservableObject {
 
     func start() {
         if running { return }
+        LocalNet.shared.trigger()            // Freigabe "Lokales Netzwerk" sicherstellen
         let t = target.trimmingCharacters(in: .whitespaces)
         if t.isEmpty { return }
         lines = []; sent = 0; recv = 0; minMs = 0; avgMs = 0; maxMs = 0
-        stop.reset()
+        let flag = StopFlag()        // eigenes Flag je Lauf
+        stop = flag
         running = true
-        let th = Thread { self.loop(t) }
+        Awake.set("ping", true)
+        let th = Thread { self.loop(t, flag) }
         th.start()
     }
 
     func stopPing() { stop.set() }
 
-    private func loop(_ host: String) {
+    /// anderes Ziel: laufenden Ping beenden und neu starten
+    func restart(_ ip: String) {
+        stop.set()
+        running = false
+        target = ip
+        start()
+    }
+
+    private func ended(_ flag: StopFlag) {
+        if flag !== stop { return }        // schon ein neuer Lauf aktiv
+        running = false
+        Awake.set("ping", false)
+    }
+
+    private func loop(_ host: String, _ stop: StopFlag) {
         guard let ip = Net.resolveIPv4(host) else {
             DispatchQueue.main.async {
-                self.lines.append(TermLine(kind: .info, text: "Adresse nicht aufloesbar: \(host)"))
-                self.running = false
+                self.lines.append(TermLine(kind: .info, text: "Adresse nicht auflösbar: \(host)"))
+                self.ended(stop)
             }
             return
         }
         guard let pinger = Pinger(ip: ip) else {
             DispatchQueue.main.async {
-                self.lines.append(TermLine(kind: .info, text: "ICMP-Socket nicht verfuegbar"))
-                self.running = false
+                self.lines.append(TermLine(kind: .info, text: "ICMP-Socket nicht verfügbar"))
+                self.ended(stop)
             }
             return
         }
@@ -319,12 +346,13 @@ final class PingModel: ObservableObject {
                 times.append(ms)
                 line = TermLine(kind: .rx, text: "\(Txt.now())  Antwort von \(ip)  " + String(format: "%.1f ms", ms))
             } else {
-                line = TermLine(kind: .info, text: "\(Txt.now())  Zeitueberschreitung \(ip)")
+                line = TermLine(kind: .info, text: "\(Txt.now())  Zeitüberschreitung \(ip)")
             }
             let sc = s, rc = r
             let mn = times.min() ?? 0, mx = times.max() ?? 0
             let av = times.isEmpty ? 0 : times.reduce(0, +) / Double(times.count)
             DispatchQueue.main.async {
+                if stop.isSet { return }
                 self.lines.append(line)
                 if self.lines.count > 1000 { self.lines.removeFirst(200) }
                 self.sent = sc; self.recv = rc
@@ -333,6 +361,6 @@ final class PingModel: ObservableObject {
             let wait = 1.0 - Date().timeIntervalSince(t0)
             if wait > 0 { Thread.sleep(forTimeInterval: wait) }
         }
-        DispatchQueue.main.async { self.running = false }
+        DispatchQueue.main.async { self.ended(stop) }
     }
 }

@@ -1,12 +1,10 @@
 # ===========================================================================
-#  build-ios.yml - PA AV Toolbox iOS v1.0.1
+#  build-ios.yml - PA AV Toolbox iOS v2.0.0
 #  Autor: T. Pfeiffer
 #  Baut auf einem Cloud-Mac von GitHub eine UNSIGNIERTE .ipa.
 #  Signieren + Installieren danach mit Sideloadly (Windows) und Apple-ID.
 #  Start: automatisch bei jedem Upload/Push oder manuell unter
 #         Actions > iOS-App bauen > Run workflow
-#  Download: direkt als .ipa unter Releases (toolbox-ios-v...) oder als
-#            ZIP unter Actions > Lauf > Artifacts
 # ===========================================================================
 name: iOS-App bauen
 
@@ -19,23 +17,32 @@ on:
     branches: [ios-app]
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   build:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel, macos-26]
+        os: [macos-15-intel, macos-15, macos-26]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
       - name: Quellcode holen
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4
 
       - name: Xcode-Version anzeigen
         run: xcodebuild -version
+
+      # Produkt-Key nur aus dem GitHub-Secret, nie aus dem Quellcode
+      - name: Produkt-Key einsetzen (nur wenn das Secret angelegt ist)
+        env:
+          LIC: ${{ secrets.PA_AVTOOLBOX_KEY }}
+        run: |
+          if [ ${#LIC} -eq 64 ]; then
+            printf 'let LIC_KEY = "%s"\n' "$LIC" > Sources/LicKey.swift
+            echo "Produkt-Key eingesetzt"
+          else
+            echo "Kein Secret - es gelten nur die in Lizenz.swift freigegebenen Schluessel"
+          fi
 
       - name: XcodeGen installieren und Projekt erzeugen
         run: |
@@ -67,26 +74,12 @@ jobs:
         run: |
           mkdir -p Payload
           cp -R build/Release-iphoneos/PAAVToolbox.app Payload/
-          zip -qry PA_AV_Toolbox_iOS_v1.0.1.ipa Payload
-          ls -la PA_AV_Toolbox_iOS_v1.0.1.ipa
+          zip -qry PA_AV_Toolbox_iOS_v2.0.0.ipa Payload
+          ls -la PA_AV_Toolbox_iOS_v2.0.0.ipa
 
       - name: IPA bereitstellen
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v4
         with:
-          name: PA_AV_Toolbox_iOS_v1.0.1_${{ matrix.os }}
-          path: PA_AV_Toolbox_iOS_v1.0.1.ipa
+          name: PA_AV_Toolbox_iOS_v2.0.0_${{ matrix.os }}
+          path: PA_AV_Toolbox_iOS_v2.0.0.ipa
           retention-days: 30
-
-      - name: Als direkten Download veroeffentlichen (Releases)
-        continue-on-error: true
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: toolbox-ios-v1.0.1
-          name: PA AV Toolbox iOS v1.0.1
-          target_commitish: ${{ github.sha }}
-          make_latest: false
-          files: PA_AV_Toolbox_iOS_v1.0.1.ipa
-          body: |
-            PA AV Toolbox fuer iPhone v1.0.1 - Autor: T. Pfeiffer
-            Unsignierte .ipa: herunterladen und mit Sideloadly installieren.
-            Neu: Handbuch in der App (Info > Handbuch oeffnen).
