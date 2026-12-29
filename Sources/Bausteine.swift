@@ -1,5 +1,5 @@
 // ===========================================================================
-//  Bausteine.swift - PA AV Toolbox iOS v2.0.0
+//  Bausteine.swift - PA AV Toolbox iOS v2.1.0
 //  Autor: T. Pfeiffer
 //  Gemeinsame Teile: Geraeteliste, Geraete-Fenster, Hinweise, Vergleich
 // ===========================================================================
@@ -15,7 +15,7 @@ struct IPField: View {
     @Binding var text: String
     var body: some View {
         TextField(hint, text: $text)
-            .textFieldStyle(.roundedBorder)
+            .textFieldStyle(PxField())
             .keyboardType(.numbersAndPunctuation)
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)
@@ -32,12 +32,12 @@ struct StartStop: View {
             Button(role: .destructive) { stop() } label: {
                 Label("Stop", systemImage: "stop.fill").frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(PxButton())
         } else {
             Button { hideKeyboard(); start() } label: {
                 Label(title, systemImage: "play.fill").frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(PxButton(main: true))
         }
     }
 }
@@ -49,18 +49,18 @@ struct NetHint: View {
         if net.state == .denied {
             Card {
                 Label("iOS sperrt das lokale Netzwerk", systemImage: "exclamationmark.triangle.fill")
-                    .foregroundColor(.warnOrange).font(.subheadline.bold())
+                    .foregroundColor(.warnOrange).font(.pa(.subheadline, bold: true))
                 Text("Ohne die Freigabe findet keine Suche etwas. Einstellungen öffnen und \"Lokales Netzwerk\" einschalten.")
-                    .font(.footnote)
+                    .font(.pa(.footnote))
                 Button("Einstellungen öffnen") {
                     if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(PxButton())
             }
         } else if net.state == .noWifi {
             Card {
-                Label("Kein WLAN", systemImage: "wifi.slash").foregroundColor(.warnOrange).font(.subheadline.bold())
-                Text("Das iPhone muss im WLAN der Geräte sein. Über Mobilfunk gibt es nichts zu finden.").font(.footnote)
+                Label("Kein WLAN", systemImage: "wifi.slash").foregroundColor(.warnOrange).font(.pa(.subheadline, bold: true))
+                Text("Das iPhone muss im WLAN der Geräte sein. Über Mobilfunk gibt es nichts zu finden.").font(.pa(.footnote))
             }
         }
     }
@@ -128,9 +128,9 @@ struct DeviceList: View {
         let shown = rows
         Card {
             HStack {
-                Text("Geräte").font(.headline)
+                Text("Geräte").font(.pa(.headline))
                 Text(shown.count == all.count ? "\(all.count)" : "\(shown.count) von \(all.count)")
-                    .font(.subheadline).foregroundColor(.secondary)
+                    .font(.pa(.subheadline)).foregroundColor(.paDim)
                 Spacer()
                 Menu {
                     Picker("Sortieren nach", selection: $sort) {
@@ -144,26 +144,26 @@ struct DeviceList: View {
                     selecting.toggle()
                     sel = []
                 }
-                .font(.subheadline)
+                .font(.pa(.subheadline))
                 .padding(.leading, 10)
                 .disabled(all.isEmpty)
             }
             if !all.isEmpty {
                 TextField("Filter: Name, Marke, Port, IP ...", text: $query)
-                    .textFieldStyle(.roundedBorder)
+                    .textFieldStyle(PxField())
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
             }
             if let b = base {
                 HStack {
-                    Text("Vergleich mit: \(b.title)").font(.caption).foregroundColor(.warnOrange)
+                    Text("Vergleich mit: \(b.title)").font(.pa(.caption)).foregroundColor(.warnOrange)
                     Spacer()
-                    Button("Beenden") { base = nil }.font(.caption)
+                    Button("Beenden") { base = nil }.font(.pa(.caption))
                 }
             }
             if selecting { selectionBar(shown) }
             if all.isEmpty {
-                Text(empty).font(.footnote).foregroundColor(.secondary)
+                Text(empty).font(.pa(.footnote)).foregroundColor(.paDim)
             }
             LazyVStack(spacing: 0) {
                 ForEach(shown) { d in
@@ -203,8 +203,8 @@ struct DeviceList: View {
             }
             .disabled(sel.isEmpty || running)
         }
-        .font(.footnote)
-        .buttonStyle(.bordered)
+        .font(.pa(.footnote))
+        .buttonStyle(PxButton())
     }
 }
 
@@ -226,21 +226,21 @@ struct DeviceRow: View {
         HStack(alignment: .top, spacing: 10) {
             if selecting {
                 Image(systemName: on ? "checkmark.circle.fill" : "circle")
-                    .foregroundColor(on ? .accentBlue : .secondary)
+                    .foregroundColor(on ? .accentBlue : .paDim)
             }
             VStack(alignment: .leading, spacing: 3) {
                 HStack {
-                    Text(d.ip).font(.system(.body, design: .monospaced)).bold()
-                    if d.confirmed { Image(systemName: "checkmark.seal.fill").font(.caption).foregroundColor(.okGreen) }
-                    if !d.mark.isEmpty { Text(d.mark).font(.caption.bold()).foregroundColor(markColor) }
+                    Text(d.ip).font(.paMono(.body)).bold()
+                    if d.confirmed { Image(systemName: "checkmark.seal.fill").font(.pa(.caption)).foregroundColor(.okGreen) }
+                    if !d.mark.isEmpty { Text(d.mark).font(.pa(.caption, bold: true)).foregroundColor(markColor) }
                     Spacer()
-                    Text(d.msText).font(.caption2).foregroundColor(.secondary)
+                    Text(d.msText).font(.pa(.caption2)).foregroundColor(.paDim)
                 }
-                if !label.isEmpty { Text(label).font(.subheadline.bold()) }
-                if !d.name.isEmpty { Text(d.name).font(.subheadline) }
-                if !d.subtitle.isEmpty { Text(d.subtitle).font(.caption) }
+                if !label.isEmpty { Text(label).font(.pa(.subheadline, bold: true)) }
+                if !d.name.isEmpty { Text(d.name).font(.pa(.subheadline)) }
+                if !d.subtitle.isEmpty { Text(d.subtitle).font(.pa(.caption)) }
                 if !d.portsText.isEmpty {
-                    Text(d.portsText).font(.caption).foregroundColor(.portText)
+                    Text(d.portsText).font(.pa(.caption)).foregroundColor(.portText)
                         .multilineTextAlignment(.leading).lineLimit(4)
                 }
             }
@@ -284,7 +284,7 @@ struct DeviceSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { Group {
                 Section("Eigene Bezeichnung") {
                     TextField("z.B. Core Saal A", text: $label)
                         .onSubmit { Labels.shared.set(device.ip, label) }
@@ -316,9 +316,9 @@ struct DeviceSheet: View {
                         ForEach(device.ports, id: \.self) { p in
                             Button { leave { app.toTerminal(ip: device.ip, port: p) } } label: {
                                 HStack {
-                                    Text(String(p)).font(.system(.body, design: .monospaced))
+                                    Text(String(p)).font(.paMono(.body))
                                     Spacer()
-                                    Text(serviceName(p)).foregroundColor(.secondary)
+                                    Text(serviceName(p)).foregroundColor(.paDim)
                                 }
                             }
                         }
@@ -326,10 +326,10 @@ struct DeviceSheet: View {
                 }
                 if !device.info.isEmpty {
                     Section("Hinweise") {
-                        ForEach(device.info, id: \.self) { Text($0).font(.footnote).textSelection(.enabled) }
+                        ForEach(device.info, id: \.self) { Text($0).font(.pa(.footnote)).textSelection(.enabled) }
                     }
                 }
-            }
+            }.listRowBackground(Color.paPanel) }.paList()
             .navigationTitle(device.title.isEmpty ? device.ip : device.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -356,7 +356,7 @@ struct DeviceSheet: View {
     private func row(_ t: String, _ v: String) -> some View {
         if !v.isEmpty {
             HStack(alignment: .top) {
-                Text(t).foregroundColor(.secondary)
+                Text(t).foregroundColor(.paDim)
                 Spacer()
                 Text(v).multilineTextAlignment(.trailing).textSelection(.enabled)
             }
@@ -379,7 +379,7 @@ struct CompareSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { Group {
                 Section {
                     TextField("Bezeichnung", text: $name)
                     Button("Aktuelles Ergebnis speichern (\(devices.count) Geräte)") {
@@ -388,10 +388,10 @@ struct CompareSheet: View {
                         list = Snapshots.list()
                     }
                     .disabled(devices.isEmpty || running)
-                    if !message.isEmpty { Text(message).font(.footnote).foregroundColor(.secondary) }
+                    if !message.isEmpty { Text(message).font(.pa(.footnote)).foregroundColor(.paDim) }
                 }
                 Section {
-                    if list.isEmpty { Text("Noch nichts gespeichert").foregroundColor(.secondary) }
+                    if list.isEmpty { Text("Noch nichts gespeichert").foregroundColor(.paDim) }
                     ForEach(list) { s in
                         Button {
                             base = s
@@ -399,7 +399,7 @@ struct CompareSheet: View {
                         } label: {
                             VStack(alignment: .leading) {
                                 Text(s.title)
-                                Text("\(stamp(s.date)) - \(s.devices.count) Geräte").font(.caption).foregroundColor(.secondary)
+                                Text("\(stamp(s.date)) - \(s.devices.count) Geräte").font(.pa(.caption)).foregroundColor(.paDim)
                             }
                         }
                         .disabled(devices.isEmpty)
@@ -413,7 +413,7 @@ struct CompareSheet: View {
                 } footer: {
                     Text("Zeigt neue, fehlende und geänderte Geräte. Nach links wischen löscht.")
                 }
-            }
+            }.listRowBackground(Color.paPanel) }.paList()
             .navigationTitle("Vergleich")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -436,13 +436,16 @@ struct CompareSheet: View {
 /// Protokoll, ausblendbar; die Wahl bleibt gespeichert
 struct LogCard: View {
     let lines: [String]
-    let key: String
-    @State private var open = false
+    @AppStorage private var open: Bool
+
+    init(lines: [String], key: String) {
+        self.lines = lines
+        _open = AppStorage(wrappedValue: false, key)
+    }
+
     var body: some View {
         Card {
             DisclosureGroup("Protokoll", isExpanded: $open) { LogBox(lines: lines) }
         }
-        .onAppear { open = UserDefaults.standard.bool(forKey: key) }
-        .onChange(of: open) { v in UserDefaults.standard.set(v, forKey: key) }
     }
 }

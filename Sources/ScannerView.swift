@@ -1,5 +1,5 @@
 // ===========================================================================
-//  ScannerView.swift - PA AV Toolbox iOS v2.0.0
+//  ScannerView.swift - PA AV Toolbox iOS v2.1.0
 //  Autor: T. Pfeiffer
 // ===========================================================================
 import SwiftUI
@@ -27,7 +27,7 @@ struct ScannerView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
             }
-            .background(Color(.systemGroupedBackground))
+            .paScreen()
             .navigationTitle("NetScanner")
             .toolbar {
                 ToolbarItemGroup(placement: .navigationBarTrailing) {
@@ -51,23 +51,23 @@ struct ScannerView: View {
             FieldLabel(text: m.mode == .port ? "Gerät (eine IP oder ein Name)" : "Netz: 192.168.0 | 192.168.0.0/22 | 10.0.0.5-90 | mehrere mit Komma")
             HStack {
                 IPField(hint: m.mode == .port ? "192.168.0.10" : "192.168.0", text: $m.target)
-                Button { m.useOwnNet() } label: { Image(systemName: "location.circle").font(.title3) }
+                Button { m.useOwnNet() } label: { Image(systemName: "location.circle").font(.pa(.title3)) }
                     .accessibilityLabel("Eigenes Netz eintragen")
             }
             if m.mode == .port { portRange }
             if m.mode == .deep { deepOptions }
             StartStop(running: m.running, title: m.mode.title + " starten", start: { m.start() }, stop: { m.stopScan() })
             ProgressView(value: m.progress)
-            Text(m.status).font(.footnote).foregroundColor(.secondary)
+            Text(m.status).font(.pa(.footnote)).foregroundColor(.paDim)
         }
     }
 
     private var portRange: some View {
         HStack {
             FieldLabel(text: "Ports")
-            TextField("1", text: $m.p1).textFieldStyle(.roundedBorder).keyboardType(.numberPad).frame(width: 80)
+            TextField("1", text: $m.p1).textFieldStyle(PxField()).keyboardType(.numberPad).frame(width: 80)
             Text("-")
-            TextField("65535", text: $m.p2).textFieldStyle(.roundedBorder).keyboardType(.numberPad).frame(width: 80)
+            TextField("65535", text: $m.p2).textFieldStyle(PxField()).keyboardType(.numberPad).frame(width: 80)
             Spacer()
         }
     }
@@ -78,14 +78,14 @@ struct ScannerView: View {
                 ForEach(ScanDepth.allCases) { Text($0.rawValue).tag($0) }
             }
             .pickerStyle(.segmented)
-            Toggle("Weitere Subnetze suchen und mitscannen", isOn: $m.subnets).font(.subheadline)
-            Toggle("Auch Adressen ohne Lebenszeichen prüfen", isOn: $m.everyHost).font(.subheadline)
+            Toggle("Weitere Subnetze suchen und mitscannen", isOn: $m.subnets).font(.pa(.subheadline))
+            Toggle("Auch Adressen ohne Lebenszeichen prüfen", isOn: $m.everyHost).font(.pa(.subheadline))
             HStack {
-                Text("SNMP-Community").font(.subheadline)
+                Text("SNMP-Community").font(.pa(.subheadline))
                 Spacer()
                 IPField(hint: "public", text: $m.community).frame(width: 130)
             }
-            Text(depthHint).font(.caption2).foregroundColor(.secondary)
+            Text(depthHint).font(.pa(.caption2)).foregroundColor(.paDim)
         }
         .disabled(m.running)
     }
@@ -101,19 +101,19 @@ struct ScannerView: View {
     private var portCard: some View {
         Card {
             HStack {
-                Text("Offene Ports").font(.headline)
+                Text("Offene Ports").font(.pa(.headline))
                 Spacer()
-                Text("\(m.portRows.count)").foregroundColor(.secondary)
+                Text("\(m.portRows.count)").foregroundColor(.paDim)
             }
-            if m.portRows.isEmpty { Text("Noch kein offener Port gefunden.").font(.footnote).foregroundColor(.secondary) }
+            if m.portRows.isEmpty { Text("Noch kein offener Port gefunden.").font(.pa(.footnote)).foregroundColor(.paDim) }
             LazyVStack(spacing: 0) {
                 ForEach(m.portRows) { r in
                     Button { app.toTerminal(ip: m.lastTarget, port: r.port) } label: {
                         HStack {
-                            Text(String(r.port)).font(.system(.body, design: .monospaced)).bold()
+                            Text(String(r.port)).font(.paMono(.body)).bold()
                             Spacer()
                             Text(r.service).foregroundColor(.portText)
-                            Image(systemName: "terminal").foregroundColor(.secondary)
+                            Image(systemName: "terminal").foregroundColor(.paDim)
                         }
                         .padding(.vertical, 6)
                         .contentShape(Rectangle())

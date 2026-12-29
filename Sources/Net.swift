@@ -1,5 +1,5 @@
 // ===========================================================================
-//  Net.swift - PA AV Toolbox iOS v2.0.0
+//  Net.swift - PA AV Toolbox iOS v2.1.0
 //  Autor: T. Pfeiffer
 //  Low-Level-Netzwerk: TCP-Probe, TCP-Austausch, Reverse-DNS,
 //  eigene IP, Adressbereiche, Text-Helfer. Alles blockierend -> nur aus

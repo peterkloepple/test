@@ -1,5 +1,5 @@
 // ===========================================================================
-//  NetScan.swift - PA AV Toolbox iOS v2.0.0
+//  NetScan.swift - PA AV Toolbox iOS v2.1.0
 //  Autor: T. Pfeiffer
 //  Such-Grundlagen: viele TCP-Verbindungen gleichzeitig (ein Thread, poll),
 //  Ping-Rundgang, UDP-Abfragen, Wegverfolgung, Netz-Rechnung.

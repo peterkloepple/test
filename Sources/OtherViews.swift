@@ -1,5 +1,5 @@
 // ===========================================================================
-//  OtherViews.swift - PA AV Toolbox iOS v2.0.0
+//  OtherViews.swift - PA AV Toolbox iOS v2.1.0
 //  Autor: T. Pfeiffer
 //  Discovery, Monitor, Terminal, Ping, Netz-Tools, Mehr, Lizenz, Info
 // ===========================================================================
@@ -30,12 +30,12 @@ struct DiscoveryView: View {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 8)], spacing: 8) {
                             ForEach(DISC_CLASSES.map { $0.name }, id: \.self) { c in chip(c) }
                         }
-                        Stepper("Gleichzeitig: \(m.parallel)", value: $m.parallel, in: 50...600, step: 50).font(.subheadline)
-                        Toggle("Weitere Subnetze suchen", isOn: $m.subnets).font(.subheadline)
-                        Toggle("Nur bestätigte Geräte zeigen", isOn: $m.onlyConfirmed).font(.subheadline)
+                        Stepper("Gleichzeitig: \(m.parallel)", value: $m.parallel, in: 50...600, step: 50).font(.pa(.subheadline))
+                        Toggle("Weitere Subnetze suchen", isOn: $m.subnets).font(.pa(.subheadline))
+                        Toggle("Nur bestätigte Geräte zeigen", isOn: $m.onlyConfirmed).font(.pa(.subheadline))
                         StartStop(running: m.running, title: "Suchen", start: { m.start() }, stop: { m.stopScan() })
                         ProgressView(value: m.progress)
-                        Text(m.status).font(.footnote).foregroundColor(.secondary)
+                        Text(m.status).font(.pa(.footnote)).foregroundColor(.paDim)
                     }
                     DeviceList(all: m.visibleRows, running: m.running,
                                empty: "Noch keine Geräte. Bereich prüfen und suchen.",
@@ -45,7 +45,7 @@ struct DiscoveryView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
             }
-            .background(Color(.systemGroupedBackground))
+            .paScreen()
             .navigationTitle("Discovery")
             .toolbar {
                 ToolbarItemGroup(placement: .navigationBarTrailing) {
@@ -63,11 +63,11 @@ struct DiscoveryView: View {
         return Button {
             if on { m.classes.remove(c) } else { m.classes.insert(c) }
         } label: {
-            Text(c).font(.footnote.bold())
+            Text(c).font(.pa(.footnote, bold: true))
                 .frame(maxWidth: .infinity).padding(.vertical, 7)
-                .background(on ? Color.house : Color(.tertiarySystemFill))
-                .foregroundColor(on ? Color.white : Color.primary)
-                .clipShape(Capsule())
+                .background(on ? Color.accentBlue : Color.paField)
+                .foregroundColor(on ? Color.paOn : Color.paText)
+                .clipShape(PixelRect(step: 2))
         }
         .buttonStyle(.plain)
     }
@@ -92,30 +92,30 @@ struct MonitorView: View {
                         FieldLabel(text: "Adresse, Bereich oder Name")
                         IPField(hint: "192.168.0.20 | 192.168.0.20-30 | core-saal", text: $address)
                         HStack {
-                            TextField("Bezeichnung", text: $name).textFieldStyle(.roundedBorder)
+                            TextField("Bezeichnung", text: $name).textFieldStyle(PxField())
                             Button("Hinzufügen") {
                                 hideKeyboard()
                                 m.add(address, name: name)
                                 address = ""
                                 name = ""
                             }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(PxButton())
                             .disabled(address.isEmpty)
                         }
-                        Stepper("Alle \(m.interval) Sekunden", value: $m.interval, in: 1...60).font(.subheadline)
-                        Toggle("Ton bei Ausfall", isOn: $m.sound).font(.subheadline)
+                        Stepper("Alle \(m.interval) Sekunden", value: $m.interval, in: 1...60).font(.pa(.subheadline))
+                        Toggle("Ton bei Ausfall", isOn: $m.sound).font(.pa(.subheadline))
                         StartStop(running: m.running, title: "Überwachen", start: { m.start() }, stop: { m.halt() })
                             .disabled(m.targets.isEmpty && !m.running)
                         Text("Läuft, solange die App offen ist. Der Bildschirm bleibt dabei an.")
-                            .font(.caption2).foregroundColor(.secondary)
+                            .font(.pa(.caption2)).foregroundColor(.paDim)
                     }
                     Card {
                         HStack {
-                            Text("Ziele").font(.headline)
-                            Text("\(m.targets.count)").foregroundColor(.secondary)
+                            Text("Ziele").font(.pa(.headline))
+                            Text("\(m.targets.count)").foregroundColor(.paDim)
                             Spacer()
                             Button(selecting ? "Fertig" : "Wählen") { selecting.toggle(); sel = [] }
-                                .font(.subheadline).disabled(m.targets.isEmpty)
+                                .font(.pa(.subheadline)).disabled(m.targets.isEmpty)
                         }
                         if selecting {
                             HStack {
@@ -124,11 +124,11 @@ struct MonitorView: View {
                                 Spacer()
                                 Button("Löschen", role: .destructive) { m.remove(sel); sel = [] }.disabled(sel.isEmpty)
                             }
-                            .font(.footnote).buttonStyle(.bordered)
+                            .font(.pa(.footnote)).buttonStyle(PxButton())
                         }
                         if m.targets.isEmpty {
                             Text("Noch keine Ziele. Hier eintragen oder in NetScanner und Discovery auswählen.")
-                                .font(.footnote).foregroundColor(.secondary)
+                                .font(.pa(.footnote)).foregroundColor(.paDim)
                         }
                         ForEach(m.targets) { t in
                             targetRow(t)
@@ -140,7 +140,7 @@ struct MonitorView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
             }
-            .background(Color(.systemGroupedBackground))
+            .paScreen()
             .navigationTitle("Monitor")
             .toolbar {
                 ToolbarItemGroup(placement: .navigationBarTrailing) {
@@ -161,15 +161,15 @@ struct MonitorView: View {
             }
             Circle().fill(t.up == nil ? Color.gray : (t.up == true ? Color.okGreen : Color.errRed)).frame(width: 14, height: 14)
             VStack(alignment: .leading, spacing: 2) {
-                Text(t.name.isEmpty ? t.address : t.name).font(.subheadline.bold())
-                if !t.name.isEmpty { Text(t.address).font(.system(.caption, design: .monospaced)) }
-                if t.fails > 0 { Text("Ausfälle: \(t.fails), zuletzt \(t.lastFail)").font(.caption2).foregroundColor(.warnOrange) }
+                Text(t.name.isEmpty ? t.address : t.name).font(.pa(.subheadline, bold: true))
+                if !t.name.isEmpty { Text(t.address).font(.paMono(.caption)) }
+                if t.fails > 0 { Text("Ausfälle: \(t.fails), zuletzt \(t.lastFail)").font(.pa(.caption2)).foregroundColor(.warnOrange) }
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 Text(t.up == false ? "AUSFALL" : (t.up == nil ? "-" : String(format: "%.0f ms", t.ms)))
-                    .font(.footnote.bold()).foregroundColor(t.up == false ? .errRed : .primary)
-                Text("Verlust \(t.lossText)").font(.caption2).foregroundColor(.secondary)
+                    .font(.pa(.footnote, bold: true)).foregroundColor(t.up == false ? .errRed : .paText)
+                Text("Verlust \(t.lossText)").font(.pa(.caption2)).foregroundColor(.paDim)
             }
         }
         .padding(.vertical, 4)
@@ -201,12 +201,12 @@ struct TerminalView: View {
                 // Verbindung
                 HStack(spacing: 6) {
                     TextField("IP / Host", text: $t.ip)
-                        .textFieldStyle(.roundedBorder)
+                        .textFieldStyle(PxField())
                         .keyboardType(.numbersAndPunctuation)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
                     TextField("Port", text: $t.port)
-                        .textFieldStyle(.roundedBorder)
+                        .textFieldStyle(PxField())
                         .keyboardType(.numberPad)
                         .frame(width: 70)
                     Picker("", selection: $t.proto) {
@@ -218,12 +218,11 @@ struct TerminalView: View {
                     .disabled(t.connected)
                 }
                 HStack {
-                    Circle().fill(t.connected ? Color.okGreen : Color.gray).frame(width: 12, height: 12)
-                    Text(t.state).font(.caption).lineLimit(1)
+                    Circle().fill(t.connected ? Color.okGreen : Color.paDim).frame(width: 12, height: 12)
+                    Text(t.state).font(.pa(.caption)).lineLimit(1)
                     Spacer()
                     Button(t.connected ? "Trennen" : "Verbinden") { hideKeyboard(); t.toggle() }
-                        .buttonStyle(.borderedProminent)
-                        .tint(t.connected ? Color.errRed : Color.accentBlue)
+                        .buttonStyle(PxButton(main: true))
                 }
 
                 // Ausgabe
@@ -232,7 +231,7 @@ struct TerminalView: View {
                         LazyVStack(alignment: .leading, spacing: 2) {
                             ForEach(t.lines) { l in
                                 Text(l.text)
-                                    .font(.system(size: 12, design: .monospaced))
+                                    .font(.paMono(.footnote))
                                     .foregroundColor(color(l.kind))
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .textSelection(.enabled)
@@ -242,7 +241,7 @@ struct TerminalView: View {
                         .padding(8)
                     }
                     .background(Color.consoleBg)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .clipShape(PixelRect(step: 3))
                     .onChange(of: t.lines.count) { _ in
                         if let last = t.lines.last { proxy.scrollTo(last.id, anchor: .bottom) }
                     }
@@ -255,25 +254,25 @@ struct TerminalView: View {
                             Button(n) { t.term = n }
                         }
                     } label: {
-                        Label("Ende: \(t.term)", systemImage: "return").font(.caption)
+                        Label("Ende: \(t.term)", systemImage: "return").font(.pa(.caption))
                     }
                     Spacer()
-                    Toggle("Hex senden", isOn: $t.hexSend).font(.caption).fixedSize()
-                    Toggle("Hex anz.", isOn: $t.hexShow).font(.caption).fixedSize()
+                    Toggle("Hex senden", isOn: $t.hexSend).font(.pa(.caption)).fixedSize()
+                    Toggle("Hex anz.", isOn: $t.hexShow).font(.pa(.caption)).fixedSize()
                 }
 
                 // Eingabe
                 HStack {
                     TextField(t.hexSend ? "81 01 04 00 02 FF" : "Befehl  (\\r \\n \\x1b erlaubt)", text: $t.input)
-                        .textFieldStyle(.roundedBorder)
-                        .font(.system(.body, design: .monospaced))
+                        .textFieldStyle(PxField())
+                        .font(.paMono(.body))
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
                         .focused($inputFocus)
                         .submitLabel(.send)
                         .onSubmit { t.send() }
                     Button { t.send() } label: { Image(systemName: "paperplane.fill") }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(PxButton(main: true))
                 }
             }
             .padding(.horizontal, 16)
@@ -306,9 +305,9 @@ struct TerminalView: View {
 
     private func color(_ k: LineKind) -> Color {
         switch k {
-        case .tx: return Color(hex: 0x6CB4FF)
-        case .rx: return Color(hex: 0x9BE09B)
-        case .info: return Color(hex: 0xF5D36B)
+        case .tx: return Color(hex: Theme.cur.tx)
+        case .rx: return Color(hex: Theme.cur.rx)
+        case .info: return Color(hex: Theme.cur.inf)
         }
     }
 }
@@ -324,14 +323,14 @@ struct PingView: View {
             VStack(spacing: 10) {
                 HStack {
                     TextField("IP / Hostname", text: $p.target)
-                        .textFieldStyle(.roundedBorder)
+                        .textFieldStyle(PxField())
                         .keyboardType(.numbersAndPunctuation)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
                     if p.running {
-                        Button("Stop") { p.stopPing() }.buttonStyle(.bordered).tint(.errRed)
+                        Button("Stop") { p.stopPing() }.buttonStyle(PxButton()).tint(.errRed)
                     } else {
-                        Button("Start") { hideKeyboard(); p.start() }.buttonStyle(.borderedProminent)
+                        Button("Start") { hideKeyboard(); p.start() }.buttonStyle(PxButton(main: true))
                     }
                 }
                 HStack(spacing: 8) {
@@ -341,15 +340,15 @@ struct PingView: View {
                 }
                 Card {
                     FieldLabel(text: "min / avg / max")
-                    Text(p.rttText + " ms").font(.system(.title3, design: .monospaced)).bold()
+                    Text(p.rttText + " ms").font(.paMono(.title3)).bold()
                 }
                 ScrollViewReader { proxy in
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 2) {
                             ForEach(p.lines) { l in
                                 Text(l.text)
-                                    .font(.system(size: 12, design: .monospaced))
-                                    .foregroundColor(l.kind == .rx ? Color(hex: 0x9BE09B) : Color(hex: 0xFF8A8A))
+                                    .font(.paMono(.footnote))
+                                    .foregroundColor(l.kind == .rx ? Color(hex: Theme.cur.rx) : Color(hex: 0xFF8A8A))
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .id(l.id)
                             }
@@ -357,7 +356,7 @@ struct PingView: View {
                         .padding(8)
                     }
                     .background(Color.consoleBg)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .clipShape(PixelRect(step: 3))
                     .onChange(of: p.lines.count) { _ in
                         if let last = p.lines.last { proxy.scrollTo(last.id, anchor: .bottom) }
                     }
@@ -377,13 +376,13 @@ struct PingView: View {
 
     private func stat(_ title: String, _ value: String) -> some View {
         VStack(spacing: 2) {
-            Text(value).font(.system(.title3, design: .rounded)).bold()
-            Text(title).font(.caption2).foregroundColor(.secondary)
+            Text(value).font(.paMono(.title3)).bold()
+            Text(title).font(.pa(.caption2)).foregroundColor(.paDim)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
-        .background(Color(.secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Color.paPanel)
+        .clipShape(PixelRect(step: 3))
     }
 }
 
@@ -398,47 +397,47 @@ struct ToolsView: View {
         ScrollView {
             VStack(spacing: 12) {
                 Card {
-                    Text("IP-Rechner").font(.headline)
+                    Text("IP-Rechner").font(.pa(.headline))
                     IPField(hint: "192.168.10.20/24", text: $m.calc)
                     IPField(hint: "Zweite Adresse - im selben Netz?", text: $m.calc2)
                     action("Rechnen") { m.calculate() }
                 }
                 Card {
-                    Text("Name und Adresse auflösen").font(.headline)
+                    Text("Name und Adresse auflösen").font(.pa(.headline))
                     HStack {
                         IPField(hint: "Name oder IP", text: $m.dns)
                         action("Auflösen") { m.resolve() }
                     }
                 }
                 Card {
-                    Text("Wegverfolgung").font(.headline)
+                    Text("Wegverfolgung").font(.pa(.headline))
                     HStack {
                         IPField(hint: "Ziel", text: $m.trace)
                         action("Start") { m.startTrace() }
                     }
                 }
                 Card {
-                    Text("SNMP auslesen").font(.headline)
+                    Text("SNMP auslesen").font(.pa(.headline))
                     HStack {
                         IPField(hint: "Switch oder Router", text: $m.snmpIP)
                         action("Lesen") { m.readSNMP() }
                     }
                     Text("Name, Anschlüsse und bekannte Geräte. Community-Name: NetScanner > Deep-Scan.")
-                        .font(.caption2).foregroundColor(.secondary)
+                        .font(.pa(.caption2)).foregroundColor(.paDim)
                 }
                 Card {
-                    Text("Wake-on-LAN").font(.headline)
+                    Text("Wake-on-LAN").font(.pa(.headline))
                     IPField(hint: "MAC 00:60:74:12:34:56", text: $m.mac)
                     HStack {
                         IPField(hint: "IP des Geräts", text: $m.macIP)
                         action("Aufwecken") { m.wake() }
                     }
                     Text("iOS lässt den üblichen Rundruf ohne Apple-Sonderrecht nicht zu. Direkt an die IP klappt es nur, solange Router oder Switch das Gerät noch kennen. Sicher geht es mit der Windows-Toolbox.")
-                        .font(.caption2).foregroundColor(.secondary)
+                        .font(.pa(.caption2)).foregroundColor(.paDim)
                 }
                 Card {
                     HStack {
-                        Text("Ausgabe").font(.headline)
+                        Text("Ausgabe").font(.pa(.headline))
                         Spacer()
                         if m.busy { Button("Stop") { m.halt() }.tint(.errRed) }
                         Button("Leeren") { m.clear() }.disabled(m.out.isEmpty)
@@ -449,7 +448,7 @@ struct ToolsView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
         }
-        .background(Color(.systemGroupedBackground))
+        .paScreen()
         .navigationTitle("Netz-Tools")
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
@@ -462,7 +461,7 @@ struct ToolsView: View {
 
     private func action(_ t: String, _ go: @escaping () -> Void) -> some View {
         Button(t) { hideKeyboard(); go() }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(PxButton(main: true))
             .disabled(m.busy)
     }
 }
@@ -475,25 +474,27 @@ struct MoreView: View {
 
     var body: some View {
         NavigationStack(path: $app.morePath) {
-            List {
+            List { Group {
                 Section {
                     NavigationLink(value: MorePage.ping) { Label("Ping", systemImage: "waveform.path.ecg") }
                     NavigationLink(value: MorePage.tools) { Label("Netz-Tools", systemImage: "wrench.and.screwdriver") }
                 }
                 Section {
+                    NavigationLink(value: MorePage.design) { Label("Design", systemImage: "paintpalette") }
                     NavigationLink(value: MorePage.handbook) { Label("Handbuch", systemImage: "book") }
                     NavigationLink(value: MorePage.eula) { Label("Lizenzvertrag", systemImage: "doc.text") }
                     NavigationLink(value: MorePage.info) { Label("Info und Lizenz", systemImage: "info.circle") }
                 }
                 Section {
-                    Text(AppInfo.copyright).font(.footnote).foregroundColor(.secondary)
+                    Text(AppInfo.copyright).font(.pa(.footnote)).foregroundColor(.paDim)
                 }
-            }
+            }.listRowBackground(Color.paPanel) }.paList()
             .navigationTitle("Mehr")
             .navigationDestination(for: MorePage.self) { p in
                 switch p {
                 case .ping: PingView()
                 case .tools: ToolsView()
+                case .design: DesignView()
                 case .handbook: PDFScreen(resource: "PA_AV_Toolbox_iOS_Handbuch", title: "Handbuch")
                 case .eula: PDFScreen(resource: "Lizenzvertrag_T_Pfeiffer", title: "Lizenzvertrag")
                 case .info: InfoView()
@@ -514,16 +515,16 @@ struct LicenseView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { Group {
                 Section {
-                    Text(AppInfo.name).font(.title2.bold())
+                    Text(AppInfo.name).font(.pa(.title2, bold: true))
                     Text("Nutzung nur mit einer von T. Pfeiffer erteilten Lizenz. Unerlaubte Nutzung ist eine Urheberrechtsverletzung und strafbar (§§ 106, 108a UrhG).")
-                        .font(.footnote)
+                        .font(.pa(.footnote))
                 }
                 Section {
                     TextField("Lizenzschlüssel", text: $key, axis: .vertical)
                         .lineLimit(3...6)
-                        .font(.system(.footnote, design: .monospaced))
+                        .font(.paMono(.footnote))
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
                     Button("Aus der Zwischenablage einfügen") {
@@ -537,9 +538,9 @@ struct LicenseView: View {
                 }
                 Section {
                     Button("Lizenzvertrag lesen") { showEula = true }
-                    Text(AppInfo.copyright).font(.footnote).foregroundColor(.secondary)
+                    Text(AppInfo.copyright).font(.pa(.footnote)).foregroundColor(.paDim)
                 }
-            }
+            }.listRowBackground(Color.paPanel) }.paList()
             .navigationTitle("Lizenz")
             .fileImporter(isPresented: $openFile, allowedContentTypes: [.plainText, .text]) { r in
                 guard case .success(let u) = r else { return }
@@ -576,14 +577,14 @@ struct InfoView: View {
     }
 
     var body: some View {
-        List {
+        List { Group {
             Section {
-                Text(AppInfo.name).font(.title2.bold())
-                Text("Version \(AppInfo.version) - passend zur \(AppInfo.basedOn)").font(.footnote).foregroundColor(.secondary)
-                Text(AppInfo.copyright).font(.footnote)
+                Text(AppInfo.name).font(.pa(.title2, bold: true))
+                Text("Version \(AppInfo.version) - passend zur \(AppInfo.basedOn)").font(.pa(.footnote)).foregroundColor(.paDim)
+                Text(AppInfo.copyright).font(.pa(.footnote))
             }
             Section("Lizenz") {
-                Text(license.text).font(.footnote)
+                Text(license.text).font(.pa(.footnote))
                 Button("Schlüssel entfernen", role: .destructive) { license.forget() }
             }
             Section {
@@ -606,8 +607,8 @@ struct InfoView: View {
             } header: {
                 Text("Von iOS nicht erlaubt")
             }
-            .font(.footnote)
-        }
+            .font(.pa(.footnote))
+        }.listRowBackground(Color.paPanel) }.paList()
         .navigationTitle("Info")
         .onAppear { refresh() }
     }
@@ -622,7 +623,7 @@ struct InfoView: View {
         HStack {
             Text(t)
             Spacer()
-            Text(v).font(.system(.footnote, design: .monospaced)).foregroundColor(.secondary)
+            Text(v).font(.paMono(.footnote)).foregroundColor(.paDim)
         }
     }
 }

@@ -1,5 +1,5 @@
 // ===========================================================================
-//  ScannerModel.swift - PA AV Toolbox iOS v2.0.0
+//  ScannerModel.swift - PA AV Toolbox iOS v2.1.0
 //  Autor: T. Pfeiffer
 //  NetScanner: Port-Scan / IP-Scan / Deep-Scan
 //  Deep-Scan: eigenes Netz + gefundene Subnetze, alle Geraete, bis zu allen

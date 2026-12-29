@@ -1,5 +1,5 @@
 // ===========================================================================
-//  Snmp.swift - PA AV Toolbox iOS v2.0.0
+//  Snmp.swift - PA AV Toolbox iOS v2.1.0
 //  Autor: T. Pfeiffer
 //  SNMP v1 / v2c (nur lesen), NetBIOS-Auskunft, weitere Subnetze finden.
 //  Alles UDP an einzelne Adressen - dafuer braucht iOS keine Sonderrechte.

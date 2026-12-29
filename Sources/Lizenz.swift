@@ -1,5 +1,5 @@
 // ===========================================================================
-//  Lizenz.swift - PA AV Toolbox iOS v2.0.0
+//  Lizenz.swift - PA AV Toolbox iOS v2.1.0
 //  Copyright (c) 2026 T. Pfeiffer. Alle Rechte vorbehalten.
 //  Pruefmodul des Pfeiffer-Lizenzsystems, Schluessel Format v1:
 //     Name|Ablauf|PY-AVTOOLBOX|Bindung|Signatur
@@ -24,7 +24,14 @@ final class License: ObservableObject {
     @Published var ok = false
     @Published var text = "Kein Lizenzschlüssel eingetragen"
 
-    init() { check(UserDefaults.standard.string(forKey: "lic_key") ?? "") }
+    init() {
+        #if targetEnvironment(simulator)
+        ok = true                  // nur im Simulator beim Bau (Probebilder), nie auf einem iPhone
+        text = "Simulator"
+        #else
+        check(UserDefaults.standard.string(forKey: "lic_key") ?? "")
+        #endif
+    }
 
     private func result(_ good: Bool, _ msg: String) -> Bool {
         ok = good

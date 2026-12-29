@@ -1,0 +1,38 @@
+# Probebilder: App im Simulator starten und fotografieren (nur Zweig ios-app-test)
+name: iOS-App Probebilder
+on:
+  push:
+    branches: [ios-app-test]
+permissions:
+  contents: write
+jobs:
+  bilder:
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - run: brew install xcodegen && xcodegen generate
+      - name: Bauen (Simulator)
+        run: |
+          set -o pipefail
+          xcodebuild -project PAAVToolbox.xcodeproj -target PAAVToolbox -configuration Release -sdk iphonesimulator -arch x86_64 ONLY_ACTIVE_ARCH=NO SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || true
+          grep -E "error:" build.log | sort -u | head -40 | while IFS= read -r l; do echo "::error::$l"; done
+          test -d build/Release-iphonesimulator/PAAVToolbox.app
+      - name: Fotografieren
+        run: |
+          mkdir -p bilder; A=build/Release-iphonesimulator/PAAVToolbox.app; ID=de.tpfeiffer.avtoolbox
+          D=$(xcrun simctl list devices available | grep -E "iPhone (16|17|15) \(" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/'); echo "Geraet $D"
+          xcrun simctl boot "$D"; xcrun simctl bootstatus "$D" -b; xcrun simctl install "$D" "$A"
+          foto() { n=$1; shift; xcrun simctl terminate "$D" $ID >/dev/null 2>&1 || true; xcrun simctl launch "$D" $ID "$@"; sleep 9; xcrun simctl io "$D" screenshot "bilder/$n.png"; }
+          xcrun simctl launch "$D" $ID; sleep 12
+          foto scanner -shot_tab 0; foto discovery -shot_tab 1; foto monitor -shot_tab 2; foto terminal -shot_tab 3; foto mehr -shot_tab 4
+          foto design -shot_tab 4 -shot_page design; foto tools -shot_tab 4 -shot_page tools; foto info -shot_tab 4 -shot_page info
+          foto klassik -shot_tab 1 -design klassik; foto lila -shot_tab 1 -design lila; foto dunkel -shot_tab 1 -design dunkel
+          xcrun simctl terminate "$D" $ID || true; xcrun simctl launch "$D" $ID; sleep 1.5; xcrun simctl io "$D" screenshot bilder/start.png
+          for f in bilder/*.png; do sips -Z 1400 "$f" >/dev/null; done
+      - name: Ablegen
+        if: always()
+        run: |
+          mkdir -p bilder; tail -c 20000 build.log > bilder/build_ende.txt || true
+          git config user.name "Bau"; git config user.email "bau@localhost"
+          git add -f bilder && git commit -qm "Probebilder" && git push origin HEAD:ios-app-test
