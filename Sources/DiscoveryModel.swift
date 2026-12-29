@@ -1,5 +1,5 @@
 // ===========================================================================
-//  DiscoveryModel.swift - PA AV Toolbox iOS v2.0.0
+//  DiscoveryModel.swift - PA AV Toolbox iOS v2.1.0
 //  Autor: T. Pfeiffer
 //  AV-Discovery: Kennports je Geraeteklasse + Bonjour + Modell-Abfrage
 // ===========================================================================

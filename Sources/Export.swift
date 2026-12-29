@@ -1,5 +1,5 @@
 // ===========================================================================
-//  Export.swift - PA AV Toolbox iOS v2.0.0
+//  Export.swift - PA AV Toolbox iOS v2.1.0
 //  Autor: T. Pfeiffer
 //  Tabellen als CSV (Excel) oder PDF; Kopfzeile auf jeder PDF-Seite
 // ===========================================================================
@@ -112,7 +112,7 @@ struct ExportSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { Group {
                 Section {
                     Picker("Format", selection: $asPDF) {
                         Text("Excel (CSV)").tag(false)
@@ -151,7 +151,7 @@ struct ExportSheet: View {
                         .disabled(keep.isEmpty)
                     }
                 }
-            }
+            }.listRowBackground(Color.paPanel) }.paList()
             .onChange(of: asPDF) { _ in url = nil }
             .navigationTitle("Speichern")
             .navigationBarTitleDisplayMode(.inline)

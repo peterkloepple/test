@@ -1,5 +1,5 @@
 // ===========================================================================
-//  LocalNet.swift - PA AV Toolbox iOS v2.0.0
+//  LocalNet.swift - PA AV Toolbox iOS v2.1.0
 //  Autor: T. Pfeiffer
 //  iOS-Freigabe "Lokales Netzwerk": Abfrage anstossen und Zustand pruefen.
 //  Ohne die Freigabe blockiert iOS jeden Zugriff auf Geraete im WLAN.

@@ -1,5 +1,5 @@
 // ===========================================================================
-//  Suche.swift - PA AV Toolbox iOS v2.0.0
+//  Suche.swift - PA AV Toolbox iOS v2.1.0
 //  Autor: T. Pfeiffer
 //  Gemeinsame Such-Maschine fuer NetScanner und Discovery:
 //  1. Anwesenheit (Ping, TCP, SNMP, NetBIOS)  2. Ports  3. Tiefen-Abfrage

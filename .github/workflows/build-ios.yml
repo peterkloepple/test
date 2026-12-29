@@ -1,5 +1,5 @@
 # ===========================================================================
-#  build-ios.yml - PA AV Toolbox iOS v2.0.0
+#  build-ios.yml - PA AV Toolbox iOS v2.1.0
 #  Autor: T. Pfeiffer
 #  Baut auf einem Cloud-Mac von GitHub eine UNSIGNIERTE .ipa.
 #  Signieren + Installieren danach mit Sideloadly (Windows) und Apple-ID.
@@ -81,22 +81,22 @@ jobs:
         run: |
           mkdir -p Payload
           cp -R build/Release-iphoneos/PAAVToolbox.app Payload/
-          zip -qry PA_AV_Toolbox_iOS_v2.0.0.ipa Payload
-          ls -la PA_AV_Toolbox_iOS_v2.0.0.ipa
+          zip -qry PA_AV_Toolbox_iOS_v2.1.0.ipa Payload
+          ls -la PA_AV_Toolbox_iOS_v2.1.0.ipa
 
       - name: IPA bereitstellen
         uses: actions/upload-artifact@v5
         with:
-          name: PA_AV_Toolbox_iOS_v2.0.0
-          path: PA_AV_Toolbox_iOS_v2.0.0.ipa
+          name: PA_AV_Toolbox_iOS_v2.1.0
+          path: PA_AV_Toolbox_iOS_v2.1.0.ipa
           retention-days: 30
 
       - name: Als direkten Download unter Releases ablegen
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          T=toolbox-ios-v2.0.0
+          T=toolbox-ios-v2.1.0
           gh release view "$T" >/dev/null 2>&1 || gh release create "$T" --target "$GITHUB_SHA" --latest=false \
-            --title "PA AV Toolbox iOS v2.0.0" \
-            --notes "PA AV Toolbox fuer iPhone v2.0.0 - Autor: T. Pfeiffer. Unsignierte .ipa: herunterladen und mit Sideloadly installieren. Nutzung nur mit Lizenz."
-          gh release upload "$T" PA_AV_Toolbox_iOS_v2.0.0.ipa --clobber
+            --title "PA AV Toolbox iOS v2.1.0" \
+            --notes "PA AV Toolbox fuer iPhone v2.1.0 - Autor: T. Pfeiffer. Unsignierte .ipa: herunterladen und mit Sideloadly installieren. Nutzung nur mit Lizenz."
+          gh release upload "$T" PA_AV_Toolbox_iOS_v2.1.0.ipa --clobber

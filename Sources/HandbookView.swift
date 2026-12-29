@@ -1,5 +1,5 @@
 // ===========================================================================
-//  HandbookView.swift - PA AV Toolbox iOS v2.0.0
+//  HandbookView.swift - PA AV Toolbox iOS v2.1.0
 //  Autor: T. Pfeiffer
 //  Zeigt Handbuch und Lizenzvertrag (PDF im App-Paket) mit PDFKit an:
 //  Blaettern, Zoomen, Inhaltsverzeichnis-Links, Teilen/Sichern.
@@ -34,7 +34,7 @@ struct PDFScreen: View {
             if let u = url {
                 PDFKitView(url: u).ignoresSafeArea(edges: .bottom)
             } else {
-                Text("\(title) fehlt im App-Paket").foregroundColor(.secondary)
+                Text("\(title) fehlt im App-Paket").foregroundColor(.paDim)
             }
         }
         .navigationTitle(title)

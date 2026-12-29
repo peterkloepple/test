@@ -1,5 +1,5 @@
 // ===========================================================================
-//  TerminalPingModel.swift - PA AV Toolbox iOS v2.0.0
+//  TerminalPingModel.swift - PA AV Toolbox iOS v2.1.0
 //  Autor: T. Pfeiffer
 //  Terminal: TCP / UDP mit Telnet-Aushandlung (IAC -> WONT/DONT), Vorlagen.
 //  Ping: ICMP-Dauerping mit Statistik.

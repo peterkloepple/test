@@ -1,5 +1,5 @@
 # ===========================================================================
-#  project.yml - PA AV Toolbox iOS v2.0.0  (XcodeGen)
+#  project.yml - PA AV Toolbox iOS v2.1.0  (XcodeGen)
 #  Autor: T. Pfeiffer
 #  Wird im GitHub-Workflow zu PAAVToolbox.xcodeproj umgewandelt.
 # ===========================================================================
@@ -18,11 +18,12 @@ targets:
       path: Info.plist
       properties:
         CFBundleDisplayName: AV Toolbox
-        CFBundleShortVersionString: "2.0.0"
-        CFBundleVersion: "4"
+        CFBundleShortVersionString: "2.1.0"
+        CFBundleVersion: "5"
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
-        UIUserInterfaceStyle: Dark
+        UIAppFonts:
+          - "PA_VT323.ttf"
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations:
@@ -70,8 +71,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.tpfeiffer.avtoolbox
         PRODUCT_NAME: PAAVToolbox
-        MARKETING_VERSION: "2.0.0"
-        CURRENT_PROJECT_VERSION: "4"
+        MARKETING_VERSION: "2.1.0"
+        CURRENT_PROJECT_VERSION: "5"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

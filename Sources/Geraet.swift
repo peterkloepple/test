@@ -1,5 +1,5 @@
 // ===========================================================================
-//  Geraet.swift - PA AV Toolbox iOS v2.0.0
+//  Geraet.swift - PA AV Toolbox iOS v2.1.0
 //  Autor: T. Pfeiffer
 //  Ein gefundenes Geraet, Bonjour-Suche, Zertifikat, Tiefen-Abfrage
 //  (Q-SYS, Crestron, Extron, Shure, PJLink, Kramer, Lightware, Panasonic,

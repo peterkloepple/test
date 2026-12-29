@@ -1,5 +1,5 @@
 // ===========================================================================
-//  MonitorModel.swift - PA AV Toolbox iOS v2.0.0
+//  MonitorModel.swift - PA AV Toolbox iOS v2.1.0
 //  Autor: T. Pfeiffer
 //  Geraete ueberwachen: Ping, ersatzweise TCP; Ausfall nach 2 Fehlversuchen
 // ===========================================================================
