@@ -18,11 +18,19 @@ struct SplashView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Rectangle().fill(Color(hex: 0x0A84FF)).frame(height: 6)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("Pfeiffer Audio")
-                        .font(.system(size: 20, weight: .bold))
-                        .tracking(1.5)
-                        .foregroundColor(Color(hex: 0x0A84FF))
-                        .padding(.top, 26)
+                    HStack(spacing: 10) {
+                        Image("Notenschluessel")
+                            .renderingMode(.template)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 22, height: 30)
+                            .foregroundColor(Color(hex: 0x0A84FF))
+                        Text("Pfeiffer Audio")
+                            .font(.system(size: 20, weight: .bold))
+                            .tracking(1.5)
+                            .foregroundColor(Color(hex: 0x0A84FF))
+                    }
+                    .padding(.top, 26)
                     Rectangle().fill(Color(hex: 0x2C3444)).frame(height: 1).padding(.top, 12)
                     Text("Studio Control")
                         .font(.system(size: 36, weight: .bold))

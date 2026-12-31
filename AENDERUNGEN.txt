@@ -1,1 +1,1 @@
-Version 1.9.1: Kamera 1 und Kamera 3 - Tapo-Kennwort. Die Felder heissen jetzt klar "Tapo-Benutzer" und "Tapo-Kennwort" (= Kamerakonto aus der Tapo-App, nicht das TP-Link-Login). Wichtig geaendert: Ohne eingetragenes Kennwort gilt die Kamera NICHT als eingerichtet - sie fordert das Kennwort an, statt ohne loszulegen. Das Kennwort wird nur verschluesselt auf dem iPhone gespeichert, nicht in der App.
+Version 1.9.2: Pfeiffer-Audio-Logo (Notenschluessel) jetzt auf dem Startbildschirm, neben "Pfeiffer Audio", im Hausblau. Als Vektor eingebaut, bleibt in jeder Groesse scharf.
