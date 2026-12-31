@@ -23,3 +23,7 @@ icon = "src/padjplaner/resources/padjplaner"
 requires = [
     "toga-android~=0.5.0",
 ]
+# OptionContainer (Reiter) braucht die Material-Bibliothek, sonst stuerzt die App beim Start ab
+build_gradle_dependencies = [
+    "com.google.android.material:material:1.12.0",
+]
