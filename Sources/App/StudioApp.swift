@@ -19,7 +19,7 @@ struct StudioControlApp: App {
     var body: some Scene {
         WindowGroup {
             ZStack {
-                HomeView()
+                RootView()
                     .environmentObject(hub)
                     .environmentObject(updates)
                     .preferredColorScheme(.dark)
@@ -43,6 +43,35 @@ struct StudioControlApp: App {
                 updates.scheduleReminder()
                 Task { await updates.check() }
             }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Start: zwei Reiter - "Studio-PC" (komplette Windows-Oberflaeche mit Kamera 1,
+// Kamera 2, Kamera 3 und allen Kacheln, immer auf dem Stand des PC-Programms)
+// und "Geraete" (die nativen Kacheln der App). Gekoppelt wird der PC einmal per
+// PIN; danach oeffnet die App direkt auf der Windows-Oberflaeche.
+// ---------------------------------------------------------------------------
+struct RootView: View {
+    @EnvironmentObject var hub: DeviceHub
+    @EnvironmentObject var updates: UpdateCenter
+    @AppStorage("pc.code") private var pcCode: String = ""
+    @AppStorage("root.tab") private var tab: String = ""
+
+    var body: some View {
+        TabView(selection: Binding(
+            get: { tab.isEmpty ? (pcCode.isEmpty ? "home" : "pc") : tab },
+            set: { tab = $0 })) {
+            NavigationStack {
+                PCView()
+            }
+            .tabItem { Label("Studio-PC", systemImage: "desktopcomputer") }
+            .tag("pc")
+
+            HomeView()
+                .tabItem { Label("Geräte", systemImage: "square.grid.2x2") }
+                .tag("home")
         }
     }
 }
