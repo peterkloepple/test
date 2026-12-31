@@ -78,12 +78,20 @@ jobs:
             adb shell input tap 540 1130 || true
             for i in $(seq 1 30); do adb logcat -d | grep -q "PADJ_READY main" && break; sleep 3; done
             sleep 4
-            adb exec-out screencap -p > s3.png
+            adb shell input tap 108 2320 || true
+            sleep 2
+            adb exec-out screencap -p > s1.png
             adb shell input tap 324 2320 || true
-            sleep 3
+            sleep 2
+            adb exec-out screencap -p > s2.png
+            adb shell input tap 540 2320 || true
+            sleep 2
+            adb exec-out screencap -p > s3.png
+            adb shell input tap 756 2320 || true
+            sleep 2
             adb exec-out screencap -p > s4.png
             adb shell input tap 972 2320 || true
-            sleep 3
+            sleep 2
             adb exec-out screencap -p > s5.png
             adb logcat -d > logcat.txt || true
             echo "=== App-Absturz? ==="
