@@ -109,6 +109,6 @@ print("LOG",A("shell","logcat -d -v time -t 4000 AndroidRuntime:E python.stdout:
 A("shell","am start -a android.settings.DEVICE_INFO_SETTINGS"); time.sleep(8)
 import base64
 d=subprocess.run([adb,"-s","emulator-5584","exec-out","screencap","-p"],capture_output=True,env=env).stdout
-open("/tmp/s.png","wb").write(d); subprocess.call(["convert","/tmp/s.png","-resize","320x","/tmp/s.jpg"])
+open("/tmp/s.png","wb").write(d); None
 print("PIC_S"); print(base64.encodebytes(open("/tmp/s.jpg" if os.path.exists("/tmp/s.jpg") else "/tmp/s.png","rb").read()).decode()); print("PIC_E")
 A("emu","kill"); print("EXIT",p.wait(40))
