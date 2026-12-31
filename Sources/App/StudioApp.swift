@@ -82,6 +82,7 @@ struct RootView: View {
 @MainActor
 final class DeviceHub: ObservableObject {
     let beamer = BeamerModel()
+    let kamera1 = Kamera1Model()
     let tapo = TapoModel()
     let stegos = StegosModel()
     let clickshare = ClickShareModel()
@@ -103,7 +104,7 @@ final class DeviceHub: ObservableObject {
     }
 
     var all: [DeviceModel] {
-        [beamer, tapo, stegos, clickshare, touchpanel, printer, switchDev, fritz, speedport, speedtest]
+        [beamer, kamera1, tapo, stegos, clickshare, touchpanel, printer, switchDev, fritz, speedport, speedtest]
     }
 
     /// Alle Geraete in der vom Nutzer gewaehlten Reihenfolge
@@ -177,6 +178,7 @@ final class DeviceHub: ObservableObject {
     @ViewBuilder
     func detail(for d: DeviceModel) -> some View {
         if let m = d as? BeamerModel { BeamerView(model: m) }
+        else if let m = d as? Kamera1Model { Kamera1View(model: m) }
         else if let m = d as? TapoModel { TapoView(model: m) }
         else if let m = d as? StegosModel { StegosView(model: m) }
         else if let m = d as? ClickShareModel { ClickShareView(model: m) }
