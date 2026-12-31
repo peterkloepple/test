@@ -36,7 +36,7 @@ class PADJPlaner(toga.App):
     def startup(self):
         data = str(self.paths.data)
         os.makedirs(data, exist_ok=True)
-        print("PADJ_DATA=" + data)   # Pfad fuer den Simulator (Schluessel-Einspielung)
+        print("PADJ_DATA=" + data, flush=True)   # Pfad fuer den Simulator (Schluessel-Einspielung)
         self.store = core.Store(data)
         self.lic = core.License(os.path.join(data, "schluessel.txt"))
         self.lic.recheck()

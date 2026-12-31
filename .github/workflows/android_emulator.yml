@@ -65,13 +65,20 @@ jobs:
             adb logcat -c || true
             adb shell getprop ro.product.manufacturer
             adb shell monkey -p de.tpfeiffer.padjplaner -c android.intent.category.LAUNCHER 1 || true
-            sleep 30
-            adb exec-out screencap -p > s1.png
-            printf '%s\n' "T. Pfeiffer|9999-12-31|PY-DJB|*|cf69f7ffe3a6cd59b5e10f492522b89baa209f927309b9426e2a617be54ffc1f" | adb shell run-as de.tpfeiffer.padjplaner sh -c 'D=$(find . -name dj_planer.db 2>/dev/null | head -1); cat > "$(dirname "$D")/schluessel.txt"; echo GESCHRIEBEN "$(dirname "$D")/schluessel.txt"' || echo "run-as fehlgeschlagen"
-            adb shell am force-stop de.tpfeiffer.padjplaner || true
+            sleep 45
+            adb shell input keyevent KEYCODE_BACK || true
             sleep 2
+            adb exec-out screencap -p > s1.png
+            printf '%s\n' "T. Pfeiffer|9999-12-31|PY-DJB|*|cf69f7ffe3a6cd59b5e10f492522b89baa209f927309b9426e2a617be54ffc1f" | adb shell run-as de.tpfeiffer.padjplaner sh -c 'cat > files/schluessel.txt' || echo "fallback1 fehl"
+            printf '%s\n' "T. Pfeiffer|9999-12-31|PY-DJB|*|cf69f7ffe3a6cd59b5e10f492522b89baa209f927309b9426e2a617be54ffc1f" | adb shell run-as de.tpfeiffer.padjplaner sh -c 'mkdir -p files/data; cat > files/data/schluessel.txt' || echo "fallback2 fehl"
+            printf '%s\n' "T. Pfeiffer|9999-12-31|PY-DJB|*|cf69f7ffe3a6cd59b5e10f492522b89baa209f927309b9426e2a617be54ffc1f" | adb shell run-as de.tpfeiffer.padjplaner sh -c 'D=$(find . -name dj_planer.db 2>/dev/null | head -1); [ -n "$D" ] && cat > "$(dirname "$D")/schluessel.txt" && echo GEFUNDEN "$(dirname "$D")"' || echo "fallback3 fehl"
+            adb shell ls -R files 2>/dev/null | head -40 || adb shell run-as de.tpfeiffer.padjplaner ls -R files | head -40 || true
+            adb shell am force-stop de.tpfeiffer.padjplaner || true
+            sleep 3
             adb shell monkey -p de.tpfeiffer.padjplaner -c android.intent.category.LAUNCHER 1 || true
-            sleep 26
+            sleep 40
+            adb shell input keyevent KEYCODE_BACK || true
+            sleep 2
             adb exec-out screencap -p > s2.png
             adb shell input tap 324 2330 || true
             sleep 2
