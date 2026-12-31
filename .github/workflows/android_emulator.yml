@@ -61,20 +61,20 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none -prop ro.product.manufacturer=samsung -prop ro.product.brand=samsung -prop ro.product.model=SM-S918B -prop ro.product.name=GalaxyS23Ultra
           disable-animations: true
           script: |
-            echo "=== Geraet (vorgetaeuscht) ==="
-            adb shell getprop ro.product.manufacturer
-            adb shell getprop ro.product.model
+            echo "GERAET: $(adb shell getprop ro.product.manufacturer) $(adb shell getprop ro.product.model)"
             adb install -r "$APK"
             adb shell monkey -p de.tpfeiffer.padjplaner -c android.intent.category.LAUNCHER 1 || true
-            sleep 30
-            adb exec-out screencap -p > screen_start.png
-            echo "--- Reiter DJs antippen ---"
-            adb shell input tap 360 150 || true
-            sleep 3
-            adb exec-out screencap -p > screen_djs.png
+            sleep 32
+            adb exec-out screencap -p > s1.png
+            adb shell input tap 540 230 || true; sleep 2; adb exec-out screencap -p > s2.png
+            adb shell input tap 900 230 || true; sleep 2; adb exec-out screencap -p > s3.png
             adb logcat -d > logcat.txt || true
-            echo "=== Python/App-Fehler im Protokoll ==="
-            grep -iE "python|traceback|chaquopy|androidx|FATAL|AndroidRuntime" logcat.txt | tail -40 || true
+            echo "=== App-Absturz? (nur unsere App) ==="
+            grep -iE "padjplaner|beeware|Traceback \(most|FATAL EXCEPTION|Py_RunMain|ModuleNotFound" logcat.txt | tail -30 || echo "(nichts gefunden - gut)"
+            for f in s1 s2 s3; do
+              convert "$f.png" -resize 360x "o_$f.png" 2>/dev/null || cp "$f.png" "o_$f.png"
+              echo "IMG_${f}_START"; base64 "o_$f.png"; echo "IMG_${f}_END"
+            done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
