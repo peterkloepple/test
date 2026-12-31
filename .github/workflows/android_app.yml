@@ -56,3 +56,10 @@ jobs:
           name: PA_DJ_Planer-apk
           path: PA_DJ_Planer.apk
           if-no-files-found: error
+      - name: APK als Release veroeffentlichen (stabiler Download-Link)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-latest -y --cleanup-tag 2>/dev/null || true
+          sleep 2
+          gh release create android-latest PA_DJ_Planer.apk --target dj-android -t "PA DJ-Planer - Android (neueste APK)" -n "Automatisch gebaut. Auf dem Samsung installieren (unbekannte Quellen erlauben). Download: unten die PA_DJ_Planer.apk antippen."

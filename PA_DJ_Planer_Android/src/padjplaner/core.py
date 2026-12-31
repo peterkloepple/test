@@ -388,43 +388,53 @@ class Store(object):
         return data
 
     def import_all(self, data, modus="merge"):
-        # Fuegt fehlende Datensaetze ein. DJs/events ueber id, termine/mails ueber uid.
+        # Fuegt fehlende Datensaetze ein (natuerliche Schluessel, damit lokale IDs
+        # zwischen Geraeten nicht kollidieren). Slots/Serien werden nicht uebertragen -
+        # die Buchungen stecken als Termine (mit uid) drin.
         tab = data.get("tabellen", {})
         neu = 0
+        # Quell-DJ-ID -> (name,email), um Termine auf den lokalen DJ umzubiegen
+        src_dj = {d.get("id"): (d.get("name"), d.get("email")) for d in tab.get("djs", [])}
         for d in tab.get("djs", []):
-            if not self.one("SELECT 1 FROM djs WHERE id=?", d.get("id")):
-                self._insert("djs", d)
+            if not self.one("SELECT 1 FROM djs WHERE name=? AND email=? AND geloescht=0",
+                            d.get("name"), d.get("email")):
+                self._insert("djs", d, drop_id=True)
                 neu += 1
         for d in tab.get("events", []):
-            if not self.one("SELECT 1 FROM events WHERE id=?", d.get("id")):
-                self._insert("events", d)
-                neu += 1
-        for d in tab.get("slots", []):
-            if not self.one("SELECT 1 FROM slots WHERE id=?", d.get("id")):
-                self._insert("slots", d)
+            if not self.one("SELECT 1 FROM events WHERE titel=? AND von=? AND geloescht=0",
+                            d.get("titel"), d.get("von")):
+                self._insert("events", d, drop_id=True)
                 neu += 1
         for d in tab.get("termine", []):
             u = d.get("uid")
             if u and not self.one("SELECT 1 FROM termine WHERE uid=?", u):
-                self._insert("termine", d)
-                neu += 1
-            elif not u and not self.one("SELECT 1 FROM termine WHERE id=?", d.get("id")):
-                self._insert("termine", d)
+                lok = self._local_dj(src_dj.get(d.get("dj")))
+                if lok is None:
+                    continue  # DJ nicht vorhanden - Termin ueberspringen
+                d = dict(d)
+                d["dj"] = lok
+                self._insert("termine", d, drop_id=True)
                 neu += 1
         for d in tab.get("mails", []):
             u = d.get("uid")
             if u and not self.one("SELECT 1 FROM mails WHERE uid=? AND art=?", u, d.get("art")):
                 d["anhang"] = None
-                self._insert("mails", d)
+                self._insert("mails", d, drop_id=True)
                 neu += 1
         self.db.commit()
         return neu
 
-    def _insert(self, table, d):
+    def _local_dj(self, ne):
+        if not ne:
+            return None
+        r = self.one("SELECT id FROM djs WHERE name=? AND email=? AND geloescht=0", ne[0], ne[1])
+        return r["id"] if r else None
+
+    def _insert(self, table, d, drop_id=False):
         cols = [x["name"] for x in self.db.execute("PRAGMA table_info(%s)" % table)]
-        use = [c for c in cols if c in d]
+        use = [c for c in cols if c in d and not (drop_id and c == "id")]
         ph = ",".join("?" for _ in use)
-        self.db.execute("INSERT OR IGNORE INTO %s(%s) VALUES(%s)" % (table, ",".join(use), ph),
+        self.db.execute("INSERT INTO %s(%s) VALUES(%s)" % (table, ",".join(use), ph),
                         [d[c] for c in use])
 
 
