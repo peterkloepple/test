@@ -83,6 +83,8 @@ struct RootView: View {
 final class DeviceHub: ObservableObject {
     let beamer = BeamerModel()
     let kamera1 = Kamera1Model()
+    let kamera3 = Kamera1Model(id: "kamera3", title: "Kamera 3",
+                               subtitle: "TP-Link Tapo (verkabelt, ONVIF)")
     let tapo = TapoModel()
     let stegos = StegosModel()
     let clickshare = ClickShareModel()
@@ -104,7 +106,7 @@ final class DeviceHub: ObservableObject {
     }
 
     var all: [DeviceModel] {
-        [beamer, kamera1, tapo, stegos, clickshare, touchpanel, printer, switchDev, fritz, speedport, speedtest]
+        [beamer, kamera1, kamera3, tapo, stegos, clickshare, touchpanel, printer, switchDev, fritz, speedport, speedtest]
     }
 
     /// Alle Geraete in der vom Nutzer gewaehlten Reihenfolge

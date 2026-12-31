@@ -33,23 +33,24 @@ final class Kamera1Model: DeviceModel {
     override var isConfigured: Bool { !cfg.host.trimmed.isEmpty && !cfg.user.trimmed.isEmpty }
     override var pollInterval: Double { 0 }   // das Livebild aktualisiert sich selbst
 
-    init() {
-        super.init(id: "kamera1", title: "Kamera 1", subtitle: "TP-Link Tapo TC65 (ONVIF)",
+    init(id: String = "kamera1", title: String = "Kamera 1",
+         subtitle: String = "TP-Link Tapo (ONVIF, verkabelt)") {
+        super.init(id: id, title: title, subtitle: subtitle,
                    symbol: "video", tint: Color(hex: 0x30D158))
     }
 
     override func loadSettings() {
-        if let s = SecureStore.loadCodable(Kamera1Settings.self, "kamera1") { cfg = s }
+        if let s = SecureStore.loadCodable(Kamera1Settings.self, id) { cfg = s }
     }
 
     override func saveSettings() {
-        SecureStore.saveCodable(cfg, "kamera1")
+        SecureStore.saveCodable(cfg, id)
         snapURI = nil
         profileToken = nil
         http = nil
     }
 
-    override var storeKeys: [String] { ["kamera1"] }
+    override var storeKeys: [String] { [id] }
 
     private func client() -> HTTPClient {
         if let h = http { return h }
@@ -194,13 +195,13 @@ struct Kamera1View: View {
 
     var body: some View {
         DevicePage(model: model) {
-            SettingsSheet(title: "Kamera 1", onSave: {
+            SettingsSheet(title: model.title, onSave: {
                 model.cfg.host = host.trimmed
                 model.cfg.user = user.trimmed
                 model.cfg.pw = pw
                 model.saveSettings()
             }) {
-                Section("Tapo-Kamera (TC65)") {
+                Section("Tapo-Kamera (verkabelt, Pan/Tilt)") {
                     FieldRow(label: "IP-Adresse", text: $host, placeholder: "192.168.1.50",
                              keyboard: .numbersAndPunctuation)
                     FieldRow(label: "Benutzer", text: $user, placeholder: "Kamera-Konto")
