@@ -1,0 +1,86 @@
+# PA DJ-Planer - Android-Simulator (Samsung Galaxy nachgestellt)  v0.1.0
+# Baut die APK, startet einen emulierten Samsung Galaxy (Android 13) in der GitHub-Cloud,
+# installiert und oeffnet die App, macht einen Screenshot und sammelt das Fehlerprotokoll (logcat).
+# Ergebnis unter "Artifacts": screen_*.png (so sieht die App aus) und logcat.txt (Fehler/Abstuerze).
+# Start: Reiter "Actions" -> "Android-Simulator (Samsung)" -> "Run workflow".
+# Autor: T. Pfeiffer
+name: Android-Simulator (Samsung)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dj-android]
+    paths: ["PA_DJ_Planer_Android/**", ".github/workflows/android_emulator.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-emulator
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Briefcase installieren
+        run: |
+          python -m pip install --upgrade pip
+          pip install "briefcase>=0.3.20,<0.4"
+      - name: APK bauen
+        working-directory: PA_DJ_Planer_Android
+        run: |
+          briefcase create android --no-input
+          briefcase build android --no-input
+          APK="$(find build -name '*.apk' | grep -i debug | head -1)"
+          echo "APK=$GITHUB_WORKSPACE/PA_DJ_Planer_Android/$APK" >> $GITHUB_ENV
+          ls -la "$APK"
+      - name: KVM freigeben (fuer den Emulator)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Samsung Galaxy nachstellen, App starten, Screenshot
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 2
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none -prop ro.product.manufacturer=samsung -prop ro.product.brand=samsung -prop ro.product.model=SM-S918B -prop ro.product.name=GalaxyS23Ultra
+          disable-animations: true
+          script: |
+            echo "=== Geraet (vorgetaeuscht) ==="
+            adb shell getprop ro.product.manufacturer
+            adb shell getprop ro.product.model
+            adb install -r "$APK"
+            adb shell monkey -p de.tpfeiffer.padjplaner -c android.intent.category.LAUNCHER 1 || true
+            sleep 30
+            adb exec-out screencap -p > screen_start.png
+            echo "--- Reiter DJs antippen ---"
+            adb shell input tap 360 150 || true
+            sleep 3
+            adb exec-out screencap -p > screen_djs.png
+            adb logcat -d > logcat.txt || true
+            echo "=== Python/App-Fehler im Protokoll ==="
+            grep -iE "python|traceback|chaquopy|androidx|FATAL|AndroidRuntime" logcat.txt | tail -40 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator-samsung
+          path: |
+            screen_start.png
+            screen_djs.png
+            logcat.txt
+          if-no-files-found: warn
