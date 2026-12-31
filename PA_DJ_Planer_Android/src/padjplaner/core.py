@@ -69,10 +69,10 @@ def de_time(s):
 # ============================================================================
 LIC_PRODUKT = "PY-DJB"
 LIC_KEY_PARTS = [
-    "ae7573ab6a5987cd",   # Teil A
-    "6057534089f0cfc5",   # Teil B
-    "f18c82f572d00c42",   # Teil C
-    "72407d78ca7a5e9b",   # Teil D
+    "0000000000000000",   # Teil A
+    "0000000000000000",   # Teil B
+    "0000000000000000",   # Teil C
+    "0000000000000000",   # Teil D
 ]
 LIC_KEY_ORDER = [2, 1, 4, 3]
 LIC_UNLIMITED = "9999-12-31"
@@ -176,7 +176,7 @@ class License(object):
         return self.valid()
 
     def valid(self):
-        return True if not self.armed() else self.ok
+        return self.armed() and self.ok
 
     def status_text(self):
         return self.text if self.armed() else "Lizenzprüfung noch nicht aktiviert"

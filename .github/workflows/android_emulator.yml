@@ -8,9 +8,6 @@ name: Android-Simulator (Samsung)
 
 on:
   workflow_dispatch:
-  push:
-    branches: [dj-android]
-    paths: ["PA_DJ_Planer_Android/**", ".github/workflows/android_emulator.yml"]
 
 permissions:
   contents: write
@@ -70,7 +67,7 @@ jobs:
             adb exec-out screencap -p > s1.png
             adb shell input tap 540 760 || true
             sleep 1
-            adb shell "input text 'SIM|9999-12-31|PY-DJB|*|d566ce7564b53facfd93fa5a2e7ec24f3bdaa6758b8387bc3b626382bf9de2cf'" || true
+            adb shell "input text 'SCHLUESSEL_FEHLT'" || true
             sleep 1
             adb shell input keyevent KEYCODE_BACK || true
             sleep 1

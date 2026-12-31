@@ -8,9 +8,6 @@ name: Android-App bauen
 
 on:
   workflow_dispatch:
-  push:
-    branches: [dj-android]
-    paths: ["PA_DJ_Planer_Android/**", ".github/workflows/android_app.yml"]
 
 permissions:
   contents: write
