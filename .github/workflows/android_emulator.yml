@@ -62,27 +62,49 @@ jobs:
           disable-animations: true
           script: |
             echo "GERAET: $(adb shell getprop ro.product.manufacturer) $(adb shell getprop ro.product.model)"
+            PKG=de.tpfeiffer.padjplaner
             adb install -r "$APK"
-            adb shell monkey -p de.tpfeiffer.padjplaner -c android.intent.category.LAUNCHER 1 || true
-            sleep 32
+            adb logcat -c || true
+            adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 || true
+            sleep 30
             adb exec-out screencap -p > s1.png
-            adb shell input tap 540 230 || true; sleep 2; adb exec-out screencap -p > s2.png
-            adb shell input tap 900 230 || true; sleep 2; adb exec-out screencap -p > s3.png
+            echo "--- Datenpfad aus logcat holen ---"
+            DP="$(adb logcat -d | grep -o 'PADJ_DATA=[^[:space:]]*' | tail -1 | cut -d= -f2)"
+            echo "Datenpfad: $DP"
+            echo "--- Lizenzschluessel einspielen ---"
+            printf '%s\n' "T. Pfeiffer|9999-12-31|PY-DJB|*|cf69f7ffe3a6cd59b5e10f492522b89baa209f927309b9426e2a617be54ffc1f" | adb shell run-as $PKG sh -c "cat > '$DP/schluessel.txt'" || echo "run-as fehlgeschlagen"
+            adb shell am force-stop $PKG; sleep 2
+            adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 || true
+            sleep 26
+            adb exec-out screencap -p > s2.png
+            echo "--- Reiter DJs (2. unten) antippen ---"
+            adb shell input tap 324 2330 || true; sleep 2; adb exec-out screencap -p > s3.png
+            echo "--- Reiter Veranst. (3. unten) ---"
+            adb shell input tap 540 2330 || true; sleep 2; adb exec-out screencap -p > s4.png
+            echo "--- Reiter Mail (5. unten) ---"
+            adb shell input tap 972 2330 || true; sleep 2; adb exec-out screencap -p > s5.png
             adb logcat -d > logcat.txt || true
             echo "=== App-Absturz? (nur unsere App) ==="
-            grep -iE "FATAL EXCEPTION|Py_RunMain|ModuleNotFound|AndroidRuntime.*padjplaner" logcat.txt | tail -20 || echo "(nichts gefunden - gut)"
+            grep -iE "FATAL EXCEPTION|Py_RunMain|ModuleNotFound|AndroidRuntime.*padjplaner|Traceback" logcat.txt | tail -20 || echo "(nichts gefunden - gut)"
             convert s1.png -resize 360x o1.png 2>/dev/null || cp s1.png o1.png
-            echo IMG1_START; base64 o1.png; echo IMG1_END
             convert s2.png -resize 360x o2.png 2>/dev/null || cp s2.png o2.png
-            echo IMG2_START; base64 o2.png; echo IMG2_END
             convert s3.png -resize 360x o3.png 2>/dev/null || cp s3.png o3.png
+            convert s4.png -resize 360x o4.png 2>/dev/null || cp s4.png o4.png
+            convert s5.png -resize 360x o5.png 2>/dev/null || cp s5.png o5.png
+            echo IMG1_START; base64 o1.png; echo IMG1_END
+            echo IMG2_START; base64 o2.png; echo IMG2_END
             echo IMG3_START; base64 o3.png; echo IMG3_END
+            echo IMG4_START; base64 o4.png; echo IMG4_END
+            echo IMG5_START; base64 o5.png; echo IMG5_END
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: simulator-samsung
           path: |
-            screen_start.png
-            screen_djs.png
+            s1.png
+            s2.png
+            s3.png
+            s4.png
+            s5.png
             logcat.txt
           if-no-files-found: warn
