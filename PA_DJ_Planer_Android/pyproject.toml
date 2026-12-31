@@ -1,0 +1,25 @@
+# PA DJ-Planer - Android-App  v0.1.0 (Geruest, Aufbau laeuft)
+# BeeWare Briefcase-Projekt (Toga). Das Programm soll offline auf dem Geraet laufen (eigene Datenbank)
+# und sich im Heimnetz mit dem PC-Programm abgleichen - wie bei PA Rechnung.
+# Bauen ohne Handy: GitHub Actions (.github/workflows/android_app.yml) auf einem Linux-Runner.
+# Autor: T. Pfeiffer
+[tool.briefcase]
+project_name = "PA DJ-Planer"
+bundle = "de.tpfeiffer"
+version = "0.1.0"
+url = "https://localhost/"
+license.text = "Privat - T. Pfeiffer"
+author = "T. Pfeiffer"
+author_email = "info@localhost"
+
+[tool.briefcase.app.padjplaner]
+formal_name = "PA DJ-Planer"
+description = "DJs buchen, Kalender, Line-up - offline, mit Abgleich zum PC"
+long_description = "PA DJ-Planer als Android-App (Samsung)."
+sources = ["src/padjplaner"]
+icon = "src/padjplaner/resources/padjplaner"
+
+[tool.briefcase.app.padjplaner.android]
+requires = [
+    "toga-android~=0.5.0",
+]
