@@ -62,6 +62,7 @@ class PADJPlaner(toga.App):
         box.add(toga.Button("Schlüssel speichern", on_press=self.save_key,
                             style=Pack(background_color=RED, color="#FFFFFF", margin_top=6)))
         self.main_window.content = box
+        print("PADJ_READY lock", flush=True)
 
     def save_key(self, w):
         key = (self.lic_in.value or "").strip()
@@ -85,6 +86,7 @@ class PADJPlaner(toga.App):
             style=Pack(flex=1, background_color=BG))
         self.main_window.content = self.oc
         self.reload_all()
+        print("PADJ_READY main", flush=True)
 
     def _scroll(self, box):
         return toga.ScrollContainer(content=box, horizontal=False, style=Pack(flex=1, background_color=BG))
