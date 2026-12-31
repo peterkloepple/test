@@ -70,11 +70,13 @@ jobs:
             adb shell input tap 900 230 || true; sleep 2; adb exec-out screencap -p > s3.png
             adb logcat -d > logcat.txt || true
             echo "=== App-Absturz? (nur unsere App) ==="
-            grep -iE "padjplaner|beeware|Traceback \(most|FATAL EXCEPTION|Py_RunMain|ModuleNotFound" logcat.txt | tail -30 || echo "(nichts gefunden - gut)"
-            for f in s1 s2 s3; do
-              convert "$f.png" -resize 360x "o_$f.png" 2>/dev/null || cp "$f.png" "o_$f.png"
-              echo "IMG_${f}_START"; base64 "o_$f.png"; echo "IMG_${f}_END"
-            done
+            grep -iE "FATAL EXCEPTION|Py_RunMain|ModuleNotFound|AndroidRuntime.*padjplaner" logcat.txt | tail -20 || echo "(nichts gefunden - gut)"
+            convert s1.png -resize 360x o1.png 2>/dev/null || cp s1.png o1.png
+            echo IMG1_START; base64 o1.png; echo IMG1_END
+            convert s2.png -resize 360x o2.png 2>/dev/null || cp s2.png o2.png
+            echo IMG2_START; base64 o2.png; echo IMG2_END
+            convert s3.png -resize 360x o3.png 2>/dev/null || cp s3.png o3.png
+            echo IMG3_START; base64 o3.png; echo IMG3_END
       - uses: actions/upload-artifact@v4
         if: always()
         with:
