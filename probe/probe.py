@@ -50,7 +50,7 @@ hw.ramSize=3072
 vm.heapSize=256
 disk.dataPartition.size=6G
 hw.lcd.width=1080
-hw.lcd.height=2340
+hw.lcd.height=2316
 hw.lcd.density=420
 hw.keyboard=yes
 hw.mainKeys=no
@@ -59,8 +59,8 @@ hw.gpu.mode=auto
 hw.audioInput=no
 hw.sdCard=no
 showDeviceFrame=no
-skin.name=1080x2340
-skin.path=1080x2340
+skin.name=1080x2316
+skin.path=1080x2316
 tag.id=google_apis
 image.sysdir.1=system-images/android-34/google_apis/x86_64/
 """)
@@ -78,20 +78,37 @@ def boot(t=300):
     print("NOBOOT"); return False
 print(subprocess.run([SDK+"/emulator/emulator","-accel-check"],capture_output=True,text=True,env=env))
 def start():
-    return subprocess.Popen([SDK+"/emulator/emulator","-avd","PA_Galaxy","-port","5584","-no-window","-gpu","swiftshader_indirect","-no-audio","-no-boot-anim","-no-snapshot","-writable-system"],env=env,stdout=open("/tmp/emu.txt","a"),stderr=subprocess.STDOUT)
+    return subprocess.Popen([SDK+"/emulator/emulator","-avd","PA_Galaxy","-port","5584","-no-window","-gpu","swiftshader_indirect","-no-audio","-no-boot-anim","-no-snapshot","-writable-system","-timezone","Europe/Berlin"],env=env,stdout=open("/tmp/emu.txt","a"),stderr=subprocess.STDOUT)
 def ident(): print("IDENT",[A("shell","getprop",k) for k in ("ro.product.manufacturer","ro.product.brand","ro.product.model","ro.product.device","ro.build.fingerprint")])
 p=start()
 if not boot(): print(open("/tmp/emu.txt").read()[-4000:]); sys.exit(1)
 ident()
-print("ROOT",A("root")); time.sleep(4); print("RM1",A("wait-for-device","remount",t=120)); A("reboot"); time.sleep(15); boot()
-print("ROOT",A("root")); time.sleep(4); print("RM2",A("remount",t=120))
-print(A("shell","grep -lE '^ro.product.*(manufacturer|model|brand)=' /system/build.prop /product/etc/build.prop /system_ext/etc/build.prop /vendor/build.prop /vendor/odm/etc/build.prop /odm/etc/build.prop /vendor_dlkm/etc/build.prop"))
-print(A("shell","for f in /system/build.prop /product/etc/build.prop /system_ext/etc/build.prop /vendor/build.prop /vendor/odm/etc/build.prop /odm/etc/build.prop; do [ -f $f ] && sed -i -e 's/^\\(ro\\.product\\..*manufacturer\\)=.*/\\1=samsung/' -e 's/^\\(ro\\.product\\..*brand\\)=.*/\\1=samsung/' -e 's/^\\(ro\\.product\\..*model\\)=.*/\\1=SM-S918B/' $f; done; sync; grep -h '^ro.product' /product/etc/build.prop"))
-A("reboot"); time.sleep(15); boot(); ident()
-print("KILL",A("emu","kill")); time.sleep(12); p.poll() is None and p.kill()
-p=start(); boot(); print("after cold restart"); ident()
+def bid(): return A("shell","cat /proc/sys/kernel/random/boot_id",t=15)
+def rb():
+    o=bid(); A("reboot"); t0=time.time()
+    while time.time()-t0<300:
+        b=bid()
+        if len(b)==36 and b!=o and A("shell","getprop sys.boot_completed",t=15)=="1": print("REBOOT %ds"%(time.time()-t0)); return
+        time.sleep(2)
+    print("REBOOT FAIL")
+def root():
+    A("root")
+    for _ in range(20):
+        time.sleep(1)
+        if A("shell","id -u",t=10)=="0": print("root ok"); return
+    print("root FAIL")
+root(); A("remount",t=180); rb(); root(); print(A("remount",t=180)[-40:])
+A("shell","for f in /system/build.prop /product/etc/build.prop /system_ext/etc/build.prop /vendor/build.prop /vendor/odm/etc/build.prop /odm/etc/build.prop; do [ -f $f ] && sed -i -e 's/^\\(ro\\.product\\..*manufacturer\\)=.*/\\1=samsung/' -e 's/^\\(ro\\.product\\..*brand\\)=.*/\\1=samsung/' -e 's/^\\(ro\\.product\\..*model\\)=.*/\\1=SM-S918B/' $f; done; setprop persist.sys.locale de-DE; settings put global device_name 'Galaxy S23 Ultra'; sync")
+rb(); ident(); print("LOC",A("shell","getprop persist.sys.locale"),A("shell","settings get global device_name"),A("shell","date"))
+print("ROT",A("emu","rotate")); A("emu","rotate")
 urllib.request.urlretrieve("https://github.com/peterkloepple/test/releases/download/android-latest/PA_DJ_Planer.apk","/tmp/a.apk")
-print("INSTALL",A("install","-r","/tmp/a.apk",t=180)); print(A("shell","monkey -p de.tpfeiffer.padjplaner -c android.intent.category.LAUNCHER 1")); time.sleep(25)
-print("TOP",A("shell","dumpsys activity activities | grep -m1 -i resumed"))
-print("SETTINGS",A("shell","settings","get","global","device_name")); print("SIZE",A("shell","wm","size"))
-A("emu","kill")
+print("INSTALL",A("install","-r","-g","/tmp/a.apk",t=300)); print("APPS",A("shell","pm list packages -3"))
+print("DUMP",A("shell","dumpsys package de.tpfeiffer.padjplaner | grep -E 'versionName|lastUpdateTime'"))
+print("LAUNCH","Events injected: 1" in A("shell","monkey -p de.tpfeiffer.padjplaner -c android.intent.category.LAUNCHER 1")); time.sleep(20)
+print("LOG",A("shell","logcat -d -v time -t 4000 AndroidRuntime:E python.stdout:I python.stderr:W *:S")[-600:])
+A("shell","am start -a android.settings.DEVICE_INFO_SETTINGS"); time.sleep(8)
+import base64
+d=subprocess.run([adb,"-s","emulator-5584","exec-out","screencap","-p"],capture_output=True,env=env).stdout
+open("/tmp/s.png","wb").write(d); subprocess.call(["convert","/tmp/s.png","-resize","320x","/tmp/s.jpg"])
+print("PIC_S"); print(base64.encodebytes(open("/tmp/s.jpg" if os.path.exists("/tmp/s.jpg") else "/tmp/s.png","rb").read()).decode()); print("PIC_E")
+A("emu","kill"); print("EXIT",p.wait(40))
