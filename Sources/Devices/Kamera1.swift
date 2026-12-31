@@ -30,7 +30,9 @@ final class Kamera1Model: DeviceModel {
     private var http: HTTPClient?
     private var streamTask: Task<Void, Never>?
 
-    override var isConfigured: Bool { !cfg.host.trimmed.isEmpty && !cfg.user.trimmed.isEmpty }
+    override var isConfigured: Bool {
+        !cfg.host.trimmed.isEmpty && !cfg.user.trimmed.isEmpty && !cfg.pw.isEmpty
+    }
     override var pollInterval: Double { 0 }   // das Livebild aktualisiert sich selbst
 
     init(id: String = "kamera1", title: String = "Kamera 1",
@@ -204,8 +206,8 @@ struct Kamera1View: View {
                 Section("Tapo-Kamera (verkabelt, Pan/Tilt)") {
                     FieldRow(label: "IP-Adresse", text: $host, placeholder: "192.168.1.50",
                              keyboard: .numbersAndPunctuation)
-                    FieldRow(label: "Benutzer", text: $user, placeholder: "Kamera-Konto")
-                    FieldRow(label: "Kennwort", text: $pw, secure: true)
+                    FieldRow(label: "Tapo-Benutzer", text: $user, placeholder: "Kamerakonto-Name")
+                    FieldRow(label: "Tapo-Kennwort", text: $pw, secure: true)
                 }
                 Section {
                     Text("Benutzer und Kennwort sind das Kamera-Konto aus der Tapo-App (Erweitert > Kamerakonto), nicht das TP-Link-Login. In der Tapo-App muessen ONVIF und das lokale Streaming (RTSP) eingeschaltet sein.")

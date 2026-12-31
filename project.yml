@@ -43,7 +43,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.tpfeiffer.studiocontrol
         PRODUCT_NAME: StudioControl
-        MARKETING_VERSION: "1.9.0"
+        MARKETING_VERSION: "1.9.1"
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "5.0"
         SWIFT_STRICT_CONCURRENCY: minimal
