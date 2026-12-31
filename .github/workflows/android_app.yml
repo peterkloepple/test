@@ -1,4 +1,5 @@
-# PA DJ-Planer - Android-App (APK) bauen OHNE Handy  v0.1.0
+# PA DJ-Planer - Android-App (APK) bauen OHNE Handy  v0.1.1
+# v0.1.1: Briefcase auf 0.3.x gepinnt (stabile Android-Vorlage), Build-Fehler brechen den Schritt ab
 # Laeuft bei GitHub auf einem Linux-Rechner (GitHub Actions), baut mit BeeWare Briefcase eine APK.
 # Ergebnis: PA_DJ_Planer.apk (Download unter "Artifacts"). Auf dem Samsung installieren (unbekannte Quellen erlauben).
 # Start: Reiter "Actions" -> "Android-App bauen" -> "Run workflow" (oder automatisch nach jedem Hochladen auf dj-android).
@@ -34,14 +35,14 @@ jobs:
       - name: Briefcase installieren
         run: |
           python -m pip install --upgrade pip
-          pip install briefcase
+          pip install "briefcase>=0.3.20,<0.4"
           briefcase --version
       - name: Android-Projekt erzeugen
         working-directory: PA_DJ_Planer_Android
         run: briefcase create android --no-input
       - name: APK bauen
         working-directory: PA_DJ_Planer_Android
-        run: briefcase build android --no-input 2>&1 | tee build.log
+        run: briefcase build android --no-input
       - name: APK einsammeln
         working-directory: PA_DJ_Planer_Android
         run: |
