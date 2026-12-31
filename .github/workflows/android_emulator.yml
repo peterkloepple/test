@@ -68,18 +68,17 @@ jobs:
             for i in $(seq 1 45); do adb logcat -d | grep -q PADJ_READY && break; sleep 3; done
             sleep 4
             adb exec-out screencap -p > s1.png
-            printf '%s\n' "T. Pfeiffer|9999-12-31|PY-DJB|*|cf69f7ffe3a6cd59b5e10f492522b89baa209f927309b9426e2a617be54ffc1f" | adb shell run-as de.tpfeiffer.padjplaner sh -c 'D=$(find /data/data/de.tpfeiffer.padjplaner /data/user/0/de.tpfeiffer.padjplaner -name dj_planer.db 2>/dev/null | head -1); cat > "${D%dj_planer.db}schluessel.txt"; echo WROTE "${D%dj_planer.db}schluessel.txt"' || echo "run-as fehl"
-            adb shell am force-stop de.tpfeiffer.padjplaner || true
-            sleep 2
-            adb logcat -c || true
-            adb shell monkey -p de.tpfeiffer.padjplaner -c android.intent.category.LAUNCHER 1 || true
-            for i in $(seq 1 45); do adb logcat -d | grep -q PADJ_READY && break; sleep 3; done
-            sleep 4
+            adb shell run-as de.tpfeiffer.padjplaner sh -c 'echo PWD=$(pwd); ls -la; echo --DB--; find . -name dj_planer.db 2>/dev/null; find /data -name dj_planer.db 2>/dev/null | head -3' || echo "diag fehl"
+            adb shell input tap 540 760 || true
+            sleep 1
+            adb shell "input text 'SIM|9999-12-31|PY-DJB|*|d566ce7564b53facfd93fa5a2e7ec24f3bdaa6758b8387bc3b626382bf9de2cf'" || true
+            sleep 1
             adb exec-out screencap -p > s2.png
-            adb shell input tap 324 2320 || true
-            sleep 3
+            adb shell input tap 540 1050 || true
+            for i in $(seq 1 30); do adb logcat -d | grep -q "PADJ_READY main" && break; sleep 3; done
+            sleep 4
             adb exec-out screencap -p > s3.png
-            adb shell input tap 756 2320 || true
+            adb shell input tap 324 2320 || true
             sleep 3
             adb exec-out screencap -p > s4.png
             adb shell input tap 972 2320 || true
